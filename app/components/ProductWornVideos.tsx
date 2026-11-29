@@ -20,7 +20,16 @@ import type {SiteVideo} from '~/lib/productVideos';
  */
 // Nouvelle version : les vidéos du Royal Longsleeve envoyées par le
 // propriétaire (public/v2/videos/), à la place de celles des autres pièces.
-const VIDEO_FILES = ['/v2/videos/royal-01.mp4', '/v2/videos/royal-02.mp4'];
+// 03 à 06 : IMG_6530, IMG_6571, IMG_6800, IMG_6802, réduites en 540×960 sans
+// son (ffmpeg, crf 25), chacune avec sa vignette .webp à côté.
+const VIDEO_FILES = [
+  '/v2/videos/royal-01.mp4',
+  '/v2/videos/royal-02.mp4',
+  '/v2/videos/royal-03.mp4',
+  '/v2/videos/royal-04.mp4',
+  '/v2/videos/royal-05.mp4',
+  '/v2/videos/royal-06.mp4',
+];
 
 const VIDEOS = VIDEO_FILES.map((file, index) => ({
   src: file,
