@@ -12,6 +12,17 @@ type GalleryImage = {
 };
 
 /**
+ * A studio shot of the piece alone (near-square, white background), as
+ * opposed to a photo of it worn (portrait). Studio shots get the light grey
+ * background (see .gallery__slide--packshot in app.css).
+ */
+function isPackshot(image: GalleryImage): boolean {
+  if (!image.width || !image.height) return false;
+  const ratio = image.width / image.height;
+  return ratio > 0.85 && ratio < 1.25;
+}
+
+/**
  * Product gallery — one horizontal slider at every width. The image in the
  * middle is full size; its neighbours peek in at the edges, slightly smaller
  * and softer, and grow back as they're swiped towards the centre.
@@ -105,7 +116,9 @@ export function ProductGallery({
       const clamped = Math.max(0, Math.min(index, images.length - 1));
       const slide = track?.children[clamped] as HTMLElement | undefined;
       if (!track || !slide) return;
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reduceMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches;
       track.scrollTo({
         left: slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2,
         behavior: reduceMotion ? 'auto' : 'smooth',
@@ -135,20 +148,30 @@ export function ProductGallery({
       aria-label={multiple ? `${t('gallery.label')} — ${title}` : undefined}
     >
       {multiple && (
-        <div className="gallery__thumbs" role="tablist" aria-label={t('gallery.label')}>
+        <div
+          className="gallery__thumbs"
+          role="tablist"
+          aria-label={t('gallery.label')}
+        >
           {images.map((image, index) => (
             <button
               type="button"
               key={image.id ?? `thumb-${image.url}-${index}`}
-              className={`gallery__thumb ${index === active ? 'gallery__thumb--active' : ''}`}
+              className={`gallery__thumb ${index === active ? 'gallery__thumb--active' : ''} ${isPackshot(image) ? 'gallery__thumb--packshot' : ''}`}
               onClick={() => select(index)}
               role="tab"
               aria-selected={index === active}
-              aria-label={t('gallery.view', {index: index + 1, total: images.length})}
+              aria-label={t('gallery.view', {
+                index: index + 1,
+                total: images.length,
+              })}
             >
               <Image
                 data={image}
-                alt={image.altText || t('gallery.thumbAlt', {title, index: index + 1})}
+                alt={
+                  image.altText ||
+                  t('gallery.thumbAlt', {title, index: index + 1})
+                }
                 sizes="80px"
                 loading="lazy"
               />
@@ -165,18 +188,27 @@ export function ProductGallery({
       >
         {images.map((image, index) => (
           <div
-            className={`gallery__slide ${index === active ? 'gallery__slide--active' : ''}`}
+            className={`gallery__slide ${index === active ? 'gallery__slide--active' : ''} ${isPackshot(image) ? 'gallery__slide--packshot' : ''}`}
             key={image.id ?? `${image.url}-${index}`}
             role={multiple ? 'group' : undefined}
             aria-roledescription={multiple ? t('gallery.image') : undefined}
-            aria-label={multiple ? t('gallery.position', {index: index + 1, total: images.length}) : undefined}
+            aria-label={
+              multiple
+                ? t('gallery.position', {
+                    index: index + 1,
+                    total: images.length,
+                  })
+                : undefined
+            }
           >
             <div className="gallery__slide-inner">
               <Image
                 data={image}
                 alt={
                   image.altText ||
-                  (multiple ? t('gallery.imageAlt', {title, index: index + 1}) : title)
+                  (multiple
+                    ? t('gallery.imageAlt', {title, index: index + 1})
+                    : title)
                 }
                 sizes="(min-width: 64em) 40vw, 84vw"
                 loading={index === 0 ? 'eager' : 'lazy'}
@@ -195,7 +227,10 @@ export function ProductGallery({
               key={image.id ?? `dot-${image.url}-${index}`}
               className={`gallery__dot ${index === active ? 'gallery__dot--active' : ''}`}
               onClick={() => select(index)}
-              aria-label={t('gallery.view', {index: index + 1, total: images.length})}
+              aria-label={t('gallery.view', {
+                index: index + 1,
+                total: images.length,
+              })}
               aria-current={index === active}
             />
           ))}

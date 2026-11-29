@@ -60,36 +60,14 @@ const LOCAL_VIDEOS: SiteVideo[] = [
 export function CommunityV2({videos = []}: {videos?: SiteVideo[]}) {
   const allVideos = [...videos, ...LOCAL_VIDEOS];
   const t = useT();
-  const ref = useRef<HTMLElement | null>(null);
-  const [state, setState] = useState<'idle' | 'armed' | 'in'>('idle');
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!node || typeof IntersectionObserver === 'undefined') return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    setState('armed');
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setState('in');
-          observer.disconnect();
-        }
-      },
-      // Low on purpose: the block is taller than a phone screen.
-      {threshold: 0.15},
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
   return (
+    // Nouvelle version : sur fond clair, sans le noir qui s'étendait depuis
+    // le logo à l'arrivée (retiré à la demande du propriétaire). Voir
+    // .st-community--light à la fin d'app.css.
     <section
-      ref={ref}
-      className={`st-community ${state === 'armed' ? 'st-community--armed' : ''} ${state === 'in' ? 'st-community--in' : ''}`}
+      className="st-community st-community--light"
       aria-labelledby="st-community-title"
     >
-      {/* The black that spreads from the logo over the whole block. */}
-      <span className="st-community__bg" aria-hidden="true" />
       <span className="st-community__logo" aria-hidden="true">
         <span className="brand-wordmark" />
       </span>

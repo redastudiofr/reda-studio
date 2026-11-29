@@ -19,9 +19,8 @@ import {useT} from '~/lib/i18n';
  * Nouvelle version : l'accueil n'a plus de slider de collections, plus de
  * grille « tous les produits », plus de vitrines de collections (automne
  * drop, summer, best seller) ni leurs bannières. Il montre la bannière, la
- * pièce seule sur fond blanc, le bloc communauté repris de Hustle Studio,
- * les détails de la pièce avec sa photo portée, les avis, la FAQ et la
- * newsletter.
+ * pièce seule, le bloc communauté repris de Hustle Studio, les avis, la FAQ
+ * et la newsletter.
  */
 
 export const meta: Route.MetaFunction = () => {
@@ -63,13 +62,6 @@ const HERO_IMAGE_DESKTOP = {
   src: '/v2/banner-desktop.webp',
   alt: 'Two men in the reda studio Royal Longsleeve, white with red embroidery on the sleeves, on a city street in autumn',
 };
-
-/** Les détails listés à gauche du produit, dans l'ordre, du dictionnaire. */
-const DETAILS = [
-  'v2.detailShipping',
-  'v2.detailQuality',
-  'v2.detailAmbition',
-] as const;
 
 export async function loader({context}: Route.LoaderArgs) {
   // La photo de la pièce sur fond blanc : la première image Shopify du
@@ -131,10 +123,6 @@ export default function Homepage() {
       </section>
 
       <CommunityV2 videos={videos} />
-
-      {/* Sous le bloc communauté et ses vidéos : les détails de la pièce et
-          la photo portée, animés à l'arrivée (voir FeatureSection). */}
-      <FeatureSection />
 
       {/* Sous le bloc communauté, à la demande du propriétaire. */}
       <HomeReviews />
@@ -226,64 +214,5 @@ function Packshot({
         decoding="async"
       />
     </Link>
-  );
-}
-
-/**
- * Les détails de la pièce et sa photo portée. Ordinateur : le texte à
- * gauche, la photo à droite ; mobile : la photo puis le texte. À l'arrivée,
- * la photo se dévoile de bas en haut en se resserrant, puis les lignes
- * entrent l'une après l'autre, numérotées, et le bouton en dernier.
- */
-function FeatureSection() {
-  const t = useT();
-  const {ref, stateClass} = usePlayOnView<HTMLElement>(0.2);
-
-  return (
-    <section
-      ref={ref}
-      className={`v2-feature ${stateClass}`}
-      aria-labelledby="v2-feature-title"
-    >
-      <div className="v2-feature__text">
-        <p className="v2-feature__eyebrow">{t('v2.featureEyebrow')}</p>
-        <h2 className="v2-feature__title" id="v2-feature-title">
-          {t('v2.featureTitle')}
-        </h2>
-        <ol className="v2-feature__list">
-          {DETAILS.map((key, index) => (
-            <li key={key} className="v2-feature__line">
-              <span className="v2-feature__num" aria-hidden="true">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <span>{t(key)}</span>
-            </li>
-          ))}
-        </ol>
-        <Link
-          to={MAIN_PRODUCT_PATH}
-          prefetch="intent"
-          className="btn v2-feature__cta"
-        >
-          {t('v2.featureCta')}
-        </Link>
-      </div>
-      <Link
-        to={MAIN_PRODUCT_PATH}
-        prefetch="intent"
-        className="v2-feature__media"
-        aria-label={t('v2.viewProduct')}
-        tabIndex={-1}
-      >
-        <img
-          src="/v2/feature-selfie.webp"
-          alt={t('v2.altSelfie')}
-          width={800}
-          height={1421}
-          loading="lazy"
-          decoding="async"
-        />
-      </Link>
-    </section>
   );
 }
