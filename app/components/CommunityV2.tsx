@@ -431,7 +431,6 @@ function LookRail() {
               draggable={false}
             />
             <span className="hs-look__info">
-              <span className="hs-look__name">{look.product}</span>
               <span className="hs-look__cta">
                 {t('v2.viewProduct')} <span aria-hidden="true">→</span>
               </span>

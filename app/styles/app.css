@@ -8370,17 +8370,16 @@ html .st-community .st-tiktok__video {
   display: block;
   width: min(460px, 76vw);
   margin: 0 auto;
-  background: var(--color-packshot);
+  /* Fond blanc sur l'accueil, à la demande du propriétaire ; le gris clair
+     reste sur la galerie de la page produit (.gallery__slide--packshot). */
+  background: #fff;
   overflow: hidden;
 }
 
-/* La photo Shopify est sur fond blanc : en « multiply », le blanc prend le
-   gris du cadre et la pièce garde ses couleurs. */
 .v2-packshot img {
   display: block;
   width: 100%;
   height: auto;
-  mix-blend-mode: multiply;
   transition: transform 500ms var(--ease-out-soft);
 }
 
@@ -8461,4 +8460,33 @@ html .st-community--light .st-community__story:hover {
 
 html .st-community--light .hs-look__card {
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.12);
+}
+
+/* Les looks et les vidéos du bloc communauté, en plus grand (demande du
+   propriétaire) : une carte et un peu plus sur téléphone, plus larges
+   ailleurs. Le nom du produit n'est plus écrit sur les looks. */
+html .st-community--light .hs-look {
+  --look-w: 72vw;
+}
+
+html .st-community--light .st-tiktok__video {
+  width: 62vw;
+}
+
+@media (min-width: 48em) {
+  html .st-community--light .hs-look {
+    --look-w: 42vw;
+  }
+  html .st-community--light .st-tiktok__video {
+    width: 300px;
+  }
+}
+
+@media (min-width: 64em) {
+  html .st-community--light .hs-look {
+    --look-w: min(30vw, 400px);
+  }
+  html .st-community--light .st-tiktok__video {
+    width: 320px;
+  }
 }
