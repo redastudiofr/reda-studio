@@ -58,7 +58,17 @@ const LOCAL_VIDEOS: SiteVideo[] = [1, 2, 3, 4, 5, 6].map((n) => ({
  * `videos` : celles de la fiche Shopify du produit (app/lib/productVideos.ts),
  * montrées avant celles de public/v2/videos/.
  */
-export function CommunityV2({videos = []}: {videos?: SiteVideo[]}) {
+/**
+ * `showVideos` : faux sur la page produit, où le propriétaire ne veut plus
+ * de vidéos ; le bloc y garde les liens Instagram et TikTok.
+ */
+export function CommunityV2({
+  videos = [],
+  showVideos = true,
+}: {
+  videos?: SiteVideo[];
+  showVideos?: boolean;
+}) {
   const allVideos = [...videos, ...LOCAL_VIDEOS];
   const t = useT();
   return (
@@ -81,7 +91,7 @@ export function CommunityV2({videos = []}: {videos?: SiteVideo[]}) {
           {t('v2.storyButton')}
         </Link>
       </div>
-      <FollowUs videos={allVideos} />
+      <FollowUs videos={showVideos ? allVideos : []} />
     </section>
   );
 }

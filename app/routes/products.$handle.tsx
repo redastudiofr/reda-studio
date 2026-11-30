@@ -12,10 +12,8 @@ import {
 import {ProductGallery} from '~/components/ProductGallery';
 import {ProductPurchase} from '~/components/ProductPurchase';
 import {ProductDescription} from '~/components/ProductDescription';
-import {ProductWornVideos} from '~/components/ProductWornVideos';
 import {VisionSection} from '~/components/VisionSection';
 import {CommunityV2} from '~/components/CommunityV2';
-import {loadProductVideos} from '~/lib/productVideos';
 import {BundleOffer} from '~/components/BundleOffer';
 import type {SizeEntry} from '~/components/ProductSizeGuide';
 import {Accordion} from '~/components/Accordion';
@@ -68,12 +66,10 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
     throw new Error('Expected product handle to be defined');
   }
 
-  // Les vidéos ajoutées à la fiche Shopify du produit, en même temps.
-  const [{product}, videos] = await Promise.all([
+  const [{product}] = await Promise.all([
     storefront.query(PRODUCT_QUERY, {
       variables: {handle, selectedOptions: getSelectedProductOptions(request)},
     }),
-    loadProductVideos(storefront, handle),
   ]);
 
   if (!product?.id) {
@@ -90,7 +86,6 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
 
   return {
     product,
-    videos,
     demoRatings: demoRatingsEnabled(context.env, request),
   };
 }
@@ -227,7 +222,7 @@ function shortenDescription(description: string): string {
 }
 
 export default function Product() {
-  const {product, videos, recommended, pairChoices, demoRatings} =
+  const {product, recommended, pairChoices, demoRatings} =
     useLoaderData<typeof loader>();
 
   const selectedVariant = useOptimisticVariant(
@@ -379,10 +374,8 @@ export default function Product() {
         </aside>
       </div>
 
-      {/* Directly under the FAQ, in document order — the FAQ itself lives in
-          the narrow sticky column above, but a multi-video row needs the
-          page's full width, which only starts here, once that column ends. */}
-      <ProductWornVideos videos={videos} />
+      {/* Plus de rangée « produit porté » (ProductWornVideos) ni de vidéos
+          sur la page produit : retirées à la demande du propriétaire. */}
 
       <Suspense fallback={null}>
         <Await resolve={recommended}>
@@ -396,7 +389,7 @@ export default function Product() {
 
       {/* Nouvelle version : le bloc communauté, puis les avis en dessous,
           comme sur l'accueil. */}
-      <CommunityV2 videos={videos} />
+      <CommunityV2 showVideos={false} />
 
       <div className="pdp__reviews">
         <ProductReviews
