@@ -6,6 +6,7 @@ import {MAIN_PRODUCT_PATH} from '~/lib/visibleProducts';
 import {useT} from '~/lib/i18n';
 import {useHorizontalRail} from '~/lib/useHorizontalRail';
 import type {SiteVideo} from '~/lib/productVideos';
+import {useInAppBrowser} from '~/lib/inAppBrowser';
 
 /*
  * « Rejoins la communauté » — nouvelle version du site.
@@ -39,10 +40,10 @@ const LOOKS = [
  * for the web (540px wide, no sound — they play muted, on their own — H.264
  * with fast start), each with a poster frame shown until it plays.
  */
-const LOCAL_VIDEOS: SiteVideo[] = [
-  {src: '/v2/videos/royal-01.mp4', poster: '/v2/videos/royal-01.webp'},
-  {src: '/v2/videos/royal-02.mp4', poster: '/v2/videos/royal-02.webp'},
-];
+const LOCAL_VIDEOS: SiteVideo[] = [1, 2, 3, 4, 5, 6].map((n) => ({
+  src: `/v2/videos/royal-0${n}.mp4`,
+  poster: `/v2/videos/royal-0${n}.webp`,
+}));
 
 /**
  * "become part of the community": the whole block fills with black from the
@@ -141,6 +142,14 @@ const COPIES = 5;
 
 function VideoRail({videos}: {videos: SiteVideo[]}) {
   const t = useT();
+  /*
+   * Dans le navigateur intégré de TikTok, d'Instagram ou de Facebook, une
+   * vidéo qui démarre est envoyée au lecteur du téléphone, en plein écran,
+   * quoi qu'en dise la page (voir app/lib/inAppBrowser.ts) : là, la rangée
+   * montre la vignette de chaque vidéo, sans rien lire. Partout ailleurs,
+   * les vidéos jouent dans la rangée.
+   */
+  const inApp = useInAppBrowser();
   // Drag and arrows from the shared hook; the endless wrap is done here, so
   // that it never fights a finger: see the effect below.
   const {ref, scrollByCard} = useHorizontalRail<HTMLDivElement>();
@@ -347,26 +356,46 @@ function VideoRail({videos}: {videos: SiteVideo[]}) {
       <div className="st-tiktok__rail" ref={ref}>
         <div className="st-tiktok__videos">
           {copies.map((copy) =>
-            videos.map((video) => (
-              <video
-                key={`${copy}-${video.src}`}
-                className="st-tiktok__video"
-                src={video.src}
-                data-poster={video.poster}
-                muted
-                loop
-                playsInline
-                controls={false}
-                controlsList="nodownload nofullscreen noremoteplayback"
-                disablePictureInPicture
-                disableRemotePlayback
-                {...{'x-webkit-airplay': 'deny'}}
-                preload="none"
-                aria-hidden="true"
-                tabIndex={-1}
-                draggable={false}
-              />
-            )),
+            videos.map((video) =>
+              inApp ? (
+                <img
+                  key={`${copy}-${video.src}`}
+                  className="st-tiktok__video"
+                  src={video.poster}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  aria-hidden="true"
+                  draggable={false}
+                />
+              ) : (
+                <video
+                  key={`${copy}-${video.src}`}
+                  className="st-tiktok__video"
+                  src={video.src}
+                  data-poster={video.poster}
+                  muted
+                  loop
+                  playsInline
+                  // Les anciennes écritures de playsinline, pour les navigateurs
+                  // intégrés qui ne lisent pas l'autre : sans elles, la vidéo
+                  // part en plein écran en démarrant.
+                  // eslint-disable-next-line react/no-unknown-property
+                  webkit-playsinline="true"
+                  // eslint-disable-next-line react/no-unknown-property
+                  x5-playsinline="true"
+                  controls={false}
+                  controlsList="nodownload nofullscreen noremoteplayback"
+                  disablePictureInPicture
+                  disableRemotePlayback
+                  {...{'x-webkit-airplay': 'deny'}}
+                  preload="none"
+                  aria-hidden="true"
+                  tabIndex={-1}
+                  draggable={false}
+                />
+              ),
+            ),
           )}
         </div>
       </div>
