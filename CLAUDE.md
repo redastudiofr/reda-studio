@@ -9,8 +9,9 @@ blanc, minuscules, pas de bandeau promo, pas de compte à rebours.
 La nouvelle version e-commerce (le Royal Longsleeve — White en pièce
 principale, plus trois pièces remises en vente le 1er décembre 2026 ; la
 liste est dans `app/lib/visibleProducts.ts`) a remplacé l'ancienne boutique
-sur redastudio.fr, à la demande du propriétaire. L'offre ROYAL15 ne couvre
-que le Royal (`OFFER_PRODUCT_HANDLES` dans `app/lib/offers.ts`).
+sur redastudio.fr, à la demande du propriétaire. L'offre ROYAL15 couvre les
+quatre pièces (`OFFER_PRODUCT_HANDLES` dans `app/lib/offers.ts`), à vérifier
+sur un vrai panier avant d'y ajouter une pièce.
 
 - L'**ancienne boutique** est gardée de côté, intacte, sur la branche
   `ancienne-boutique`. Ne pas la supprimer. Pour la remettre en ligne :
@@ -56,7 +57,7 @@ tromper de code coûte de l'argent réel, en silence.
 | Offre | Code | Écrit dans |
 | --- | --- | --- |
 | Pack : 3 pièces, le tshirt Business After Hour offert | `FREEBSN` | `app/lib/packOffer.ts` |
-| Second Royal −15 % (posé à partir de 2 articles) | `ROYAL15` | `app/lib/offers.ts` |
+| Seconde pièce −15 % (posé à partir de 2 articles) | `ROYAL15` | `app/lib/offers.ts` |
 | Bienvenue −10 % sur la première commande (pop-up) | `REDA10` | `app/components/PromoPopup.tsx` |
 | Paliers 2ᵉ −20 % / 3ᵉ −30 % — **désactivés** (`TIER_ENABLED = false`) | — | `app/lib/tierDiscount.ts` |
 
