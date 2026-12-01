@@ -61,13 +61,13 @@ s'ouvre dans Excel ou Google Sheets.
 
 **Marketing** → **Créer une campagne** → *Shopify Email*, puis choisir le
 segment « Newsletter » comme destinataires. Le code promo distribué par le
-pop-up est `REDA15`.
+pop-up est `REDA10`.
 
-## Le pop-up -15 % et Notion
+## Le pop-up -10 % et Notion
 
-Le pop-up de bienvenue propose **-15 %** (`REDA15`) en échange d'un numéro de
+Le pop-up de bienvenue propose **-10 %** (`REDA10`) en échange d'un numéro de
 téléphone. Chaque numéro est enregistré dans la base Notion
-**[Numéros collectés — Pop-up](https://app.notion.com/p/355905927f8b4d5992248a0ec5d03d0e)**,
+**[Numéros collectés — Pop-up redastudio.fr](https://app.notion.com/p/429c32630b9781c08729da9e59d919e6)** (créée le 1er décembre 2026),
 dans l'espace « Reda Studio », avec quatre colonnes : **Téléphone**, **Code
 promo**, **Langue** et **Date d'inscription** (remplie automatiquement par
 Notion).
@@ -85,8 +85,9 @@ Ce qui se passe à la validation, entièrement côté serveur
 5. une copie part ensuite dans Shopify Admin → Clients (balises `newsletter`,
    `newsletter-popup`, `phone-optin`) et par e-mail, sans bloquer.
 
-**Tant que Notion n'est pas branché, le pop-up ne s'affiche pas du tout** :
-on ne promet pas un code qu'on ne peut pas enregistrer.
+**Tant que Notion n'est pas branché, ce pop-up ne s'affiche pas** : on ne
+promet pas un code contre un numéro qu'on ne peut pas enregistrer. Le site
+montre à la place le pop-up `PromoPopup`, qui donne REDA10 sans rien demander.
 
 ### Brancher Notion (à faire une fois)
 
@@ -105,30 +106,23 @@ on ne promet pas un code qu'on ne peut pas enregistrer.
    | Variable | Valeur |
    | --- | --- |
    | `NOTION_API_KEY` | le jeton secret copié à l'étape 1 (cocher « secret ») |
-   | `NOTION_PHONE_DATABASE_ID` | `355905927f8b4d5992248a0ec5d03d0e` |
+   | `NOTION_PHONE_DATABASE_ID` | `429c32630b9781c08729da9e59d919e6` |
 
    Puis redéployer. Le jeton n'est lu que par le serveur ; le navigateur ne
    reçoit qu'un oui/non indiquant si le pop-up peut s'afficher.
 
-### Créer le code REDA15 dans Shopify (obligatoire)
+### Le code REDA10 dans Shopify
 
-Sans cette étape, le code s'affiche mais le paiement le refuse.
-
-1. Shopify Admin → **Réductions** → **Créer une réduction** → **Montant de
-   réduction sur la commande**.
-2. Méthode : **Code de réduction** → `REDA15`.
-3. Valeur : **Pourcentage** → `15`.
-4. Utilisations : cocher **Limiter à une utilisation par client**.
-5. Enregistrer, et vérifier que la réduction est **Active**.
-
-Le bouton « appliquer à mon panier » du pop-up passe par `/discount/REDA15`,
-qui ajoute le code au panier Shopify du visiteur.
+C'est le même code que le pop-up `PromoPopup` : −10 %, une utilisation par
+client (vérifié sur un vrai panier le 19 novembre 2026). Le bouton
+« appliquer à mon panier » passe par `/discount/REDA10`, qui l'ajoute au
+panier Shopify du visiteur.
 
 ### Quand le pop-up s'affiche
 
 - Jamais pour un visiteur qui s'est déjà inscrit (cookie d'un an + stockage
   local, posés dès que Notion a confirmé).
-- Fermé avec la croix, le fond ou Échap : il ne revient pas pendant **7 jours**
+- Fermé avec la croix, le fond ou Échap : il ne revient pas pendant **un an**
   (constante `DISMISS_DAYS` dans `app/components/NewsletterPopup.tsx`).
 
 ## Pourquoi pas une page « admin » sur le site ?

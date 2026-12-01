@@ -11,10 +11,11 @@ const SIGNUP_STORAGE_KEY = 'reda-studio-promo-signup';
 /** Written by the pop-up before -15%, only once someone had actually subscribed. */
 const LEGACY_SIGNUP_STORAGE_KEY = 'reda-studio-newsletter-subscribed';
 
-/** Closed with the X: left alone for DISMISS_DAYS, then offered again. */
+/** Closed with the X: left alone for DISMISS_DAYS — a year, so in practice
+    shown once, as the owner asked of the welcome pop-up. */
 const DISMISS_COOKIE = 'reda_promo_dismissed';
 const DISMISS_STORAGE_KEY = 'reda-studio-promo-dismissed';
-const DISMISS_DAYS = 7;
+const DISMISS_DAYS = 365;
 
 const DAY_SECONDS = 60 * 60 * 24;
 const SIGNUP_MAX_AGE_SECONDS = DAY_SECONDS * 365;

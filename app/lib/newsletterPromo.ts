@@ -1,12 +1,13 @@
 /**
- * The code the welcome pop-up hands out: -15%. One constant, read only by the
+ * The code the welcome pop-up hands out: -10% (REDA10, the same code as the
+ * PromoPopup that shows instead while Notion is not configured). One constant, read only by the
  * /newsletter route — the pop-up displays whatever code the server returns, so
  * the code shown and the code recorded in Notion can never drift apart.
  *
  * It must also exist as an active discount in Shopify Admin → Discounts, or
  * checkout will refuse it: see docs/emails-newsletter.md.
  */
-export const NEWSLETTER_PROMO_CODE = 'REDA15';
+export const NEWSLETTER_PROMO_CODE = 'REDA10';
 
 /**
  * Set by the server once a phone number is safely stored, and read by the
@@ -20,4 +21,4 @@ export const PROMO_SIGNUP_COOKIE = 'reda_promo_signup';
  * configuration — turned off at the shop's request while the Notion link is
  * being sorted out. Set back to `true` to bring it back; nothing else changes.
  */
-export const PROMO_POPUP_ACTIVE = false;
+export const PROMO_POPUP_ACTIVE = true;

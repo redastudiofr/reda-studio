@@ -9,6 +9,7 @@ import {Aside} from '~/components/Aside';
 import {Footer} from '~/components/Footer';
 import {Header, HeaderMenu, type NavCollection} from '~/components/Header';
 import {PromoPopup} from '~/components/PromoPopup';
+import {NewsletterPopup} from '~/components/NewsletterPopup';
 import {CartMain} from '~/components/CartMain';
 import {useT} from '~/lib/i18n';
 import {SearchIcon} from '~/components/Icons';
@@ -41,6 +42,7 @@ export function PageLayout({
   navCollections,
   isLoggedIn,
   publicStoreDomain,
+  promoSignupEnabled = false,
 }: PageLayoutProps) {
   // The header is fixed (see .site-header), so it no longer reserves layout
   // space itself — every route needs that space reserved via padding,
@@ -66,9 +68,11 @@ export function PageLayout({
         )}
         <main className={isHome ? undefined : 'main--with-header-space'}>{children}</main>
         <Footer header={header} />
-        {/* Nouvelle version : à la place du pop-up newsletter, le code de
-            bienvenue −10 %, montré une seule fois (PromoPopup). */}
-        <PromoPopup />
+        {/* Le code de bienvenue −10 % (REDA10), un seul pop-up : contre le
+            numéro de téléphone, enregistré dans Notion, dès que Notion est
+            branché (NewsletterPopup, voir docs/emails-newsletter.md) ;
+            sinon donné tel quel (PromoPopup). */}
+        {promoSignupEnabled ? <NewsletterPopup enabled /> : <PromoPopup />}
         {/* Plus de fenêtre langue et cookies à l'arrivée (LanguagePrompt) :
             le propriétaire ne veut qu'un pop-up, celui du code REDA10. Le
             site reste en anglais par défaut, la langue se change dans le

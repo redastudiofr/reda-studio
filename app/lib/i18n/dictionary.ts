@@ -179,10 +179,10 @@ export const en = {
   'welcome.title': '-{percent}% on your first order',
   'welcome.label': 'your welcome code',
   'welcome.hint': 'one use per customer, at checkout.',
-  'popup.title': '-15% off your first order',
+  'popup.title': '-10% off your first order',
   'popup.text':
-    'leave your phone number and get your -15% code instantly.',
-  'popup.cta': 'get my -15% code',
+    'leave your phone number and get your -10% code instantly.',
+  'popup.cta': 'get my -10% code',
   'popup.fineprint': 'exclusive offers by SMS only. unsubscribe anytime, reply STOP.',
   'popup.phonePlaceholder': 'e.g. 06 12 34 56 78',
   'popup.phoneLabel': 'phone number',
@@ -755,10 +755,10 @@ export const fr: Record<TranslationKey, string> = {
   'welcome.title': '-{percent} % sur ta première commande',
   'welcome.label': 'ton code de bienvenue',
   'welcome.hint': 'une utilisation par client, au paiement.',
-  'popup.title': '-15 % sur votre première commande',
+  'popup.title': '-10 % sur votre première commande',
   'popup.text':
-    'laissez votre numéro de téléphone et recevez immédiatement votre code de -15 %.',
-  'popup.cta': 'obtenir mon code -15 %',
+    'laissez votre numéro de téléphone et recevez immédiatement votre code de -10 %.',
+  'popup.cta': 'obtenir mon code -10 %',
   'popup.fineprint':
     'offres exclusives par sms uniquement. désinscription à tout moment en répondant stop.',
   'popup.phonePlaceholder': 'ex. 06 12 34 56 78',
