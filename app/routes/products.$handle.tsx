@@ -15,7 +15,7 @@ import {ProductDescription} from '~/components/ProductDescription';
 import {VisionSection} from '~/components/VisionSection';
 import {CommunityV2} from '~/components/CommunityV2';
 import {BundleOffer} from '~/components/BundleOffer';
-import {isOfferProduct} from '~/lib/offers';
+import {isOfferProduct, OFFER_PRODUCT_HANDLES} from '~/lib/offers';
 import type {SizeEntry} from '~/components/ProductSizeGuide';
 import {Accordion} from '~/components/Accordion';
 import {ProductReviews} from '~/components/ProductReviews';
@@ -173,10 +173,20 @@ function loadDeferredData(
    * applies to any second item. Now it offers a real choice, drawn from the
    * catalogue, and the customer picks.
    */
-  const pairChoices = context.storefront
-    .query(PAIR_CHOICES_QUERY, {variables: {first: 12}})
-    .then((data) =>
-      (data?.products?.nodes ?? [])
+  // Nouvelle version : les pièces que l'offre couvre, demandées une par une
+  // (OFFER_PRODUCT_HANDLES), et non plus les 12 meilleures ventes de toute la
+  // boutique, où l'autre longsleeve n'était pas.
+  const pairChoices = Promise.all(
+    OFFER_PRODUCT_HANDLES.filter((offerHandle) => offerHandle !== handle).map(
+      (offerHandle) =>
+        context.storefront
+          .query(PAIR_CHOICE_QUERY, {variables: {handle: offerHandle}})
+          .then((data) => data?.product ?? null),
+    ),
+  )
+    .then((nodes) =>
+      nodes
+        .flatMap((node) => (node ? [node] : []))
         .filter(
           (node) =>
             // Never offer the product the customer is already looking at,
@@ -627,14 +637,13 @@ const PRODUCT_RECOMMENDATIONS_QUERY = `#graphql
  */
 const MAX_PAIR_CHOICES = 6;
 
-const PAIR_CHOICES_QUERY = `#graphql
-  query PdpPairChoices(
-    $first: Int
+const PAIR_CHOICE_QUERY = `#graphql
+  query PdpPairChoice(
+    $handle: String!
     $country: CountryCode
     $language: LanguageCode
   ) @inContext(country: $country, language: $language) {
-    products(first: $first, sortKey: BEST_SELLING) {
-      nodes {
+    product(handle: $handle) {
         id
         title
         handle
@@ -656,7 +665,6 @@ const PAIR_CHOICES_QUERY = `#graphql
             }
           }
         }
-      }
     }
   }
 ` as const;
