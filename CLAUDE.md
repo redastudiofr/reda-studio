@@ -6,9 +6,11 @@ blanc, minuscules, pas de bandeau promo, pas de compte à rebours.
 
 ## Nouvelle version en ligne depuis le 19 novembre 2026
 
-La nouvelle version e-commerce (une seule pièce, le Royal Longsleeve —
-White ; voir `app/lib/visibleProducts.ts`) a remplacé l'ancienne boutique
-sur redastudio.fr, à la demande du propriétaire.
+La nouvelle version e-commerce (le Royal Longsleeve — White en pièce
+principale, plus trois pièces remises en vente le 1er décembre 2026 ; la
+liste est dans `app/lib/visibleProducts.ts`) a remplacé l'ancienne boutique
+sur redastudio.fr, à la demande du propriétaire. L'offre ROYAL15 ne couvre
+que le Royal (`OFFER_PRODUCT_HANDLES` dans `app/lib/offers.ts`).
 
 - L'**ancienne boutique** est gardée de côté, intacte, sur la branche
   `ancienne-boutique`. Ne pas la supprimer. Pour la remettre en ligne :
