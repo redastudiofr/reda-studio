@@ -20,20 +20,39 @@ import {useInAppBrowser} from '~/lib/inAppBrowser';
 
 const ROYAL = 'Royal Longsleeve — White';
 
+const BADDIES = {
+  product: 'I Only Want Baddies Longsleeve — White',
+  href: '/products/i-only-want-baddies-longsleeve-white',
+};
+const SCARED = {
+  product: "I'm Scared Of Girls Tshirt — White",
+  href: '/products/im-scared-of-girls-tshirt-white',
+};
+const MAKIN = {
+  product: 'Tshirt Makin it happen — White',
+  href: '/products/tshirt-makin-it-happen-white',
+};
+const ROYAL_LOOK = {product: ROYAL, href: MAIN_PRODUCT_PATH};
+
 /**
  * The looks in the "become part of the community" carousel: the brand's own
  * photos (560px wide, 3:4), each with the product it shows and a link to it.
- * Six different shots — never two crops of the same photo, and neither of the
- * banner's photos, which the visitor has just seen above.
+ * Different shots — never two crops of the same photo, and neither of the
+ * banner's photos, which the visitor has just seen above. The three photos
+ * of the t-shirts and the Baddies longsleeve (1 December 2026) alternate
+ * with the Royal's.
  */
 const LOOKS = [
-  '/v2/look-09-hall.webp',
-  '/v2/look-07.webp',
-  '/v2/look-10-river.webp',
-  '/v2/look-08.webp',
-  '/v2/look-06.webp',
-  '/v2/look-05-street-right.webp',
-].map((src) => ({src, product: ROYAL, href: MAIN_PRODUCT_PATH}));
+  {src: '/v2/look-09-hall.webp', ...ROYAL_LOOK},
+  {src: '/v2/look-11-baddies-scared.webp', ...BADDIES},
+  {src: '/v2/look-07.webp', ...ROYAL_LOOK},
+  {src: '/v2/look-12-makin.webp', ...MAKIN},
+  {src: '/v2/look-10-river.webp', ...ROYAL_LOOK},
+  {src: '/v2/look-13-scared.webp', ...SCARED},
+  {src: '/v2/look-08.webp', ...ROYAL_LOOK},
+  {src: '/v2/look-06.webp', ...ROYAL_LOOK},
+  {src: '/v2/look-05-street-right.webp', ...ROYAL_LOOK},
+];
 
 /**
  * The brand's videos in the "follow us" row, in display order: re-encoded
@@ -420,11 +439,11 @@ function VideoRail({videos}: {videos: SiteVideo[]}) {
 }
 
 /**
- * How many times the looks are repeated in the endless row: with six
- * photos, one copy is about three screens wide on a phone, and a strong swipe
- * must never run out of row before it comes to rest.
+ * How many times the looks are repeated in the endless row: with nine
+ * photos, one copy is several screens wide on a phone, and two copies on
+ * each side of the middle leave room for any swipe before it comes to rest.
  */
-const LOOK_COPIES = 7;
+const LOOK_COPIES = 5;
 
 /**
  * The looks carousel, on the same mechanics as the old reda studio
