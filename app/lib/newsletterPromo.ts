@@ -21,8 +21,7 @@ export const PROMO_SIGNUP_COOKIE = 'reda_promo_signup';
  * configuration — turned off at the shop's request while the Notion link is
  * being sorted out. Set back to `true` to bring it back; nothing else changes.
  */
-// Coupé le 1er décembre 2026 : sur Oxygen, NOTION_PHONE_DATABASE_ID pointe
-// vers une base que l'intégration ne trouve pas (réponse Notion 404). À
-// remettre à true une fois la nouvelle base branchée et un envoi testé
-// (docs/emails-newsletter.md).
-export const PROMO_POPUP_ACTIVE = false;
+// Allumé, mais le pop-up ne s'affiche que si la base Notion répond vraiment
+// (app/lib/notionReady.ts) : le 1er décembre 2026, la base que désignait
+// NOTION_PHONE_DATABASE_ID sur Oxygen répondait 404.
+export const PROMO_POPUP_ACTIVE = true;

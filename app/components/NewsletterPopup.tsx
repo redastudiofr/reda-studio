@@ -19,7 +19,7 @@ const DISMISS_DAYS = 365;
 
 const DAY_SECONDS = 60 * 60 * 24;
 const SIGNUP_MAX_AGE_SECONDS = DAY_SECONDS * 365;
-const OPEN_DELAY_MS = 1200;
+const OPEN_DELAY_MS = 3000;
 
 /*
  * Every fact is recorded twice, in a cookie and in localStorage, because
@@ -32,7 +32,9 @@ const OPEN_DELAY_MS = 1200;
  */
 export function hasCookie(name: string): boolean {
   try {
-    return document.cookie.split(';').some((entry) => entry.trim().startsWith(`${name}=`));
+    return document.cookie
+      .split(';')
+      .some((entry) => entry.trim().startsWith(`${name}=`));
   } catch {
     return false;
   }
@@ -74,7 +76,10 @@ function hasSignedUp(): boolean {
 function recentlyDismissed(): boolean {
   if (hasCookie(DISMISS_COOKIE)) return true;
   const dismissedAt = Number(readStorage(DISMISS_STORAGE_KEY));
-  return dismissedAt > 0 && Date.now() - dismissedAt < DISMISS_DAYS * DAY_SECONDS * 1000;
+  return (
+    dismissedAt > 0 &&
+    Date.now() - dismissedAt < DISMISS_DAYS * DAY_SECONDS * 1000
+  );
 }
 
 function rememberSignup() {
@@ -141,7 +146,9 @@ export function NewsletterPopup({enabled}: {enabled: boolean}) {
   const [status, setStatus] = useState<Status>('idle');
   const [code, setCode] = useState('');
   const [alreadyRegistered, setAlreadyRegistered] = useState(false);
-  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>(
+    'idle',
+  );
   const [digitCount, setDigitCount] = useState(0);
   // A short technical reference shown with a failed save (e.g. N404), so a
   // screenshot is enough to tell what went wrong — see NotionError.
@@ -195,7 +202,8 @@ export function NewsletterPopup({enabled}: {enabled: boolean}) {
 
   async function submit(form: HTMLFormElement) {
     if (statusRef.current === 'loading') return;
-    const raw = (form.elements.namedItem('phone') as HTMLInputElement | null)?.value;
+    const raw = (form.elements.namedItem('phone') as HTMLInputElement | null)
+      ?.value;
     if (!raw) return;
 
     // Checked before the request so a mistyped number never reaches the
@@ -215,7 +223,10 @@ export function NewsletterPopup({enabled}: {enabled: boolean}) {
           'Content-Type': 'application/x-www-form-urlencoded',
           Accept: 'application/json',
         },
-        body: new URLSearchParams({'contact[phone]': phone, source: 'popup'}).toString(),
+        body: new URLSearchParams({
+          'contact[phone]': phone,
+          source: 'popup',
+        }).toString(),
       });
       const result = (await res.json().catch(() => null)) as {
         ok?: boolean;
@@ -264,85 +275,127 @@ export function NewsletterPopup({enabled}: {enabled: boolean}) {
 
   if (!open) return null;
 
+  /*
+   * Repris d'atelier-belcourt.com : le fond s'assombrit, la carte s'ouvre sur
+   * le formulaire seul puis s'élargit pour découvrir la photo à gauche, et les
+   * lignes montent l'une après l'autre. Sur téléphone, la photo est un bandeau
+   * en haut de la carte, qui se découvre de haut en bas. Tout est en CSS
+   * (.phone-popup dans app.css) : les animations finissent toujours sur le
+   * contenu visible, même si le JavaScript s'arrête là.
+   */
   return (
-    <div className="popup-overlay" role="dialog" aria-modal aria-label={t('popup.title')}>
-      <button className="popup-overlay__close-outside" onClick={close} aria-label={t('nav.close')} />
-      <div className="popup">
-        <button type="button" className="popup__close" onClick={close} aria-label={t('nav.close')}>
-          <CloseIcon />
-        </button>
-
-        <div className="popup__media">
+    <div
+      className="phone-popup"
+      role="dialog"
+      aria-modal
+      aria-label={t('popup.title')}
+    >
+      <button
+        type="button"
+        className="phone-popup__backdrop"
+        onClick={close}
+        aria-label={t('nav.close')}
+      />
+      <div className="phone-popup__card">
+        <div className="phone-popup__media">
           <img
-            src="/v2/photo-studio.webp"
-            alt="Two men in the reda studio Royal Longsleeve in a white studio"
-            width="941"
-            height="1672"
-            loading="lazy"
+            src="/v2/popup-phone.webp"
+            alt=""
+            width="900"
+            height="1254"
             decoding="async"
           />
         </div>
+        <button
+          type="button"
+          className="phone-popup__close"
+          onClick={close}
+          aria-label={t('nav.close')}
+        >
+          <CloseIcon />
+        </button>
 
-        <div className="popup__body">
-          <h2>{t('popup.title')}</h2>
-
+        <div className="phone-popup__content">
           {status === 'done' ? (
-            <div className="popup__code">
-              <p className="popup__code-label">
-                {alreadyRegistered ? t('popup.alreadyRegistered') : t('popup.codeLabel')}
+            <div className="phone-popup__inner">
+              <p className="phone-popup__eyebrow">
+                {alreadyRegistered
+                  ? t('popup.alreadyRegistered')
+                  : t('popup.codeLabel')}
               </p>
-              <p className="popup__code-value" ref={codeRef}>
+              <p className="phone-popup__code" ref={codeRef}>
                 {code}
               </p>
-              <div className="popup__code-actions">
-                <button type="button" className="popup__copy" onClick={() => void copyCode()}>
-                  {copyState === 'copied' ? t('popup.copied') : t('popup.copy')}
-                </button>
-                <a
-                  className="popup__apply"
-                  href={`/discount/${encodeURIComponent(code)}?redirect=${encodeURIComponent(pathname)}`}
-                >
-                  {t('popup.apply')}
-                </a>
-              </div>
-              <p className="popup__code-hint" role="status" aria-live="polite">
-                {copyState === 'failed' ? t('popup.copyFailed') : t('popup.codeHint')}
+              <button
+                type="button"
+                className="phone-popup__primary"
+                onClick={() => void copyCode()}
+              >
+                {copyState === 'copied' ? t('popup.copied') : t('popup.copy')}
+              </button>
+              <a
+                className="phone-popup__secondary"
+                href={`/discount/${encodeURIComponent(code)}?redirect=${encodeURIComponent(pathname)}`}
+              >
+                {t('popup.apply')}
+              </a>
+              <p className="phone-popup__note" role="status" aria-live="polite">
+                {copyState === 'failed'
+                  ? t('popup.copyFailed')
+                  : t('popup.codeHint')}
               </p>
             </div>
           ) : (
-            <>
-              <p className="popup__text">{t('popup.text')}</p>
-              <form className="popup__form" onSubmit={onSubmit} noValidate>
-                <input
-                  type="tel"
-                  name="phone"
-                  placeholder={t('popup.phonePlaceholder')}
-                  aria-label={t('popup.phoneLabel')}
-                  autoComplete="tel"
-                  inputMode="tel"
-                  required
-                  onChange={() => status !== 'loading' && status !== 'idle' && setStatus('idle')}
-                />
-                <button type="submit" className="btn btn--full" disabled={status === 'loading'}>
-                  {status === 'loading' ? '…' : t('popup.cta')}
-                </button>
-                {status === 'invalid' && (
-                  <p className="form-error" role="alert">
-                    {t('popup.invalidPhone')}
-                    {/* Said back so a slip — two extra digits, a missing one —
-                        is obvious instead of leaving the visitor guessing. */}
-                    {digitCount > 0 && ` (${t('popup.digitsTyped', {count: digitCount})})`}
-                  </p>
-                )}
-                {status === 'error' && (
-                  <p className="form-error" role="alert">
-                    {t('popup.error')}
-                    {errorRef && ` (${errorRef})`}
-                  </p>
-                )}
-              </form>
-              <p className="popup__fineprint">{t('popup.fineprint')}</p>
-            </>
+            <form className="phone-popup__inner" onSubmit={onSubmit} noValidate>
+              <p className="phone-popup__eyebrow">{t('popup.eyebrow')}</p>
+              <h2 className="phone-popup__title">{t('popup.title')}</h2>
+              <p className="phone-popup__text">{t('popup.text')}</p>
+              <input
+                className="phone-popup__input"
+                type="tel"
+                name="phone"
+                placeholder={t('popup.phonePlaceholder')}
+                aria-label={t('popup.phoneLabel')}
+                autoComplete="tel"
+                inputMode="tel"
+                required
+                onChange={() =>
+                  status !== 'loading' && status !== 'idle' && setStatus('idle')
+                }
+              />
+              <button
+                type="submit"
+                className="phone-popup__primary"
+                disabled={status === 'loading'}
+              >
+                {status === 'loading' ? '…' : t('popup.cta')}
+              </button>
+              {status === 'invalid' || status === 'error' ? (
+                <p
+                  className="phone-popup__note phone-popup__note--error"
+                  role="alert"
+                >
+                  {status === 'invalid'
+                    ? t('popup.invalidPhone')
+                    : t('popup.error')}
+                  {/* Said back so a slip — two extra digits, a missing one —
+                      is obvious instead of leaving the visitor guessing. */}
+                  {status === 'invalid' &&
+                    digitCount > 0 &&
+                    ` (${t('popup.digitsTyped', {count: digitCount})})`}
+                  {status === 'error' && errorRef && ` (${errorRef})`}
+                </p>
+              ) : (
+                <p className="phone-popup__note">{t('popup.fineprint')}</p>
+              )}
+              <button
+                type="button"
+                className="phone-popup__secondary"
+                onClick={close}
+              >
+                {t('popup.noThanks')}
+              </button>
+            </form>
           )}
         </div>
       </div>

@@ -8,7 +8,6 @@ import type {
 import {Aside} from '~/components/Aside';
 import {Footer} from '~/components/Footer';
 import {Header, HeaderMenu, type NavCollection} from '~/components/Header';
-import {PromoPopup} from '~/components/PromoPopup';
 import {NewsletterPopup} from '~/components/NewsletterPopup';
 import {CartMain} from '~/components/CartMain';
 import {useT} from '~/lib/i18n';
@@ -66,13 +65,16 @@ export function PageLayout({
             navCollections={navCollections}
           />
         )}
-        <main className={isHome ? undefined : 'main--with-header-space'}>{children}</main>
+        <main className={isHome ? undefined : 'main--with-header-space'}>
+          {children}
+        </main>
         <Footer header={header} />
-        {/* Le code de bienvenue −10 % (REDA10), un seul pop-up : contre le
-            numéro de téléphone, enregistré dans Notion, dès que Notion est
-            branché (NewsletterPopup, voir docs/emails-newsletter.md) ;
-            sinon donné tel quel (PromoPopup). */}
-        {promoSignupEnabled ? <NewsletterPopup enabled /> : <PromoPopup />}
+        {/* Le code de bienvenue −10 % (REDA10) n'est donné qu'en échange du
+            numéro de téléphone, enregistré dans Notion (NewsletterPopup,
+            docs/emails-newsletter.md). Tant que Notion ne répond pas
+            (app/lib/notionReady.ts), pas de pop-up du tout : ni un code donné
+            sans numéro, ni un formulaire qui finirait sur une erreur. */}
+        {promoSignupEnabled && <NewsletterPopup enabled />}
         {/* Plus de fenêtre langue et cookies à l'arrivée (LanguagePrompt) :
             le propriétaire ne veut qu'un pop-up, celui du code REDA10. Le
             site reste en anglais par défaut, la langue se change dans le

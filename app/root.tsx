@@ -26,6 +26,7 @@ import {
   localeFromRequest,
 } from '~/lib/i18n/locale';
 import {PROMO_POPUP_ACTIVE} from '~/lib/newsletterPromo';
+import {notionReady} from '~/lib/notionReady';
 
 export type RootLoader = typeof loader;
 
@@ -94,11 +95,10 @@ export async function loader(args: Route.LoaderArgs) {
     ...deferredData,
     ...criticalData,
     publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
-    // Only a yes/no reaches the browser: whether the -15% pop-up is switched on
-    // and has a Notion database to store numbers in. The token itself never
-    // leaves the server.
-    promoSignupEnabled:
-      PROMO_POPUP_ACTIVE && Boolean(env.NOTION_API_KEY && env.NOTION_PHONE_DATABASE_ID),
+    // Only a yes/no reaches the browser: whether the phone pop-up (REDA10) is
+    // switched on and its Notion database really answers (app/lib/notionReady.ts).
+    // The token itself never leaves the server.
+    promoSignupEnabled: PROMO_POPUP_ACTIVE && (await notionReady(env)),
     shop: getShopAnalytics({
       storefront,
       publicStorefrontId: env.PUBLIC_STOREFRONT_ID,

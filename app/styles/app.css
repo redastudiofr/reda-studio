@@ -8485,3 +8485,320 @@ html .st-community--light .st-tiktok__video {
     transform: none;
   }
 }
+
+/*
+ * ------------------------------------------------------------------------
+ * Pop-up « numéro de téléphone contre REDA10 » (NewsletterPopup)
+ *
+ * L'animation d'atelier-belcourt.com, à la demande du propriétaire : le fond
+ * s'assombrit (0,4 s) ; la carte s'ouvre sur le formulaire seul, puis
+ * s'élargit à 0,7 s pour découvrir la photo à gauche ; les lignes du
+ * formulaire montent l'une après l'autre. Sur téléphone (sous 48em), la photo
+ * devient un bandeau en haut de la carte, qui se découvre de haut en bas.
+ * Des animations CSS qui finissent toujours sur le contenu visible (both),
+ * coupées si le visiteur réduit les animations.
+ * ------------------------------------------------------------------------
+ */
+.phone-popup {
+  --content-w: 460px;
+  --image-w: 420px;
+  --gap: 14px;
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  overflow-y: auto;
+  animation: phone-popup-fade-in 0.4s ease both;
+}
+
+.phone-popup__backdrop {
+  position: fixed;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: rgb(17 17 17 / 0.45);
+  cursor: pointer;
+}
+
+.phone-popup__card {
+  position: relative;
+  width: calc(var(--content-w) + var(--image-w) + var(--gap));
+  max-width: calc(100vw - 24px);
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--color-ink);
+  animation: phone-popup-open 0.5s ease 0.7s both;
+}
+
+.phone-popup__media {
+  position: absolute;
+  top: var(--gap);
+  bottom: var(--gap);
+  left: var(--gap);
+  width: var(--image-w);
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--color-tile);
+}
+
+.phone-popup__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 35%;
+}
+
+.phone-popup__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.phone-popup__content {
+  padding-left: calc(var(--image-w) + var(--gap));
+  animation: phone-popup-media-left 0.5s ease 0.7s both;
+}
+
+.phone-popup__inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  min-height: 520px;
+  align-content: center;
+  padding: 44px 48px 40px;
+  background: #fff;
+  text-align: center;
+}
+
+.phone-popup__inner > * {
+  animation: phone-popup-fade-up 0.5s cubic-bezier(0, 0, 0.3, 1) both;
+}
+.phone-popup__inner > :nth-child(1) { animation-delay: 0.25s; }
+.phone-popup__inner > :nth-child(2) { animation-delay: 0.33s; }
+.phone-popup__inner > :nth-child(3) { animation-delay: 0.41s; }
+.phone-popup__inner > :nth-child(4) { animation-delay: 0.49s; }
+.phone-popup__inner > :nth-child(5) { animation-delay: 0.57s; }
+.phone-popup__inner > :nth-child(6) { animation-delay: 0.65s; }
+.phone-popup__inner > :nth-child(7) { animation-delay: 0.73s; }
+
+.phone-popup__eyebrow {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #4a4a4a;
+}
+
+.phone-popup__title {
+  margin: 0 0 14px;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+.phone-popup__text {
+  max-width: 32ch;
+  margin: 0 0 24px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #5a5a5a;
+}
+
+.phone-popup__input {
+  width: 100%;
+  height: 48px;
+  margin: 0 0 10px;
+  padding: 0 22px;
+  border: 1px solid #d0d0d0;
+  border-radius: 27px;
+  background: #fff;
+  font: inherit;
+  font-size: 16px;
+  text-align: center;
+  color: var(--color-ink);
+}
+
+.phone-popup__input:focus {
+  border-color: var(--color-ink);
+  outline: none;
+}
+
+.phone-popup__primary,
+.phone-popup__secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 27px;
+  font: inherit;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+
+.phone-popup__primary {
+  border: 0;
+  background: var(--color-ink);
+  color: #fff;
+}
+
+.phone-popup__primary:hover {
+  background: #333;
+}
+
+.phone-popup__primary:disabled {
+  opacity: 0.7;
+}
+
+.phone-popup__secondary {
+  margin-top: 10px;
+  border: 1px solid var(--color-ink);
+  background: #fff;
+  color: var(--color-ink);
+}
+
+.phone-popup__secondary:hover {
+  background: var(--color-ink);
+  color: #fff;
+}
+
+.phone-popup__note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #6b6b6b;
+}
+
+.phone-popup__note--error {
+  color: var(--color-sale);
+}
+
+.phone-popup__code {
+  margin: 4px 0 22px;
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+@keyframes phone-popup-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes phone-popup-open {
+  from {
+    width: var(--content-w);
+  }
+}
+
+@keyframes phone-popup-media-left {
+  from {
+    padding-left: 0;
+  }
+}
+
+@keyframes phone-popup-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes phone-popup-reveal-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Téléphone : la photo en bandeau en haut de la carte, qui se découvre de
+   haut en bas, puis le formulaire en dessous. */
+@media (max-width: 47.99em) {
+  .phone-popup__card {
+    width: min(420px, 100%);
+    animation: none;
+  }
+  .phone-popup__media {
+    position: relative;
+    inset: auto;
+    width: auto;
+    height: min(38vh, 300px);
+    margin: 10px 10px 0;
+    animation: phone-popup-reveal-down 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  }
+  .phone-popup__media img {
+    object-position: 50% 30%;
+  }
+  .phone-popup__close {
+    top: 18px;
+    right: 18px;
+    background: rgb(255 255 255 / 0.85);
+  }
+  .phone-popup__content {
+    padding-left: 0;
+    animation: none;
+  }
+  .phone-popup__inner {
+    min-height: 0;
+    padding: 20px 20px 22px;
+  }
+  .phone-popup__eyebrow {
+    margin-bottom: 8px;
+    font-size: 11px;
+  }
+  .phone-popup__title {
+    margin-bottom: 8px;
+    font-size: 22px;
+  }
+  .phone-popup__text {
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+  .phone-popup__code {
+    font-size: 32px;
+  }
+}
+
+/* Petits écrans (iPhone SE) : un bandeau plus bas, pour que le bouton et
+   « non merci » restent à l'écran. */
+@media (max-width: 47.99em) and (max-height: 640px) {
+  .phone-popup__media {
+    height: 22vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-popup,
+  .phone-popup__card,
+  .phone-popup__content,
+  .phone-popup__media,
+  .phone-popup__inner > * {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+  }
+}

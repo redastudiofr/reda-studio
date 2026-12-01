@@ -184,6 +184,8 @@ export const en = {
     'leave your phone number and get your -10% code instantly.',
   'popup.cta': 'get my -10% code',
   'popup.fineprint': 'exclusive offers by SMS only. unsubscribe anytime, reply STOP.',
+  'popup.eyebrow': 'reda studio — welcome',
+  'popup.noThanks': 'no thanks',
   'popup.phonePlaceholder': 'e.g. 06 12 34 56 78',
   'popup.phoneLabel': 'phone number',
   'popup.invalidPhone': 'this number doesn’t look right: a French mobile has 10 digits, e.g. 06 12 34 56 78.',
@@ -759,6 +761,8 @@ export const fr: Record<TranslationKey, string> = {
   'popup.text':
     'laissez votre numéro de téléphone et recevez immédiatement votre code de -10 %.',
   'popup.cta': 'obtenir mon code -10 %',
+  'popup.eyebrow': 'reda studio — bienvenue',
+  'popup.noThanks': 'non merci',
   'popup.fineprint':
     'offres exclusives par sms uniquement. désinscription à tout moment en répondant stop.',
   'popup.phonePlaceholder': 'ex. 06 12 34 56 78',
