@@ -330,22 +330,20 @@ export default function Product() {
                     // Nouvelle version : un seul produit en vente, donc la
                     // deuxième pièce de l'offre est ce même produit, dans la
                     // taille choisie (2e à −15 %, app/lib/offers.ts).
-                    choices={
-                      choices.length
-                        ? choices
-                        : [
-                            {
-                              id: product.id,
-                              title,
-                              handle: product.handle,
-                              featuredImage:
-                                product.images.nodes[0] ??
-                                selectedVariant?.image,
-                              variantId: selectedVariant?.id,
-                              price: selectedVariant?.price,
-                            },
-                          ]
-                    }
+                    // La deuxième pièce : la même, dans la taille choisie, puis
+                    // les autres pièces que l'offre couvre (app/lib/offers.ts).
+                    choices={[
+                      {
+                        id: product.id,
+                        title,
+                        handle: product.handle,
+                        featuredImage:
+                          product.images.nodes[0] ?? selectedVariant?.image,
+                        variantId: selectedVariant?.id,
+                        price: selectedVariant?.price,
+                      },
+                      ...choices,
+                    ]}
                     available={available}
                   />
                 )}

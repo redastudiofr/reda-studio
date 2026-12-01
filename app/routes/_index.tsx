@@ -1,5 +1,5 @@
-import {Link, useLoaderData} from 'react-router';
-import {useEffect, useRef, useState} from 'react';
+import {useLoaderData} from 'react-router';
+import type {PointerEvent, ReactNode} from 'react';
 import type {Route} from './+types/_index';
 import {AnimatedHero} from '~/components/AnimatedHero';
 import {CommunityV2} from '~/components/CommunityV2';
@@ -10,10 +10,7 @@ import {HelpFaq} from '~/components/HelpFaq';
 import {ProductItem} from '~/components/ProductItem';
 import {MAIN_PRODUCT_QUERY} from '~/lib/homeProductQueries';
 import {loadProductVideos} from '~/lib/productVideos';
-import {
-  MAIN_PRODUCT_PATH,
-  VISIBLE_PRODUCT_HANDLES,
-} from '~/lib/visibleProducts';
+import {VISIBLE_PRODUCT_HANDLES} from '~/lib/visibleProducts';
 import {useT} from '~/lib/i18n';
 
 /*
@@ -65,13 +62,8 @@ const HERO_IMAGE_DESKTOP = {
 };
 
 export async function loader({context}: Route.LoaderArgs) {
-  // La photo de la pièce sur fond blanc : la première image Shopify du
-  // produit en vente. Si Shopify ne répond pas, la section n'a que son titre.
-  const handle = VISIBLE_PRODUCT_HANDLES[0];
-  // Et ses vidéos, celles ajoutées à sa fiche dans Shopify.
-  // Les autres pièces en vente, en cartes sous la photo : une requête par
-  // pièce, dans l'ordre de VISIBLE_PRODUCT_HANDLES ; une qui ne répond pas
-  // est simplement absente.
+  // Les pièces en vente, dans l'ordre de VISIBLE_PRODUCT_HANDLES : une
+  // requête par pièce ; une qui ne répond pas est simplement absente.
   const productByHandle = (productHandle: string) =>
     context.storefront
       .query(MAIN_PRODUCT_QUERY, {variables: {handle: productHandle}})
@@ -79,32 +71,19 @@ export async function loader({context}: Route.LoaderArgs) {
         console.error(error);
         return null;
       });
-  const [data, videos, ...others] = await Promise.all([
-    productByHandle(handle),
-    loadProductVideos(context.storefront, handle),
-    ...VISIBLE_PRODUCT_HANDLES.slice(1).map(productByHandle),
+  // Et les vidéos de la fiche Shopify de la pièce principale.
+  const [videos, ...results] = await Promise.all([
+    loadProductVideos(context.storefront, VISIBLE_PRODUCT_HANDLES[0]),
+    ...VISIBLE_PRODUCT_HANDLES.map(productByHandle),
   ]);
-  const moreProducts = others.flatMap((result) =>
+  const products = results.flatMap((result) =>
     result?.product ? [result.product] : [],
   );
-  const product = data?.product;
-  const image = product?.featuredImage;
-  return {
-    videos,
-    moreProducts,
-    packshot: image
-      ? {
-          url: image.url,
-          altText: image.altText || product.title,
-          width: image.width ?? 1254,
-          height: image.height ?? 1254,
-        }
-      : null,
-  };
+  return {videos, products};
 }
 
 export default function Homepage() {
-  const {packshot, videos, moreProducts} = useLoaderData<typeof loader>();
+  const {videos, products} = useLoaderData<typeof loader>();
   const t = useT();
 
   return (
@@ -123,22 +102,19 @@ export default function Homepage() {
         secondaryCta={{text: t('home.ourStory'), href: '/about'}}
       />
 
-      {/* La pièce seule, sur fond blanc, plus grande qu'une carte produit,
-          qui apparaît en montant quand on arrive dessus ; elle mène à la
-          fiche. */}
+      {/* Les pièces en vente, toutes de la même taille, sur une ligne sur
+          ordinateur et deux par ligne sur téléphone ; une carte s'enfonce
+          quand on appuie dessus (PressableGrid). */}
       <section className="v2-products" aria-labelledby="v2-products-title">
         <h2 className="v2-products__title" id="v2-products-title">
           {t('v2.productsTitle')}
         </h2>
-        {packshot && <Packshot image={packshot} />}
-        {/* Les autres pièces en vente, en cartes produit sous la grande
-            photo : centrées, deux par ligne sur téléphone (.v2-products__grid). */}
-        {moreProducts.length > 0 && (
-          <div className="v2-products__grid v2-products__more">
-            {moreProducts.map((product) => (
+        {products.length > 0 && (
+          <PressableGrid>
+            {products.map((product) => (
               <ProductItem key={product.id} product={product} loading="lazy" />
             ))}
-          </div>
+          </PressableGrid>
         )}
       </section>
 
@@ -157,82 +133,30 @@ export default function Homepage() {
 }
 
 /**
- * Joue une apparition une seule fois, quand l'élément arrive à l'écran — pas
- * avant, même si la page est ouverte depuis longtemps.
- *
- * Rien n'est caché par défaut : sans JavaScript, ou avec les animations
- * réduites, l'état reste 'idle' et tout s'affiche. JavaScript arme
- * l'élément ('armed', les styles cachent alors son contenu) puis le joue
- * ('in') quand il est vraiment à l'écran. Si l'observateur ne répond jamais
- * (onglet en arrière-plan, navigateur capricieux), un défilement qui le
- * trouve à l'écran le joue aussi : il ne peut pas rester caché.
+ * La grille des pièces, avec un retour au toucher : la carte sur laquelle on
+ * appuie s'enfonce un peu (.is-pressed), puis revient en rebondissant au
+ * relâché, pendant que la page produit se charge. Par délégation, sur la
+ * grille : ProductItem n'en sait rien et reste le même ailleurs.
  */
-function usePlayOnView<T extends HTMLElement>(threshold = 0.25) {
-  const ref = useRef<T | null>(null);
-  const [state, setState] = useState<'idle' | 'armed' | 'in'>('idle');
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!node || typeof IntersectionObserver === 'undefined') return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    setState('armed');
-
-    const play = () => {
-      setState('in');
-      observer.disconnect();
-      window.removeEventListener('scroll', onScroll);
-    };
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) play();
-      },
-      {threshold},
-    );
-    const onScroll = () => {
-      const box = node.getBoundingClientRect();
-      if (box.top < window.innerHeight * 0.85 && box.bottom > 0) play();
-    };
-    observer.observe(node);
-    window.addEventListener('scroll', onScroll, {passive: true});
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, [threshold]);
-
-  const stateClass = state === 'idle' ? '' : `is-${state}`;
-  return {ref, stateClass};
-}
-
-/** La pièce seule sur fond blanc, en grand ; mène à la fiche. */
-function Packshot({
-  image,
-}: {
-  image: {url: string; altText: string; width: number; height: number};
-}) {
-  const t = useT();
-  const {ref, stateClass} = usePlayOnView<HTMLAnchorElement>(0.2);
-  const sized = (width: number) =>
-    `${image.url}${image.url.includes('?') ? '&' : '?'}width=${width}`;
+function PressableGrid({children}: {children: ReactNode}) {
+  const press = (event: PointerEvent<HTMLDivElement>) => {
+    const card = (event.target as HTMLElement).closest('.product-card');
+    card?.classList.add('is-pressed');
+  };
+  const release = (event: PointerEvent<HTMLDivElement>) => {
+    const card = (event.target as HTMLElement).closest('.product-card');
+    card?.classList.remove('is-pressed');
+  };
 
   return (
-    <Link
-      ref={ref}
-      to={MAIN_PRODUCT_PATH}
-      prefetch="intent"
-      className={`v2-packshot ${stateClass}`}
-      aria-label={t('v2.viewProduct')}
+    <div
+      className="v2-products__grid v2-products__row"
+      onPointerDown={press}
+      onPointerUp={release}
+      onPointerCancel={release}
+      onPointerOut={release}
     >
-      <img
-        src={sized(1100)}
-        srcSet={`${sized(600)} 600w, ${sized(900)} 900w, ${sized(1100)} 1100w`}
-        sizes="(min-width: 48em) 460px, 76vw"
-        alt={image.altText}
-        width={image.width}
-        height={image.height}
-        loading="eager"
-        decoding="async"
-      />
-    </Link>
+      {children}
+    </div>
   );
 }

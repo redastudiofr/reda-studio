@@ -8355,47 +8355,16 @@ html .st-community .st-tiktok__video {
   .v2-products__grid {
     --v2-cols: 3;
   }
+  /* Les pièces de l'accueil : toutes sur une ligne, de la même taille. */
+  .v2-products__row {
+    --v2-cols: 4;
+  }
 }
 
 @media (min-width: 64em) {
   .v2-products__grid {
     --v2-cols: 4;
   }
-}
-
-/* La pièce seule, sur fond blanc, en grand (Packshot dans
-   app/routes/_index.tsx) : plus large qu'une carte produit (560 px au lieu
-   de 297 sur ordinateur), elle monte en se posant quand on arrive dessus. */
-.v2-packshot {
-  display: block;
-  width: min(460px, 76vw);
-  margin: 0 auto;
-  /* Fond blanc sur l'accueil, à la demande du propriétaire ; le gris clair
-     reste sur la galerie de la page produit (.gallery__slide--packshot). */
-  background: #fff;
-  overflow: hidden;
-}
-
-.v2-packshot img {
-  display: block;
-  width: 100%;
-  height: auto;
-  transition: transform 500ms var(--ease-out-soft);
-}
-
-.v2-packshot:hover img {
-  transform: scale(1.025);
-}
-
-.v2-packshot.is-armed {
-  opacity: 0;
-  transform: translateY(48px) scale(0.94);
-}
-
-.v2-packshot.is-in {
-  transition:
-    opacity 900ms var(--ease-out-soft),
-    transform 1100ms var(--ease-out-soft);
 }
 
 .v2-products .product-card__title {
@@ -8491,7 +8460,28 @@ html .st-community--light .st-tiktok__video {
   }
 }
 
-/* Les autres pièces en vente, sous la grande photo du Royal sur l'accueil. */
-.v2-products__more {
-  margin-top: 3rem;
+/* Une carte de l'accueil s'enfonce quand on appuie dessus (.is-pressed,
+   posée par PressableGrid dans app/routes/_index.tsx), et revient en
+   rebondissant au relâché. Seulement un transform : rien n'est caché. */
+.v2-products__row .product-card {
+  transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.v2-products__row .product-card.is-pressed {
+  transform: scale(0.95);
+  transition-duration: 120ms;
+  transition-timing-function: ease-out;
+}
+
+.v2-products__row .product-card.is-pressed .product-card__media {
+  box-shadow: var(--shadow-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-products__row .product-card,
+  .v2-products__row .product-card.is-pressed {
+    transition: none;
+    transform: none;
+  }
 }

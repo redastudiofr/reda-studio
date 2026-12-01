@@ -21,12 +21,16 @@ export const SECOND_ITEM_DISCOUNT_PERCENT = 15;
 
 /**
  * The products the offer covers — the ones ROYAL15 applies to in Shopify:
- * two Royal Longsleeves, nothing else (checked on a real cart: a Royal with
- * a t-shirt, or two t-shirts, get no reduction). The "take two" box shows
- * only on these pages, and only offers these pieces as the second one.
+ * the longsleeves, two of them in any mix (checked on real carts on
+ * 1 December 2026: Royal + Royal, Baddies + Baddies and Royal + Baddies get
+ * the reduction; the t-shirts, alone, paired or with a longsleeve, get
+ * none). The "take two" box shows only on these pages, and only offers these
+ * pieces as the second one. Add a handle here only once ROYAL15 covers it in
+ * Shopify, checked on a real cart.
  */
 export const OFFER_PRODUCT_HANDLES: readonly string[] = [
   'royal-longsleeve-white',
+  'i-only-want-baddies-longsleeve-white',
 ];
 
 export function isOfferProduct(handle: string): boolean {
