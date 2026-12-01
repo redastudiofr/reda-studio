@@ -19,6 +19,20 @@
  */
 export const SECOND_ITEM_DISCOUNT_PERCENT = 15;
 
+/**
+ * The products the offer covers — the ones ROYAL15 applies to in Shopify:
+ * two Royal Longsleeves, nothing else (checked on a real cart: a Royal with
+ * a t-shirt, or two t-shirts, get no reduction). The "take two" box shows
+ * only on these pages, and only offers these pieces as the second one.
+ */
+export const OFFER_PRODUCT_HANDLES: readonly string[] = [
+  'royal-longsleeve-white',
+];
+
+export function isOfferProduct(handle: string): boolean {
+  return OFFER_PRODUCT_HANDLES.includes(handle);
+}
+
 /** Set to false to switch the offer off across the storefront. */
 export const OFFER_ENABLED = true;
 

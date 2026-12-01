@@ -8490,3 +8490,8 @@ html .st-community--light .st-tiktok__video {
     width: 320px;
   }
 }
+
+/* Les autres pièces en vente, sous la grande photo du Royal sur l'accueil. */
+.v2-products__more {
+  margin-top: 3rem;
+}

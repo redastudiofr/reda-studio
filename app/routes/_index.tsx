@@ -7,6 +7,7 @@ import {Reveal} from '~/components/Reveal';
 import {Newsletter} from '~/components/Newsletter';
 import {HomeReviews} from '~/components/HomeReviews';
 import {HelpFaq} from '~/components/HelpFaq';
+import {ProductItem} from '~/components/ProductItem';
 import {MAIN_PRODUCT_QUERY} from '~/lib/homeProductQueries';
 import {loadProductVideos} from '~/lib/productVideos';
 import {
@@ -68,19 +69,29 @@ export async function loader({context}: Route.LoaderArgs) {
   // produit en vente. Si Shopify ne répond pas, la section n'a que son titre.
   const handle = VISIBLE_PRODUCT_HANDLES[0];
   // Et ses vidéos, celles ajoutées à sa fiche dans Shopify.
-  const [data, videos] = await Promise.all([
+  // Les autres pièces en vente, en cartes sous la photo : une requête par
+  // pièce, dans l'ordre de VISIBLE_PRODUCT_HANDLES ; une qui ne répond pas
+  // est simplement absente.
+  const productByHandle = (productHandle: string) =>
     context.storefront
-      .query(MAIN_PRODUCT_QUERY, {variables: {handle}})
+      .query(MAIN_PRODUCT_QUERY, {variables: {handle: productHandle}})
       .catch((error: Error) => {
         console.error(error);
         return null;
-      }),
+      });
+  const [data, videos, ...others] = await Promise.all([
+    productByHandle(handle),
     loadProductVideos(context.storefront, handle),
+    ...VISIBLE_PRODUCT_HANDLES.slice(1).map(productByHandle),
   ]);
+  const moreProducts = others.flatMap((result) =>
+    result?.product ? [result.product] : [],
+  );
   const product = data?.product;
   const image = product?.featuredImage;
   return {
     videos,
+    moreProducts,
     packshot: image
       ? {
           url: image.url,
@@ -93,7 +104,7 @@ export async function loader({context}: Route.LoaderArgs) {
 }
 
 export default function Homepage() {
-  const {packshot, videos} = useLoaderData<typeof loader>();
+  const {packshot, videos, moreProducts} = useLoaderData<typeof loader>();
   const t = useT();
 
   return (
@@ -120,6 +131,15 @@ export default function Homepage() {
           {t('v2.productsTitle')}
         </h2>
         {packshot && <Packshot image={packshot} />}
+        {/* Les autres pièces en vente, en cartes produit sous la grande
+            photo : centrées, deux par ligne sur téléphone (.v2-products__grid). */}
+        {moreProducts.length > 0 && (
+          <div className="v2-products__grid v2-products__more">
+            {moreProducts.map((product) => (
+              <ProductItem key={product.id} product={product} loading="lazy" />
+            ))}
+          </div>
+        )}
       </section>
 
       <CommunityV2 videos={videos} />

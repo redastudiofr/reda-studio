@@ -15,6 +15,7 @@ import {ProductDescription} from '~/components/ProductDescription';
 import {VisionSection} from '~/components/VisionSection';
 import {CommunityV2} from '~/components/CommunityV2';
 import {BundleOffer} from '~/components/BundleOffer';
+import {isOfferProduct} from '~/lib/offers';
 import type {SizeEntry} from '~/components/ProductSizeGuide';
 import {Accordion} from '~/components/Accordion';
 import {ProductReviews} from '~/components/ProductReviews';
@@ -186,6 +187,8 @@ function loadDeferredData(
             node.handle !== handle &&
             !isPreorderHandle(node.handle) &&
             isProductVisible(node.handle) &&
+            // Seules les pièces que ROYAL15 couvre (app/lib/offers.ts).
+            isOfferProduct(node.handle) &&
             node.availableForSale &&
             node.variants?.nodes?.some((variant) => variant.availableForSale),
         )
@@ -311,7 +314,9 @@ export default function Product() {
               homepage and /pack, never here. Skipped during pre-order: it
               exists to add a product to the cart, which is exactly what is
               not allowed yet. */}
-          {!preorder && (
+          {/* Et seulement sur les pièces que l'offre couvre : ROYAL15 ne
+              s'applique qu'à deux Royal Longsleeve (app/lib/offers.ts). */}
+          {!preorder && isOfferProduct(product.handle) && (
             <Suspense fallback={null}>
               <Await resolve={pairChoices}>
                 {(choices) => (

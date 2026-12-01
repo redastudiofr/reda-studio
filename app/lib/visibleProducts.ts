@@ -17,7 +17,13 @@ import {redirect} from 'react-router';
  * Pour remontrer un produit, ajouter son handle ici.
  */
 export const VISIBLE_PRODUCT_HANDLES: readonly string[] = [
+  // La pièce principale : la photo en grand de l'accueil, et la page vers
+  // laquelle renvoient les produits et pages masqués. Toujours la première.
   'royal-longsleeve-white',
+  // Remises en vente le 1er décembre 2026 à la demande du propriétaire.
+  'tshirt-makin-it-happen-white',
+  'i-only-want-baddies-longsleeve-white',
+  'im-scared-of-girls-tshirt-white',
 ];
 
 export function isProductVisible(handle: string): boolean {
