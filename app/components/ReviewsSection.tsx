@@ -4,7 +4,6 @@ import {StarRating} from '~/components/StarRating';
 import {RailArrows} from '~/components/RailArrows';
 import {Reveal} from '~/components/Reveal';
 import {useHorizontalRail} from '~/lib/useHorizontalRail';
-import {useAutoScroll} from '~/lib/useAutoScroll';
 import {useCenterFocus} from '~/lib/useCenterFocus';
 import {useI18n, useT} from '~/lib/i18n';
 
@@ -45,38 +44,24 @@ function ReviewCard({review}: {review: Review}) {
 }
 
 /**
- * One row of reviews: drifting on its own, and scrollable by hand at the same
- * time.
+ * One row of reviews, each shown once, scrolled by hand (finger, trackpad,
+ * the arrows).
  *
- * Both are the same mechanism — the row is a plain scroll container, and the
- * drift only nudges its scroll position (see useAutoScroll). So a finger, a
- * trackpad or the arrows take over instantly, the drift pauses while they do,
- * and it resumes from wherever the visitor stopped. `loop` renders the row
- * three times over so the travel never reaches an end; the two extra copies
- * are hidden from screen readers, which would otherwise read every review
- * three times.
- *
- * Two things blur the cards, and they are not the same thing. Reveal blurs
- * the row on arrival and clears it — and can never leave it blurred, since it
- * shows its content with no transition at all when its observer never
- * reports. useCenterFocus then keeps whatever is passing the middle sharp and
- * lets the rest soften, for as long as the row travels.
+ * Reveal blurs the row on arrival and clears it — and can never leave it
+ * blurred, since it shows its content with no transition at all when its
+ * observer never reports. useCenterFocus then keeps whatever is passing the
+ * middle sharp and lets the rest soften.
  */
-function ReviewRow({
-  reviews,
-  direction,
-}: {
-  reviews: Review[];
-  direction: 'left' | 'right';
-}) {
+function ReviewRow({reviews}: {reviews: Review[]}) {
   const t = useT();
-  const {ref, scrollByCard} = useHorizontalRail<HTMLDivElement>({loop: true});
-  useAutoScroll(ref, {direction});
+  // Chaque avis une seule fois : plus de rangée répétée trois fois pour
+  // tourner sans fin (ni de défilement automatique, qui en avait besoin).
+  const {ref, scrollByCard} = useHorizontalRail<HTMLDivElement>();
   useCenterFocus(ref);
 
   if (!reviews.length) return null;
 
-  const copies = [0, 1, 2];
+  const copies = [0];
 
   return (
     <Reveal as="div" className="rail-wrap">
@@ -102,15 +87,6 @@ function ReviewRow({
     </Reveal>
   );
 }
-
-/**
- * One row, travelling right.
- *
- * It was two, in opposite directions. One row shows fewer reviews at a time
- * and reads as a single thing going somewhere, rather than as a wall of text
- * sliding both ways at once — and it leaves the cards the room to be bigger.
- */
-const ROW_DIRECTION = 'right' as const;
 
 /**
  * Customer reviews, shared by the homepage and every product page.
@@ -148,7 +124,7 @@ export function ReviewsSection({
       </div>
 
       <div className="reviews__rows">
-        <ReviewRow reviews={reviews} direction={ROW_DIRECTION} />
+        <ReviewRow reviews={reviews} />
       </div>
 
       <div className="reviews__cta">

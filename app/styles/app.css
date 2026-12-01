@@ -8320,9 +8320,24 @@ html .st-community .st-tiktok__video {
  * 390 px ; 4 px entre les cartes ; titre de carte vers 10 px.
  */
 .v2-products {
-  max-width: calc(1200px + 2rem);
+  /* 1400 px : des cartes d'environ 350 px de large sur ordinateur (297 avant). */
+  max-width: calc(1400px + 2rem);
   margin: 0 auto;
   padding: 3.5rem 1rem 3rem;
+}
+
+/* Téléphone : moins de marge sur les côtés et un peu plus d'écart, pour des
+   cartes plus larges. */
+@media (max-width: 47.99em) {
+  .v2-products {
+    padding-inline: 0.5rem;
+  }
+  .v2-products__row {
+    gap: 6px;
+  }
+  .v2-products__row > * {
+    flex-basis: calc((100% - 6px) / 2);
+  }
 }
 
 .v2-products__title {
@@ -8368,13 +8383,15 @@ html .st-community .st-tiktok__video {
 }
 
 .v2-products .product-card__title {
-  font-size: 0.615rem;
-  font-weight: 400;
-  line-height: 1.5;
+  /* Plus lisibles : plus grands, en gras, en encre pleine. */
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-ink);
 }
 
 .v2-products .product-card__price {
-  font-size: 0.615rem;
+  font-size: 0.8rem;
 }
 
 /*

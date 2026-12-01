@@ -41,13 +41,11 @@ export function CartMain({layout, cart: originalCart}: CartMainProps) {
   const cartHasItems = cart?.totalQuantity ? cart.totalQuantity > 0 : false;
   const childrenMap = getLineItemChildrenMap(cart?.lines?.nodes ?? []);
 
+  // Panier vide : seulement le message. « complete your order » ne
+  // s'affiche qu'avec des articles dans le panier, sinon ses suggestions se
+  // lisent comme des articles ajoutés à un panier qui se dit vide.
   if (!cartHasItems) {
-    return (
-      <>
-        <CartEmpty />
-        <CartSuggestions cart={cart} layout={layout} />
-      </>
-    );
+    return <CartEmpty />;
   }
 
   return (

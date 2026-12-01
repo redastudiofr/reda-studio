@@ -3,8 +3,6 @@ import type {PointerEvent, ReactNode} from 'react';
 import type {Route} from './+types/_index';
 import {AnimatedHero} from '~/components/AnimatedHero';
 import {CommunityV2} from '~/components/CommunityV2';
-import {Reveal} from '~/components/Reveal';
-import {Newsletter} from '~/components/Newsletter';
 import {HomeReviews} from '~/components/HomeReviews';
 import {HelpFaq} from '~/components/HelpFaq';
 import {ProductItem} from '~/components/ProductItem';
@@ -17,8 +15,8 @@ import {useT} from '~/lib/i18n';
  * Nouvelle version : l'accueil n'a plus de slider de collections, plus de
  * grille « tous les produits », plus de vitrines de collections (automne
  * drop, summer, best seller) ni leurs bannières. Il montre la bannière, la
- * pièce seule, le bloc communauté repris de Hustle Studio, les avis, la FAQ
- * et la newsletter.
+ * pièce seule, le bloc communauté repris de Hustle Studio, les avis et la
+ * FAQ ; l'inscription aux accès anticipés est dans le pied de page.
  */
 
 export const meta: Route.MetaFunction = () => {
@@ -125,9 +123,8 @@ export default function Homepage() {
 
       <HelpFaq />
 
-      <Reveal as="section">
-        <Newsletter />
-      </Reveal>
+      {/* Un seul formulaire d'inscription aux accès anticipés : celui du
+          pied de page (Footer). */}
     </div>
   );
 }

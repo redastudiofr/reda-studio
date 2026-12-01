@@ -34,6 +34,13 @@ interface PageLayoutProps {
   children?: React.ReactNode;
 }
 
+/**
+ * La recherche ne fonctionne pas dans cette version : /search renvoie vers la
+ * pièce principale (app/lib/visibleProducts.ts). Son champ est donc masqué —
+ * le remettre à true quand /search montrera de vrais résultats.
+ */
+const SEARCH_ENABLED = false;
+
 export function PageLayout({
   cart,
   children = null,
@@ -54,7 +61,7 @@ export function PageLayout({
     <Aside.Provider>
       <HeaderToneProvider>
         <CartAside cart={cart} />
-        <SearchAside />
+        {SEARCH_ENABLED && <SearchAside />}
         <MobileMenuAside collections={navCollections} />
         {header && (
           <Header

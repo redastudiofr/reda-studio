@@ -373,6 +373,27 @@ export default function Product() {
               </section>
             )}
 
+            {/* Fiche produit : description, matière, guide des tailles. Les
+                informations n'ont pas encore été fournies par le
+                propriétaire : chaque ligne dit « À COMPLÉTER » plutôt que
+                d'inventer une matière, un grammage ou des mesures. */}
+            <section className="pdp__section">
+              <h2 className="pdp__section-title">{t('product.sheetTitle')}</h2>
+              <div className="pdp__accordions">
+                {(
+                  [
+                    'product.sheetDescription',
+                    'product.sheetMaterial',
+                    'product.sheetSizeGuide',
+                  ] as const
+                ).map((key) => (
+                  <Accordion key={key} title={t(key)}>
+                    <p>{t('common.toComplete')}</p>
+                  </Accordion>
+                ))}
+              </div>
+            </section>
+
             <section className="pdp__section">
               <h2 className="pdp__section-title">{t('product.faqTitle')}</h2>
               <div className="pdp__accordions">

@@ -203,7 +203,6 @@ const SUPPLIED_REVIEWS: Review[] = [
  * stars, so none carries a rating.
  */
 const EMAILED_NAMED: Review[] = [
-  ['e01', 'Lucas M.', 'Nantes', '28/09/2026', 'Reçu rapidement, franchement très bonne qualité.'],
   ['e02', 'Hugo B.', 'Paris', '26/09/2026', 'La qualité est vraiment propre, rien à dire.'],
   ['e03', 'Enzo M.', 'Lyon', '24/09/2026', 'Très satisfait, le t-shirt tombe super bien.'],
   ['e04', 'Nathan L.', 'Bordeaux', '22/09/2026', 'Bonne qualité et livraison rapide.'],
@@ -239,9 +238,11 @@ const EMAILED_ANONYMOUS: Review[] = [
  * worded. Published without the sender's handle — it is their account, not a
  * name they chose to sign with — and without stars, since none came with any.
  */
+// Sans le message qui parlait d'un jean : aucune pièce du catalogue n'en est
+// un. Sans non plus « Reçu rapidement, franchement très bonne qualité. » signé
+// Lucas M. : le même texte figure déjà, signé Emma Bernard (r02).
 const INSTAGRAM_DMS: Review[] = [
   'J’ai reçus mon colis tout étais parfait je recommande la marque',
-  'Hello I all is good I have receveid my jeans , very clean thanks',
 ].map((text, index) => ({id: `d${String(index + 1).padStart(2, '0')}`, text}));
 
 /**

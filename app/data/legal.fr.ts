@@ -143,6 +143,15 @@ export const LEGAL_DOCUMENTS_FR: LegalDocument[] = [
         ],
       },
       {
+        heading: 'livraison UE et hors France',
+        body: [`Pour les commandes livrées hors de France :`],
+        list: [
+          'Délais — À COMPLÉTER',
+          'Frais — À COMPLÉTER',
+          'Pays desservis — À COMPLÉTER',
+        ],
+      },
+      {
         heading: 'suivi',
         body: [
           `Chaque colis est suivi. Vous recevez un numéro de suivi par e-mail dès la création de l’étiquette, et vous pouvez suivre le colis à tout moment depuis notre page de suivi de commande.`,

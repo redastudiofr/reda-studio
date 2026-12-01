@@ -195,6 +195,15 @@ const LEGAL_DOCUMENTS_EN: LegalDocument[] = [
         ],
       },
       {
+        heading: 'delivery in the EU and outside France',
+        body: [`For orders delivered outside France:`],
+        list: [
+          'Delivery times — À COMPLÉTER',
+          'Shipping costs — À COMPLÉTER',
+          'Countries served — À COMPLÉTER',
+        ],
+      },
+      {
         heading: 'tracking',
         body: [
           `Every parcel is tracked. You receive a tracking number by email as soon as the label is created, and you can follow the parcel at any time from our order tracking page.`,
