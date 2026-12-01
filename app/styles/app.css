@@ -8751,8 +8751,9 @@ html .st-community--light .st-tiktok__video {
     margin: 10px 10px 0;
     animation: phone-popup-reveal-down 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
   }
+  /* Le haut de la photo : le visage et le t-shirt, pas le banc. */
   .phone-popup__media img {
-    object-position: 50% 30%;
+    object-position: 50% 12%;
   }
   .phone-popup__close {
     top: 18px;
