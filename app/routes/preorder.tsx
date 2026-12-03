@@ -75,8 +75,12 @@ export async function action({request, context}: Route.ActionArgs) {
       method: 'POST',
       headers: {'Content-Type': 'application/x-www-form-urlencoded'},
       body: shopifyBody.toString(),
+      redirect: 'manual',
     }).then(
-      (res) => res.status < 500,
+      // Accepted only on a 2xx or the 302 Shopify answers a saved form
+      // with. Shopify refuses this form from a server with a 403 (checked
+      // on 3 December 2026), which used to count as a success.
+      (res) => res.ok || (res.status >= 300 && res.status < 400),
       (error: unknown) => {
         console.error('Preorder forward failed', error);
         return false;
@@ -96,8 +100,11 @@ export async function action({request, context}: Route.ActionArgs) {
     }),
   ]);
 
-  // Saved if either record exists: the Shopify customer list or the e-mail.
-  const ok = shopifyResult || notified;
+  // Only "on the list" when the sign-up is really kept somewhere: in the
+  // owner's inbox, or in Shopify's customer list. Otherwise the visitor sees
+  // an error and can try again, rather than a confirmation that saved nothing.
+  const ok = notified || shopifyResult;
+  if (!ok) console.error('Preorder not saved: no e-mail sent, Shopify refused');
   return Response.json({ok, notified}, {status: ok ? 200 : 502});
 }
 
