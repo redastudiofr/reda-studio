@@ -13,6 +13,11 @@ sur redastudio.fr, à la demande du propriétaire. L'offre ROYAL15 couvre les
 quatre pièces (`OFFER_PRODUCT_HANDLES` dans `app/lib/offers.ts`), à vérifier
 sur un vrai panier avant d'y ajouter une pièce.
 
+- **Précommande** (depuis le 3 décembre 2026) : toutes les pièces sauf le
+  Royal Longsleeve sont en précommande seulement (`app/lib/preorder.ts`) ;
+  chaque inscription (e-mail, pièce, taille) est envoyée par e-mail à
+  alexian.orh@gmail.com et rangée dans Shopify → Clients, balise
+  `preorder-<handle>` (`app/routes/preorder.tsx`).
 - L'**ancienne boutique** est gardée de côté, intacte, sur la branche
   `ancienne-boutique`. Ne pas la supprimer. Pour la remettre en ligne :
   `git checkout ancienne-boutique`, puis la commande de production plus bas.

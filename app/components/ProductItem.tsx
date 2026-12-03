@@ -16,6 +16,7 @@ import {parseRating} from '~/lib/rating';
 import {StarRating} from '~/components/StarRating';
 import {useT} from '~/lib/i18n';
 import {useInAppBrowser} from '~/lib/inAppBrowser';
+import {isPreorderHandle} from '~/lib/preorder';
 
 type GridProduct =
   | CollectionItemFragment
@@ -71,7 +72,12 @@ export function ProductItem({
       to={variantUrl}
     >
       <div className="product-card__media" ref={ref}>
-        {soldOut ? (
+        {isPreorderHandle(product.handle) ? (
+          // Pièces en précommande seulement (app/lib/preorder.ts).
+          <span className="badge-sold-out badge-preorder">
+            {t('preorder.badge')}
+          </span>
+        ) : soldOut ? (
           <span className="badge-sold-out">{t('product.soldOut')}</span>
         ) : (
           onSale && <span className="badge-sale">{t('product.saleBadge')}</span>

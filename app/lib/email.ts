@@ -25,10 +25,13 @@ export async function sendNotificationEmail({
   env,
   subject,
   text,
+  to = STORE_NOTIFICATION_EMAIL,
 }: {
   env: Env;
   subject: string;
   text: string;
+  /** Another inbox than the store's — e.g. the owner's, for pre-orders. */
+  to?: string;
 }): Promise<boolean> {
   const apiKey = env.RESEND_API_KEY;
   if (!apiKey) return false;
@@ -42,7 +45,7 @@ export async function sendNotificationEmail({
       },
       body: JSON.stringify({
         from: 'reda studio <onboarding@resend.dev>',
-        to: [STORE_NOTIFICATION_EMAIL],
+        to: [to],
         subject,
         text,
       }),

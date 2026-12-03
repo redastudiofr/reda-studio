@@ -1,21 +1,28 @@
 import type {Route} from './+types/preorder';
-import {normalizePhone} from '~/lib/phone';
-import {PREORDER_CUSTOMER_TAG} from '~/lib/preorder';
-import {sendNotificationEmail} from '~/lib/email';
+import {isPreorderHandle, preorderCustomerTag} from '~/lib/preorder';
+import {sendNotificationEmail, STORE_NOTIFICATION_EMAIL} from '~/lib/email';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
- * Resource route: forwards a "Royal Longsleeve — White" waitlist sign-up to
- * the store's native customer form endpoint, server-side — same mechanism
- * as app/routes/newsletter.tsx, and for the same reason: Shopify already
- * owns consent, unsubscribe and deletion, so this never keeps a second copy
- * of anyone's contact details anywhere else. No order is created here; the
- * product isn't for sale yet.
+ * Where each pre-order sign-up is e-mailed, at the owner's request
+ * (3 December 2026): the customer's e-mail, the product and the size.
+ */
+export const PREORDER_NOTIFY_EMAIL = 'alexian.orh@gmail.com';
+
+/**
+ * Resource route behind the "pre-order" button of the pre-order-only
+ * products (app/lib/preorder.ts). Takes the customer's e-mail and the product
+ * — no order is created, the product isn't for sale yet — and:
  *
- * Every sign-up is tagged `preorder-royal-longsleeve-white` in Shopify
- * Admin → Customers — see docs/preorder-royal-longsleeve.md for how to find
- * that list and run the launch campaign against it.
+ * - forwards it to the store's native customer form, tagged `preorder` and
+ *   `preorder-<handle>`: the list lives in Shopify Admin → Customers, with
+ *   consent, unsubscribe and deletion already handled there;
+ * - e-mails the owner the details (PREORDER_NOTIFY_EMAIL), with a copy to the
+ *   store's inbox.
+ *
+ * The answer says whether the owner's e-mail went out (`notified`), so a test
+ * shows at once whether Resend is set up for that address.
  */
 export async function action({request, context}: Route.ActionArgs) {
   if (request.method !== 'POST') {
@@ -24,57 +31,74 @@ export async function action({request, context}: Route.ActionArgs) {
 
   const incoming = await request.formData();
   const email = String(incoming.get('email') || '').trim();
-  const rawPhone = String(incoming.get('phone') || '').trim();
-  const phone = rawPhone ? normalizePhone(rawPhone) : null;
+  const handle = String(incoming.get('handle') || '').trim();
+  // Shown in the e-mail only; the product itself is checked by its handle.
+  const title = String(incoming.get('title') || '')
+    .trim()
+    .slice(0, 120);
+  const size = String(incoming.get('size') || '')
+    .trim()
+    .slice(0, 60);
 
-  if (!email && !rawPhone) {
-    return Response.json({ok: false, error: 'required'}, {status: 400});
-  }
-  if (email && !EMAIL_RE.test(email)) {
+  if (!email || !EMAIL_RE.test(email)) {
     return Response.json({ok: false, error: 'email'}, {status: 400});
   }
-  if (rawPhone && !phone) {
-    return Response.json({ok: false, error: 'phone'}, {status: 400});
+  if (!isPreorderHandle(handle)) {
+    return Response.json({ok: false, error: 'product'}, {status: 400});
   }
 
-  const shopDomain = context.env.PUBLIC_STORE_DOMAIN;
   const shopifyBody = new URLSearchParams({
     form_type: 'customer',
     utf8: '✓',
-    'contact[tags]': `preorder, ${PREORDER_CUSTOMER_TAG}`,
+    'contact[tags]': `preorder, ${preorderCustomerTag(handle)}`,
+    'contact[email]': email,
   });
-  // Same single-field choice app/routes/newsletter.tsx makes, and for the
-  // same reason: this is the one shape already proven against Shopify's
-  // native form. Email wins when both are given, since the launch offer in
-  // docs/preorder-royal-longsleeve.md goes out as a Shopify Email campaign.
-  shopifyBody.set(email ? 'contact[email]' : 'contact[phone]', email || phone!);
 
-  const [shopifyResult] = await Promise.allSettled([
-    fetch(`https://${shopDomain}/contact`, {
+  const product = title || handle;
+  const subject = `Précommande : ${product}`;
+  const text = [
+    'Nouvelle précommande sur redastudio.fr',
+    '',
+    `E-mail du client : ${email}`,
+    `Produit : ${product}`,
+    size ? `Taille : ${size}` : null,
+    `Page : https://redastudio.fr/products/${handle}`,
+    `Date : ${new Date().toLocaleString('fr-FR', {timeZone: 'Europe/Paris'})}`,
+    '',
+    `Retrouvez toutes les précommandes de ce produit dans Shopify Admin → Clients, balise ${preorderCustomerTag(handle)}.`,
+  ]
+    .filter((line) => line !== null)
+    .join('\n');
+
+  const [shopifyResult, notified] = await Promise.all([
+    fetch(`https://${context.env.PUBLIC_STORE_DOMAIN}/contact`, {
       method: 'POST',
       headers: {'Content-Type': 'application/x-www-form-urlencoded'},
       body: shopifyBody.toString(),
+    }).then(
+      (res) => res.status < 500,
+      (error: unknown) => {
+        console.error('Preorder forward failed', error);
+        return false;
+      },
+    ),
+    sendNotificationEmail({
+      env: context.env,
+      to: PREORDER_NOTIFY_EMAIL,
+      subject,
+      text,
     }),
     sendNotificationEmail({
       env: context.env,
-      subject: 'Royal Longsleeve — White : nouvelle inscription liste d’attente',
-      text: [
-        email ? `Email : ${email}` : null,
-        phone ? `Téléphone : ${phone}` : null,
-      ]
-        .filter(Boolean)
-        .join('\n'),
+      to: STORE_NOTIFICATION_EMAIL,
+      subject,
+      text,
     }),
   ]);
 
-  if (shopifyResult.status === 'rejected') {
-    console.error('Preorder forward failed', shopifyResult.reason);
-    return Response.json({ok: false}, {status: 502});
-  }
-
-  // Shopify redirects (302) on success; treat any non-5xx as accepted.
-  const accepted = shopifyResult.value.status < 500;
-  return Response.json({ok: accepted}, {status: accepted ? 200 : 502});
+  // Saved if either record exists: the Shopify customer list or the e-mail.
+  const ok = shopifyResult || notified;
+  return Response.json({ok, notified}, {status: ok ? 200 : 502});
 }
 
 // Visiting /preorder directly is not meaningful — send them home.

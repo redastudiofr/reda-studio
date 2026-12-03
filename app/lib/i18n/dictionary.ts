@@ -422,6 +422,7 @@ export const en = {
 
   // — pre-order waitlist (royal longsleeve — white only, see app/lib/preorder.ts) —
   'preorder.cta': 'pre-order',
+  'preorder.badge': 'pre-order',
   'preorder.subtitle': 'be the first to know when the {product} is released.',
   'preorder.emailLabel': 'email address',
   'preorder.emailPlaceholder': 'enter your email',
@@ -433,8 +434,8 @@ export const en = {
   'preorder.successBody':
     'we’ll let you know as soon as the {product} is available.',
   'preorder.fineprint':
-    'no order is placed now. we’ll only reach out when it launches — with an exclusive offer for the waitlist.',
-  'preorder.errorRequired': 'enter your email or phone number.',
+    'no order is placed now. we’ll only reach out when it launches.',
+  'preorder.errorRequired': 'enter your email address.',
   'preorder.errorEmail': 'please enter a valid email address.',
   'preorder.errorPhone': 'please enter a valid phone number.',
   'preorder.errorGeneric': 'something went wrong, please try again.',
@@ -1006,6 +1007,7 @@ export const fr: Record<TranslationKey, string> = {
 
   // — liste d'attente précommande (royal longsleeve — white uniquement, voir app/lib/preorder.ts) —
   'preorder.cta': 'précommander',
+  'preorder.badge': 'précommande',
   'preorder.subtitle':
     'soyez averti·e dès la sortie du {product}.',
   'preorder.emailLabel': 'adresse e-mail',
@@ -1018,8 +1020,8 @@ export const fr: Record<TranslationKey, string> = {
   'preorder.successBody':
     'nous vous préviendrons dès que le {product} sera disponible.',
   'preorder.fineprint':
-    'aucune commande n’est passée maintenant. nous vous contacterons uniquement au lancement — avec une offre exclusive réservée à la liste d’attente.',
-  'preorder.errorRequired': 'renseignez votre e-mail ou votre numéro de téléphone.',
+    'aucune commande n’est passée maintenant. nous vous contacterons uniquement à la sortie.',
+  'preorder.errorRequired': 'renseignez votre adresse e-mail.',
   'preorder.errorEmail': 'veuillez saisir une adresse e-mail valide.',
   'preorder.errorPhone': 'veuillez saisir un numéro de téléphone valide.',
   'preorder.errorGeneric': 'une erreur est survenue, réessayez.',

@@ -310,6 +310,12 @@ export default function Product() {
             shortDescription={shortenDescription(description ?? '')}
             variantId={selectedVariant?.id}
             preorder={preorder}
+            handle={product.handle}
+            sizeLabel={
+              selectedVariant?.selectedOptions?.find((option) =>
+                /size|taille/i.test(option.name),
+              )?.value ?? ''
+            }
             rating={
               // A real review app's score always wins; otherwise we summarise
               // the reviews actually displayed further down the page — drawn

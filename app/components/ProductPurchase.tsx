@@ -43,6 +43,8 @@ export function ProductPurchase({
   variantId,
   rating,
   preorder = false,
+  handle = '',
+  sizeLabel = '',
 }: {
   title: string;
   price?: MoneyV2;
@@ -58,9 +60,13 @@ export function ProductPurchase({
   shortDescription: string;
   variantId?: string;
   rating?: ProductRating | null;
-  // Scoped to exactly one product (app/lib/preorder.ts) — every other
+  // The pre-order-only products (app/lib/preorder.ts) — every other
   // product renders exactly as before, this prop simply defaults to false.
   preorder?: boolean;
+  /** Product handle, sent with a pre-order sign-up. */
+  handle?: string;
+  /** The size currently picked, e.g. "M", sent with a pre-order sign-up. */
+  sizeLabel?: string;
 }) {
   const {open: openAside} = useAside();
   const [quantity, setQuantity] = useState(1);
@@ -115,12 +121,20 @@ export function ProductPurchase({
       {shortDescription && <p className="buybox__blurb">{shortDescription}</p>}
 
       {preorder ? (
-        // No stock badge, size picker or quantity selector — there is
-        // nothing to pick yet, only interest to register. See
-        // app/components/PreorderForm.tsx and app/lib/preorder.ts.
-        <div className="buybox__actions">
-          <PreorderForm productTitle={title} />
-        </div>
+        // No stock badge or quantity selector — nothing is bought yet, only
+        // interest registered. The size picker stays, so the owner learns
+        // which size each person wants. See app/components/PreorderForm.tsx.
+        <>
+          <ProductForm productOptions={productOptions} />
+          <ProductSizeGuide sizes={sizes} product={sizeGuideProduct} />
+          <div className="buybox__actions">
+            <PreorderForm
+              productTitle={title}
+              handle={handle}
+              sizeLabel={sizeLabel}
+            />
+          </div>
+        </>
       ) : (
         <>
           <div className={`buybox__stock ${stock.className}`}>

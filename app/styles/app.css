@@ -216,6 +216,12 @@
   text-transform: capitalize;
 }
 
+/* Précommande : même pastille, en noir (la pièce n'est pas épuisée). */
+.badge-preorder {
+  background: var(--color-ink);
+  text-transform: none;
+}
+
 /* The photograph itself fades back too, so the card reads as unavailable at
    a glance rather than only via the small badge in the corner. */
 .product-card--sold-out .product-card__img--main {

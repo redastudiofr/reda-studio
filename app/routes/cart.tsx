@@ -11,7 +11,7 @@ import {
   RETIRED_OFFER_CODES,
 } from '~/lib/offers';
 import {PACK_ADD_ACTION, PACK_DISCOUNT_CODE} from '~/lib/packOffer';
-import {PREORDER_BLOCKED_VARIANT_IDS} from '~/lib/preorder';
+import {isPreorderVariant} from '~/lib/preorder';
 
 export const meta: Route.MetaFunction = () => {
   return [{title: `reda studio | cart`}];
@@ -109,17 +109,17 @@ async function withOfferCode(
 }
 
 /**
- * Blocks adding "Royal Longsleeve — White" to the cart while its pre-order
- * is active (see app/lib/preorder.ts) — even from a request crafted
- * straight against this action, bypassing the buy box entirely, which for
- * that one product never renders an add-to-cart control in the first
- * place. Every other product's lines pass through untouched.
+ * Blocks adding a pre-order-only product to the cart (see
+ * app/lib/preorder.ts) — even from a request crafted straight against this
+ * action, bypassing the buy box entirely, which for those products never
+ * renders an add-to-cart control in the first place. Every other product's
+ * lines pass through untouched.
  */
 function rejectPreorderLines(
   lines: Array<{merchandiseId?: string | null}> | undefined,
 ) {
   const blocked = lines?.some(
-    (line) => line.merchandiseId && PREORDER_BLOCKED_VARIANT_IDS.has(line.merchandiseId),
+    (line) => line.merchandiseId && isPreorderVariant(line.merchandiseId),
   );
   if (!blocked) return null;
 

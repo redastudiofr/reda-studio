@@ -2,12 +2,12 @@ import {useEffect, useId, useState, type FormEvent} from 'react';
 import {CloseIcon} from '~/components/Icons';
 import {ShinyButton} from '~/components/ShinyButton';
 import {lockScroll, unlockScroll} from '~/lib/scrollLock';
-import {normalizePhone} from '~/lib/phone';
 import {useT} from '~/lib/i18n';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-type Status = 'idle' | 'loading' | 'done' | 'required' | 'invalidEmail' | 'invalidPhone' | 'error';
+type Status =
+  'idle' | 'loading' | 'done' | 'required' | 'invalidEmail' | 'error';
 
 /**
  * The "pre-order" button and its waitlist form, together — see
@@ -21,7 +21,16 @@ type Status = 'idle' | 'loading' | 'done' | 'required' | 'invalidEmail' | 'inval
  * animation, same fonts and colours, just this component's own copy and
  * fields, so it never reads as a bolted-on widget.
  */
-export function PreorderForm({productTitle}: {productTitle: string}) {
+export function PreorderForm({
+  productTitle,
+  handle,
+  sizeLabel = '',
+}: {
+  productTitle: string;
+  handle: string;
+  /** The size picked on the page, sent along so the owner knows it. */
+  sizeLabel?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<Status>('idle');
   const t = useT();
@@ -49,29 +58,27 @@ export function PreorderForm({productTitle}: {productTitle: string}) {
   }
 
   async function submit(form: HTMLFormElement) {
-    const email = (form.elements.namedItem('email') as HTMLInputElement).value.trim();
-    const rawPhone = (form.elements.namedItem('phone') as HTMLInputElement).value.trim();
+    const email = (
+      form.elements.namedItem('email') as HTMLInputElement
+    ).value.trim();
 
-    if (!email && !rawPhone) {
+    if (!email) {
       setStatus('required');
       return;
     }
-    if (email && !EMAIL_RE.test(email)) {
+    if (!EMAIL_RE.test(email)) {
       setStatus('invalidEmail');
-      return;
-    }
-    // Checked here, before the request, same as the phone number in the
-    // newsletter pop-up — a mistyped number never reaches the network.
-    if (rawPhone && !normalizePhone(rawPhone)) {
-      setStatus('invalidPhone');
       return;
     }
 
     setStatus('loading');
     try {
-      const body = new URLSearchParams();
-      if (email) body.set('email', email);
-      if (rawPhone) body.set('phone', rawPhone);
+      const body = new URLSearchParams({
+        email,
+        handle,
+        title: productTitle,
+        size: sizeLabel,
+      });
       const res = await fetch('/preorder', {
         method: 'POST',
         headers: {'Content-Type': 'application/x-www-form-urlencoded'},
@@ -92,7 +99,11 @@ export function PreorderForm({productTitle}: {productTitle: string}) {
     <>
       {/* Same ShinyButton "add to cart"/"buy now" use — identical shape,
           colour and sweep, so this reads as the same kind of button. */}
-      <ShinyButton type="button" className="btn btn--full" onClick={() => setOpen(true)}>
+      <ShinyButton
+        type="button"
+        className="btn btn--full"
+        onClick={() => setOpen(true)}
+      >
         {t('preorder.cta')}
       </ShinyButton>
 
@@ -123,7 +134,9 @@ export function PreorderForm({productTitle}: {productTitle: string}) {
 
               {status === 'done' ? (
                 <div className="popup__code">
-                  <p className="popup__code-value">{t('preorder.successTitle')}</p>
+                  <p className="popup__code-value">
+                    {t('preorder.successTitle')}
+                  </p>
                   <p className="popup__code-hint">
                     {t('preorder.successBody', {product: productTitle})}
                   </p>
@@ -135,7 +148,9 @@ export function PreorderForm({productTitle}: {productTitle: string}) {
                   </p>
                   <form className="popup__form" onSubmit={onSubmit}>
                     <label className="popup__field">
-                      <span className="popup__field-label">{t('preorder.emailLabel')}</span>
+                      <span className="popup__field-label">
+                        {t('preorder.emailLabel')}
+                      </span>
                       <input
                         type="email"
                         name="email"
@@ -143,18 +158,14 @@ export function PreorderForm({productTitle}: {productTitle: string}) {
                         autoComplete="email"
                       />
                     </label>
-                    <label className="popup__field">
-                      <span className="popup__field-label">{t('preorder.phoneLabel')}</span>
-                      <input
-                        type="tel"
-                        name="phone"
-                        placeholder={t('preorder.phonePlaceholder')}
-                        autoComplete="tel"
-                        inputMode="tel"
-                      />
-                    </label>
-                    <button type="submit" className="btn btn--full" disabled={status === 'loading'}>
-                      {status === 'loading' ? t('preorder.submitting') : t('preorder.submit')}
+                    <button
+                      type="submit"
+                      className="btn btn--full"
+                      disabled={status === 'loading'}
+                    >
+                      {status === 'loading'
+                        ? t('preorder.submitting')
+                        : t('preorder.submit')}
                     </button>
                     {status === 'required' && (
                       <p className="form-error" role="alert">
@@ -164,11 +175,6 @@ export function PreorderForm({productTitle}: {productTitle: string}) {
                     {status === 'invalidEmail' && (
                       <p className="form-error" role="alert">
                         {t('preorder.errorEmail')}
-                      </p>
-                    )}
-                    {status === 'invalidPhone' && (
-                      <p className="form-error" role="alert">
-                        {t('preorder.errorPhone')}
                       </p>
                     )}
                     {status === 'error' && (
