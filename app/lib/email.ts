@@ -7,6 +7,13 @@
 export const STORE_NOTIFICATION_EMAIL = 'redastudio.fr@gmail.com';
 
 /**
+ * The owner's own inbox — the address the Resend account was created with
+ * (3 December 2026), so the one the sandbox sender can actually deliver to.
+ * Pre-orders and early-access sign-ups are sent here.
+ */
+export const OWNER_NOTIFY_EMAIL = 'alexian.orh@gmail.com';
+
+/**
  * Sends a plain-text notification via Resend, straight to
  * `STORE_NOTIFICATION_EMAIL`. Returns whether it actually went out.
  *

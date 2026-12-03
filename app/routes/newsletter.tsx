@@ -2,7 +2,7 @@ import type {Route} from './+types/newsletter';
 import {normalizePhone} from '~/lib/phone';
 import {NEWSLETTER_PROMO_CODE, PROMO_SIGNUP_COOKIE} from '~/lib/newsletterPromo';
 import {localeFromRequest} from '~/lib/i18n/locale';
-import {sendNotificationEmail} from '~/lib/email';
+import {OWNER_NOTIFY_EMAIL, sendNotificationEmail} from '~/lib/email';
 
 /** Sign-up points allowed to tag themselves, so the tag stays a closed set. */
 const SOURCES = new Set(['popup', 'footer']);
@@ -56,13 +56,39 @@ export async function action({request, context}: Route.ActionArgs) {
     return Response.json({ok: false, error: 'téléphone invalide'}, {status: 400});
   }
 
-  const accepted = await forwardToShopify({
-    context,
-    tags: `newsletter${source ? `, newsletter-${source}` : ''}${phone ? ', phone-optin' : ''}`,
-    field: phone ? 'phone' : 'email',
-    value: phone || email,
-  });
-  return Response.json({ok: accepted}, {status: accepted ? 200 : 502});
+  const firstName = String(incoming.get('firstName') || '')
+    .trim()
+    .slice(0, 60);
+
+  // Sent to the owner's inbox (OWNER_NOTIFY_EMAIL): Shopify refuses this
+  // customer form from a server (403), so on its own nothing was kept.
+  const [accepted, notified] = await Promise.all([
+    forwardToShopify({
+      context,
+      tags: `newsletter${source ? `, newsletter-${source}` : ''}${phone ? ', phone-optin' : ''}`,
+      field: phone ? 'phone' : 'email',
+      value: phone || email,
+    }),
+    sendNotificationEmail({
+      env: context.env,
+      to: OWNER_NOTIFY_EMAIL,
+      subject: `Inscription accès anticipés : ${email || phone}`,
+      text: [
+        'Nouvelle inscription aux accès anticipés sur redastudio.fr',
+        '',
+        email ? `E-mail : ${email}` : null,
+        phone ? `Téléphone : ${phone}` : null,
+        firstName ? `Prénom : ${firstName}` : null,
+        `Formulaire : ${source === 'footer' ? 'pied de page' : source || 'site'}`,
+        `Date : ${new Date().toLocaleString('fr-FR', {timeZone: 'Europe/Paris'})}`,
+      ]
+        .filter((line) => line !== null)
+        .join('\n'),
+    }),
+  ]);
+  // Confirmed only when the sign-up is really kept somewhere.
+  const ok = notified || accepted;
+  return Response.json({ok, notified}, {status: ok ? 200 : 502});
 }
 
 async function popupSignup({
@@ -209,7 +235,7 @@ async function notionPost(notion: NotionSettings, path: string, body: unknown) {
 
 /**
  * Forwards a sign-up to the store's native customer form. Shopify redirects
- * (302) on success; any non-5xx is treated as accepted.
+ * (302) on success; only that or a 2xx counts as accepted.
  */
 async function forwardToShopify({
   context,
@@ -233,8 +259,11 @@ async function forwardToShopify({
       method: 'POST',
       headers: {'Content-Type': 'application/x-www-form-urlencoded'},
       body: body.toString(),
+      redirect: 'manual',
     });
-    return res.status < 500;
+    // A 2xx, or the 302 a saved form gets. Shopify's 403 for a form sent
+    // from a server used to count as accepted.
+    return res.ok || (res.status >= 300 && res.status < 400);
   } catch (error) {
     console.error('Newsletter forward failed', error);
     return false;

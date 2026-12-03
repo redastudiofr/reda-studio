@@ -1,14 +1,15 @@
 import type {Route} from './+types/preorder';
 import {isPreorderHandle, preorderCustomerTag} from '~/lib/preorder';
-import {sendNotificationEmail, STORE_NOTIFICATION_EMAIL} from '~/lib/email';
+import {
+  OWNER_NOTIFY_EMAIL,
+  sendNotificationEmail,
+  STORE_NOTIFICATION_EMAIL,
+} from '~/lib/email';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/**
- * Where each pre-order sign-up is e-mailed, at the owner's request
- * (3 December 2026): the customer's e-mail, the product and the size.
- */
-export const PREORDER_NOTIFY_EMAIL = 'alexian.orh@gmail.com';
+/** Where each pre-order sign-up is e-mailed: the owner's inbox. */
+export const PREORDER_NOTIFY_EMAIL = OWNER_NOTIFY_EMAIL;
 
 /**
  * Resource route behind the "pre-order" button of the pre-order-only

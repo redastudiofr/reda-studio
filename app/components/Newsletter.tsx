@@ -2,9 +2,9 @@ import {useState} from 'react';
 import {useT} from '~/lib/i18n';
 
 /**
- * Newsletter sign-up. Posts to the Shopify customer form endpoint (the same
- * one the native theme uses) so no extra backend is required. Falls back to
- * a friendly message if the request fails.
+ * Early-access sign-up (footer). Posts to /newsletter, which e-mails the
+ * owner the address and first name and tries Shopify's customer list too.
+ * Falls back to a friendly message if neither kept it.
  */
 export function Newsletter() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
@@ -12,6 +12,8 @@ export function Newsletter() {
 
   async function submit(form: HTMLFormElement) {
     const email = (form.elements.namedItem('email') as HTMLInputElement)?.value;
+    const firstName =
+      (form.elements.namedItem('firstName') as HTMLInputElement | null)?.value ?? '';
     if (!email) return;
 
     setStatus('loading');
@@ -23,6 +25,7 @@ export function Newsletter() {
         // Tagged as coming from the footer so the two sign-up points can be
         // told apart in the store's customer list.
         source: 'footer',
+        firstName,
       });
       const res = await fetch('/newsletter', {
         method: 'POST',
