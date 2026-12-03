@@ -29,7 +29,9 @@ export function RelatedProductsRail({items}: {items: RecoProductFragment[]}) {
         <div className="related-rail" ref={ref}>
           {items.map((item) => (
             <div className="related-rail__item" key={item.id}>
-              <ProductItem product={item} />
+              {/* Sur la page produit, pas de pastille « précommande » sur les
+                  cartes (demande du propriétaire) ; l'accueil la garde. */}
+              <ProductItem product={item} showPreorderBadge={false} />
             </div>
           ))}
         </div>

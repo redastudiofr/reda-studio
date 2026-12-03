@@ -28,9 +28,12 @@ type GridProduct =
 export function ProductItem({
   product,
   loading,
+  showPreorderBadge = true,
 }: {
   product: GridProduct;
   loading?: 'eager' | 'lazy';
+  /** The « précommande » badge — off on the product page (owner's request). */
+  showPreorderBadge?: boolean;
 }) {
   const t = useT();
   // Inside TikTok's or Instagram's browser a card never swaps to video: that
@@ -72,7 +75,7 @@ export function ProductItem({
       to={variantUrl}
     >
       <div className="product-card__media" ref={ref}>
-        {isPreorderHandle(product.handle) ? (
+        {showPreorderBadge && isPreorderHandle(product.handle) ? (
           // Pièces en précommande seulement (app/lib/preorder.ts).
           <span className="badge-sold-out badge-preorder">
             {t('preorder.badge')}
