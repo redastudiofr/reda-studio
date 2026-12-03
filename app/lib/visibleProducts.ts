@@ -24,6 +24,9 @@ export const VISIBLE_PRODUCT_HANDLES: readonly string[] = [
   'tshirt-makin-it-happen-white',
   'i-only-want-baddies-longsleeve-white',
   'im-scared-of-girls-tshirt-white',
+  // Ajoutées le 3 décembre 2026, en précommande (app/lib/preorder.ts).
+  'flint-jogging-black',
+  'flint-zip-black',
 ];
 
 export function isProductVisible(handle: string): boolean {

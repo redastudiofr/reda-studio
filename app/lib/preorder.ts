@@ -12,6 +12,10 @@ export const PREORDER_PRODUCT_HANDLES: readonly string[] = [
   'tshirt-makin-it-happen-white',
   'i-only-want-baddies-longsleeve-white',
   'im-scared-of-girls-tshirt-white',
+  // Le Flint Jogging et le Flint Zip noirs, nouveaux et sans stock, en
+  // précommande dès leur arrivée sur le site.
+  'flint-jogging-black',
+  'flint-zip-black',
 ];
 
 export function isPreorderHandle(handle: string): boolean {
@@ -45,6 +49,18 @@ export const PREORDER_BLOCKED_VARIANT_IDS = new Set<string>([
   '54804960641363', // M
   '54804960674131', // L
   '54804960706899', // XL
+  // Flint Jogging — BLACK
+  '56186961789267', // XS
+  '56186961822035', // S
+  '56186961854803', // M
+  '56186961887571', // L
+  '56186961920339', // XL
+  // Flint Zip — BLACK
+  '56186932429139', // XS
+  '56186932461907', // S
+  '56186932494675', // M
+  '56186932527443', // L
+  '56186932560211', // XL
 ]);
 
 /**

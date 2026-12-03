@@ -46,7 +46,10 @@ export function ProductItem({
   // screen or the tab is hidden, instead of running for the whole session.
   useAmbientVideo(videoRef);
   const image = product.featuredImage;
-  const soldOut = !product.availableForSale;
+  // A pre-order piece is not "sold out", even with no stock in Shopify (the
+  // Flint pieces have none): it gets its own badge, and no faded photo.
+  const preorder = isPreorderHandle(product.handle);
+  const soldOut = !product.availableForSale && !preorder;
 
   const images = 'images' in product ? product.images?.nodes ?? [] : [];
   const altImage = images.find((img) => img.id !== image?.id);
@@ -59,7 +62,10 @@ export function ProductItem({
   // A struck-through price and a "sale" tag are both a promotional push —
   // wrong for something the customer cannot actually buy right now.
   const onSale =
-    !soldOut && compareAt && Number(compareAt.amount) > Number(price.amount);
+    !soldOut &&
+    !preorder &&
+    compareAt &&
+    Number(compareAt.amount) > Number(price.amount);
 
   // Only shown when the shop actually publishes review metafields — never a
   // placeholder or invented score.
@@ -75,7 +81,7 @@ export function ProductItem({
       to={variantUrl}
     >
       <div className="product-card__media" ref={ref}>
-        {showPreorderBadge && isPreorderHandle(product.handle) ? (
+        {showPreorderBadge && preorder ? (
           // Pièces en précommande seulement (app/lib/preorder.ts).
           <span className="badge-sold-out badge-preorder">
             {t('preorder.badge')}
