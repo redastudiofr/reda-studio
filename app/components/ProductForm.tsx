@@ -8,8 +8,15 @@ import type {
 /** Renders the variant option selectors only (add-to-cart lives in the PDP). */
 export function ProductForm({
   productOptions,
+  preorder = false,
 }: {
   productOptions: MappedProductOptions[];
+  /**
+   * Pre-order: every size can be picked, none is crossed out — Shopify has
+   * no stock for a piece not out yet, and a crossed-out size would read as
+   * sold out (app/lib/preorder.ts).
+   */
+  preorder?: boolean;
 }) {
   const navigate = useNavigate();
 
@@ -48,7 +55,7 @@ export function ProductForm({
                       replace
                       to={`/products/${handle}?${variantUriQuery}`}
                       data-selected={selected}
-                      data-unavailable={!available}
+                      data-unavailable={!preorder && !available}
                     >
                       {content}
                     </Link>
@@ -61,7 +68,7 @@ export function ProductForm({
                     className="option-btn"
                     key={option.name + name}
                     data-selected={selected}
-                    data-unavailable={!available}
+                    data-unavailable={!preorder && !available}
                     disabled={!exists}
                     onClick={() => {
                       if (!selected) {

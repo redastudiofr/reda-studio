@@ -125,7 +125,7 @@ export function ProductPurchase({
         // interest registered. The size picker stays, so the owner learns
         // which size each person wants. See app/components/PreorderForm.tsx.
         <>
-          <ProductForm productOptions={productOptions} />
+          <ProductForm productOptions={productOptions} preorder />
           <ProductSizeGuide sizes={sizes} product={sizeGuideProduct} />
           <div className="buybox__actions">
             <PreorderForm
