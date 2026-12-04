@@ -1,5 +1,6 @@
 import type {Route} from './+types/preorder';
 import {isPreorderHandle, preorderCustomerTag} from '~/lib/preorder';
+import {normalizePhone} from '~/lib/phone';
 import {
   OWNER_NOTIFY_EMAIL,
   sendNotificationEmail,
@@ -32,6 +33,7 @@ export async function action({request, context}: Route.ActionArgs) {
 
   const incoming = await request.formData();
   const email = String(incoming.get('email') || '').trim();
+  const phone = normalizePhone(String(incoming.get('phone') || '').trim());
   const handle = String(incoming.get('handle') || '').trim();
   // Shown in the e-mail only; the product itself is checked by its handle.
   const title = String(incoming.get('title') || '')
@@ -43,6 +45,10 @@ export async function action({request, context}: Route.ActionArgs) {
 
   if (!email || !EMAIL_RE.test(email)) {
     return Response.json({ok: false, error: 'email'}, {status: 400});
+  }
+  // Required, at the owner's request (4 December 2026).
+  if (!phone) {
+    return Response.json({ok: false, error: 'phone'}, {status: 400});
   }
   if (!isPreorderHandle(handle)) {
     return Response.json({ok: false, error: 'product'}, {status: 400});
@@ -61,6 +67,7 @@ export async function action({request, context}: Route.ActionArgs) {
     'Nouvelle précommande sur redastudio.fr',
     '',
     `E-mail du client : ${email}`,
+    `Téléphone : ${phone}`,
     `Produit : ${product}`,
     size ? `Taille : ${size}` : null,
     `Page : https://redastudio.fr/products/${handle}`,

@@ -3,11 +3,18 @@ import {CloseIcon} from '~/components/Icons';
 import {ShinyButton} from '~/components/ShinyButton';
 import {lockScroll, unlockScroll} from '~/lib/scrollLock';
 import {useT} from '~/lib/i18n';
+import {normalizePhone} from '~/lib/phone';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type Status =
-  'idle' | 'loading' | 'done' | 'required' | 'invalidEmail' | 'error';
+  | 'idle'
+  | 'loading'
+  | 'done'
+  | 'required'
+  | 'invalidEmail'
+  | 'invalidPhone'
+  | 'error';
 
 /**
  * The "pre-order" button and its waitlist form, together — see
@@ -61,8 +68,12 @@ export function PreorderForm({
     const email = (
       form.elements.namedItem('email') as HTMLInputElement
     ).value.trim();
+    const phone = (
+      form.elements.namedItem('phone') as HTMLInputElement
+    ).value.trim();
 
-    if (!email) {
+    // Both required, at the owner's request — checked again on the server.
+    if (!email || !phone) {
       setStatus('required');
       return;
     }
@@ -70,11 +81,16 @@ export function PreorderForm({
       setStatus('invalidEmail');
       return;
     }
+    if (!normalizePhone(phone)) {
+      setStatus('invalidPhone');
+      return;
+    }
 
     setStatus('loading');
     try {
       const body = new URLSearchParams({
         email,
+        phone,
         handle,
         title: productTitle,
         size: sizeLabel,
@@ -158,6 +174,18 @@ export function PreorderForm({
                         autoComplete="email"
                       />
                     </label>
+                    <label className="popup__field">
+                      <span className="popup__field-label">
+                        {t('preorder.phoneLabel')}
+                      </span>
+                      <input
+                        type="tel"
+                        name="phone"
+                        placeholder={t('preorder.phonePlaceholder')}
+                        autoComplete="tel"
+                        inputMode="tel"
+                      />
+                    </label>
                     <button
                       type="submit"
                       className="btn btn--full"
@@ -175,6 +203,11 @@ export function PreorderForm({
                     {status === 'invalidEmail' && (
                       <p className="form-error" role="alert">
                         {t('preorder.errorEmail')}
+                      </p>
+                    )}
+                    {status === 'invalidPhone' && (
+                      <p className="form-error" role="alert">
+                        {t('preorder.errorPhone')}
                       </p>
                     )}
                     {status === 'error' && (
