@@ -22,6 +22,7 @@ import {ProductReviews} from '~/components/ProductReviews';
 import {RelatedProductsRail} from '~/components/RelatedProductsRail';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {getProductFaq} from '~/data/faq';
+import {getProductSheet} from '~/data/productSheets';
 import {parseRating} from '~/lib/rating';
 import {
   demoRatingsEnabled,
@@ -29,7 +30,7 @@ import {
   reviewCountForProduct,
 } from '~/data/reviews';
 import {isPreorderHandle} from '~/lib/preorder';
-import {useT} from '~/lib/i18n';
+import {useI18n, useT} from '~/lib/i18n';
 import {
   EXTRA_GALLERY_IMAGES,
   isProductVisible,
@@ -251,7 +252,9 @@ export default function Product() {
   });
 
   const t = useT();
+  const {locale} = useI18n();
   const {title, description, descriptionHtml, vendor} = product;
+  const sheet = getProductSheet(product.handle, locale);
 
   // One number for the whole page: the buy box's star rating is the average
   // of exactly the reviews listed further down, and says so.
@@ -381,20 +384,22 @@ export default function Product() {
 
             {/* Fiche produit : description, matière, guide des tailles. Les
                 informations n'ont pas encore été fournies par le
-                propriétaire : chaque ligne dit « À COMPLÉTER » plutôt que
-                d'inventer une matière, un grammage ou des mesures. */}
+                propriétaire : remplies depuis la description Shopify du
+                produit (app/data/productSheets.ts) ; une ligne sans
+                information dit « À COMPLÉTER » plutôt que d'inventer une
+                matière, un grammage ou des mesures. */}
             <section className="pdp__section">
               <h2 className="pdp__section-title">{t('product.sheetTitle')}</h2>
               <div className="pdp__accordions">
                 {(
                   [
-                    'product.sheetDescription',
-                    'product.sheetMaterial',
-                    'product.sheetSizeGuide',
+                    ['product.sheetDescription', sheet.description],
+                    ['product.sheetMaterial', sheet.material],
+                    ['product.sheetSizeGuide', sheet.sizeGuide],
                   ] as const
-                ).map((key) => (
+                ).map(([key, value]) => (
                   <Accordion key={key} title={t(key)}>
-                    <p>{t('common.toComplete')}</p>
+                    <p>{value ?? t('common.toComplete')}</p>
                   </Accordion>
                 ))}
               </div>
