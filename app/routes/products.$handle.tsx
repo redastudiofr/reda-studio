@@ -255,6 +255,13 @@ export default function Product() {
   const {locale} = useI18n();
   const {title, description, descriptionHtml, vendor} = product;
   const sheet = getProductSheet(product.handle, locale);
+  const sheetTabs = (
+    [
+      ['product.sheetDescription', sheet.description],
+      ['product.sheetMaterial', sheet.material],
+      ['product.sheetSizeGuide', sheet.sizeGuide],
+    ] as const
+  ).flatMap(([key, value]) => (value ? [[key, value] as const] : []));
 
   // One number for the whole page: the buy box's star rating is the average
   // of exactly the reviews listed further down, and says so.
@@ -382,28 +389,24 @@ export default function Product() {
               </section>
             )}
 
-            {/* Fiche produit : description, matière, guide des tailles. Les
-                informations n'ont pas encore été fournies par le
-                propriétaire : remplies depuis la description Shopify du
-                produit (app/data/productSheets.ts) ; une ligne sans
-                information dit « À COMPLÉTER » plutôt que d'inventer une
-                matière, un grammage ou des mesures. */}
-            <section className="pdp__section">
-              <h2 className="pdp__section-title">{t('product.sheetTitle')}</h2>
-              <div className="pdp__accordions">
-                {(
-                  [
-                    ['product.sheetDescription', sheet.description],
-                    ['product.sheetMaterial', sheet.material],
-                    ['product.sheetSizeGuide', sheet.sizeGuide],
-                  ] as const
-                ).map(([key, value]) => (
-                  <Accordion key={key} title={t(key)}>
-                    <p>{value ?? t('common.toComplete')}</p>
-                  </Accordion>
-                ))}
-              </div>
-            </section>
+            {/* Fiche produit : description, matière, guide des tailles, depuis
+                app/data/productSheets.ts. Un onglet sans information n'est pas
+                affiché (jamais « À COMPLÉTER » sur la page, à la demande du
+                propriétaire) ; sans aucun onglet, pas de section. */}
+            {sheetTabs.length > 0 && (
+              <section className="pdp__section">
+                <h2 className="pdp__section-title">
+                  {t('product.sheetTitle')}
+                </h2>
+                <div className="pdp__accordions">
+                  {sheetTabs.map(([key, value]) => (
+                    <Accordion key={key} title={t(key)}>
+                      <p>{value}</p>
+                    </Accordion>
+                  ))}
+                </div>
+              </section>
+            )}
 
             <section className="pdp__section">
               <h2 className="pdp__section-title">{t('product.faqTitle')}</h2>

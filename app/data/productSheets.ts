@@ -6,8 +6,8 @@ import type {Locale} from '~/lib/i18n/locale';
  * the product in Shopify; where it said nothing, written at the owner's
  * request from the product itself (each such entry says so below), never
  * with an invented composition or fabric weight: English as written there,
- * French a faithful translation, trimmed of lines that repeat another tab. A product missing here, or a tab missing for
- * a product, shows « À COMPLÉTER » (products.$handle.tsx).
+ * French a faithful translation, trimmed of lines that repeat another tab.
+ * A tab missing here is simply not shown on the page (products.$handle.tsx).
  */
 type Sheet = {description?: string; material?: string; sizeGuide?: string};
 
@@ -70,15 +70,15 @@ const SHEETS: Record<string, Record<Locale, Sheet>> = {
         'Coupe ample, pour une silhouette confortable et légèrement oversize. Prenez votre taille habituelle pour la coupe prévue.',
     },
   },
-  // From the Shopify description of the Flint Zip — BLACK. The weight is left
-  // out: that description says 400 GSM in its text and 380 GSM in its list of
-  // features — to add once the owner says which is right.
+  // From the Shopify description of the Flint Zip — BLACK. Its weight is
+  // given as the range that description states (400 GSM in its text, 380 GSM
+  // in its features) until the owner says which is right.
   'flint-zip-black': {
     en: {
       description:
         'The Flint Zip Hoodie in Black was designed by Reda Studio as a statement piece, combining minimalist streetwear aesthetics with premium construction and everyday comfort. Its relaxed, mid-oversized fit and deep black colorway create a timeless streetwear aesthetic. The full-length silver zipper adds a distinctive contrast, while the adjustable hood and spacious kangaroo pockets provide everyday functionality. The embroidered Flint emblem on the chest completes the design. Designed to be worn with the matching Flint Joggers or styled independently.',
       material:
-        '100% premium cotton, heavyweight fabric: a structured silhouette, while maintaining comfort and durability.',
+        '100% premium cotton, heavyweight 380–400 GSM fabric: a structured silhouette, while maintaining comfort and durability.',
       sizeGuide:
         'Mid-oversized fit. We recommend taking your usual size for the intended silhouette, or one size up for a more oversized look.',
     },
@@ -86,7 +86,7 @@ const SHEETS: Record<string, Record<Locale, Sheet>> = {
       description:
         'Le Flint Zip noir a été conçu par Reda Studio comme une pièce forte, qui allie l’esthétique streetwear minimaliste, une fabrication premium et le confort du quotidien. Sa coupe ample, mi-oversize, et son noir profond donnent une allure streetwear intemporelle. La fermeture éclair argentée sur toute la longueur apporte un contraste marqué, la capuche réglable et les grandes poches kangourou le rendent pratique au quotidien, et l’emblème Flint brodé sur la poitrine signe la pièce. À porter avec le Flint Jogging assorti ou seul.',
       material:
-        '100 % coton premium, molleton épais : une silhouette structurée, confortable et résistante.',
+        '100 % coton premium, molleton épais de 380 à 400 g/m² : une silhouette structurée, confortable et résistante.',
       sizeGuide:
         'Coupe mi-oversize. Prenez votre taille habituelle pour la silhouette prévue, ou une taille au-dessus pour un rendu plus oversize.',
     },
