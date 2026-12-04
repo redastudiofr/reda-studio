@@ -1,6 +1,9 @@
 import type {Route} from './+types/newsletter';
 import {normalizePhone} from '~/lib/phone';
-import {NEWSLETTER_PROMO_CODE, PROMO_SIGNUP_COOKIE} from '~/lib/newsletterPromo';
+import {
+  NEWSLETTER_PROMO_CODE,
+  PROMO_SIGNUP_COOKIE,
+} from '~/lib/newsletterPromo';
 import {localeFromRequest} from '~/lib/i18n/locale';
 import {OWNER_NOTIFY_EMAIL, sendNotificationEmail} from '~/lib/email';
 
@@ -49,46 +52,97 @@ export async function action({request, context}: Route.ActionArgs) {
     return popupSignup({phone, request, context});
   }
 
-  if (!email && !rawPhone) {
-    return Response.json({ok: false, error: 'email ou téléphone requis'}, {status: 400});
-  }
-  if (rawPhone && !phone) {
-    return Response.json({ok: false, error: 'téléphone invalide'}, {status: 400});
-  }
-
   const firstName = String(incoming.get('firstName') || '')
     .trim()
     .slice(0, 60);
 
-  // Sent to the owner's inbox (OWNER_NOTIFY_EMAIL): Shopify refuses this
-  // customer form from a server (403), so on its own nothing was kept.
-  const [accepted, notified] = await Promise.all([
+  if (source === 'footer') {
+    return footerSignup({email, phone, rawPhone, firstName, context});
+  }
+
+  if (!email && !rawPhone) {
+    return Response.json(
+      {ok: false, error: 'email ou téléphone requis'},
+      {status: 400},
+    );
+  }
+  if (rawPhone && !phone) {
+    return Response.json(
+      {ok: false, error: 'téléphone invalide'},
+      {status: 400},
+    );
+  }
+
+  const accepted = await forwardToShopify({
+    context,
+    tags: `newsletter${source ? `, newsletter-${source}` : ''}${phone ? ', phone-optin' : ''}`,
+    field: phone ? 'phone' : 'email',
+    value: phone || email,
+  });
+  return Response.json({ok: accepted}, {status: accepted ? 200 : 502});
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * The footer's early-access sign-up, which gives the −10 % code (REDA10).
+ * At the owner's request it takes both the e-mail and the phone number,
+ * required and checked here (the browser's own check can be bypassed). The
+ * sign-up is e-mailed to the owner (OWNER_NOTIFY_EMAIL); the code is handed
+ * out only once that e-mail has gone out — never for a sign-up kept nowhere.
+ * A copy is also offered to Shopify's customer list, which refuses it from a
+ * server today (403), so it is not relied on.
+ */
+async function footerSignup({
+  email,
+  phone,
+  rawPhone,
+  firstName,
+  context,
+}: {
+  email: string;
+  phone: string | null;
+  rawPhone: string;
+  firstName: string;
+  context: Route.ActionArgs['context'];
+}) {
+  if (!EMAIL_RE.test(email)) {
+    return Response.json({ok: false, error: 'email'}, {status: 400});
+  }
+  if (!rawPhone || !phone) {
+    return Response.json({ok: false, error: 'phone'}, {status: 400});
+  }
+
+  const [, notified] = await Promise.all([
     forwardToShopify({
       context,
-      tags: `newsletter${source ? `, newsletter-${source}` : ''}${phone ? ', phone-optin' : ''}`,
-      field: phone ? 'phone' : 'email',
-      value: phone || email,
+      tags: 'newsletter, newsletter-footer, phone-optin',
+      field: 'email',
+      value: email,
     }),
     sendNotificationEmail({
       env: context.env,
       to: OWNER_NOTIFY_EMAIL,
-      subject: `Inscription accès anticipés : ${email || phone}`,
+      subject: `Inscription −10 % : ${email}`,
       text: [
         'Nouvelle inscription aux accès anticipés sur redastudio.fr',
         '',
-        email ? `E-mail : ${email}` : null,
-        phone ? `Téléphone : ${phone}` : null,
+        `E-mail : ${email}`,
+        `Téléphone : ${phone}`,
         firstName ? `Prénom : ${firstName}` : null,
-        `Formulaire : ${source === 'footer' ? 'pied de page' : source || 'site'}`,
+        `Code donné : ${NEWSLETTER_PROMO_CODE}`,
         `Date : ${new Date().toLocaleString('fr-FR', {timeZone: 'Europe/Paris'})}`,
       ]
         .filter((line) => line !== null)
         .join('\n'),
     }),
   ]);
-  // Confirmed only when the sign-up is really kept somewhere.
-  const ok = notified || accepted;
-  return Response.json({ok, notified}, {status: ok ? 200 : 502});
+
+  if (!notified) {
+    console.error('Footer sign-up not saved: the e-mail to the owner failed');
+    return Response.json({ok: false, error: 'storage'}, {status: 502});
+  }
+  return Response.json({ok: true, code: NEWSLETTER_PROMO_CODE});
 }
 
 async function popupSignup({
@@ -105,7 +159,9 @@ async function popupSignup({
     // The pop-up is hidden while this is unset (see root.tsx), so reaching
     // this means a stale page or a hand-made request. Refusing is the only
     // honest answer: there is nowhere to keep the number.
-    console.error('Promo pop-up: NOTION_API_KEY or NOTION_PHONE_DATABASE_ID is not set');
+    console.error(
+      'Promo pop-up: NOTION_API_KEY or NOTION_PHONE_DATABASE_ID is not set',
+    );
     return Response.json({ok: false, error: 'unavailable'}, {status: 503});
   }
 
@@ -169,10 +225,14 @@ function notionSettings(env: Env): NotionSettings | null {
  * "06 12 34 56 78" and "+33 6 12 34 56 78" are recognised as the same person.
  */
 async function isPhoneInNotion(notion: NotionSettings, phone: string) {
-  const result = (await notionPost(notion, `databases/${notion.databaseId}/query`, {
-    filter: {property: 'Téléphone', title: {equals: phone}},
-    page_size: 1,
-  })) as {results?: unknown[]};
+  const result = (await notionPost(
+    notion,
+    `databases/${notion.databaseId}/query`,
+    {
+      filter: {property: 'Téléphone', title: {equals: phone}},
+      page_size: 1,
+    },
+  )) as {results?: unknown[]};
   return (result.results?.length ?? 0) > 0;
 }
 
@@ -184,9 +244,9 @@ async function addPhoneToNotion(
   await notionPost(notion, 'pages', {
     parent: {database_id: notion.databaseId},
     properties: {
-      'Téléphone': {title: [{text: {content: phone}}]},
+      Téléphone: {title: [{text: {content: phone}}]},
       'Code promo': {rich_text: [{text: {content: NEWSLETTER_PROMO_CODE}}]},
-      'Langue': {select: {name: locale}},
+      Langue: {select: {name: locale}},
     },
   });
 }
@@ -223,7 +283,10 @@ async function notionPost(notion: NotionSettings, path: string, body: unknown) {
       signal: controller.signal,
     });
   } catch (error) {
-    throw new NotionError(0, controller.signal.aborted ? 'timeout' : String(error));
+    throw new NotionError(
+      0,
+      controller.signal.aborted ? 'timeout' : String(error),
+    );
   } finally {
     clearTimeout(timer);
   }
@@ -255,12 +318,15 @@ async function forwardToShopify({
     [`contact[${field}]`]: value,
   });
   try {
-    const res = await fetch(`https://${context.env.PUBLIC_STORE_DOMAIN}/contact`, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-      body: body.toString(),
-      redirect: 'manual',
-    });
+    const res = await fetch(
+      `https://${context.env.PUBLIC_STORE_DOMAIN}/contact`,
+      {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: body.toString(),
+        redirect: 'manual',
+      },
+    );
     // A 2xx, or the 302 a saved form gets. Shopify's 403 for a form sent
     // from a server used to count as accepted.
     return res.ok || (res.status >= 300 && res.status < 400);

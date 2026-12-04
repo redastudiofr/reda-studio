@@ -2487,6 +2487,29 @@ html {
   margin-top: 1.5rem;
 }
 
+/* Le code −10 % donné juste après l'inscription (Newsletter). */
+.newsletter__code {
+  margin-top: 1.25rem;
+}
+
+.newsletter__code-label {
+  color: var(--color-muted);
+}
+
+.newsletter__code-value {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  user-select: all;
+}
+
+.newsletter__code-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 /*
 * --------------------------------------------------
 * Footer
