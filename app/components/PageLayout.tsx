@@ -76,11 +76,10 @@ export function PageLayout({
           {children}
         </main>
         <Footer header={header} />
-        {/* Le code de bienvenue −10 % (REDA10) n'est donné qu'en échange du
-            numéro de téléphone, enregistré dans Notion (NewsletterPopup,
-            docs/emails-newsletter.md). Tant que Notion ne répond pas
-            (app/lib/notionReady.ts), pas de pop-up du tout : ni un code donné
-            sans numéro, ni un formulaire qui finirait sur une erreur. */}
+        {/* Un seul pop-up : le code de bienvenue −10 % (REDA10), donné en
+            échange de l'e-mail et du téléphone, envoyés au propriétaire
+            (NewsletterPopup, app/routes/newsletter.tsx). Il ne s'affiche que
+            si cet envoi est possible (clé Resend, app/root.tsx). */}
         {promoSignupEnabled && <NewsletterPopup enabled />}
         {/* Plus de fenêtre langue et cookies à l'arrivée (LanguagePrompt) :
             le propriétaire ne veut qu'un pop-up, celui du code REDA10. Le

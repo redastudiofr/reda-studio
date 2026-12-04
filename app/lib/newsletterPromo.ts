@@ -21,7 +21,7 @@ export const PROMO_SIGNUP_COOKIE = 'reda_promo_signup';
  * configuration — turned off at the shop's request while the Notion link is
  * being sorted out. Set back to `true` to bring it back; nothing else changes.
  */
-// Allumé, mais le pop-up ne s'affiche que si la base Notion répond vraiment
-// (app/lib/notionReady.ts) : le 1er décembre 2026, la base que désignait
-// NOTION_PHONE_DATABASE_ID sur Oxygen répondait 404.
+// Allumé : le pop-up −10 % (e-mail + téléphone) s'affiche dès que les
+// inscriptions peuvent être envoyées par e-mail au propriétaire (clé Resend,
+// app/root.tsx).
 export const PROMO_POPUP_ACTIVE = true;

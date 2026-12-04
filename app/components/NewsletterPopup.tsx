@@ -126,7 +126,10 @@ export async function writeToClipboard(text: string): Promise<boolean> {
   }
 }
 
-type Status = 'idle' | 'loading' | 'done' | 'error' | 'invalid';
+type Status =
+  'idle' | 'loading' | 'done' | 'error' | 'invalid' | 'invalidEmail';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Welcome pop-up: -15% in exchange for a phone number.
@@ -202,9 +205,18 @@ export function NewsletterPopup({enabled}: {enabled: boolean}) {
 
   async function submit(form: HTMLFormElement) {
     if (statusRef.current === 'loading') return;
-    const raw = (form.elements.namedItem('phone') as HTMLInputElement | null)
-      ?.value;
-    if (!raw) return;
+    const raw =
+      (form.elements.namedItem('phone') as HTMLInputElement | null)?.value ??
+      '';
+    const email = (
+      (form.elements.namedItem('email') as HTMLInputElement | null)?.value ?? ''
+    ).trim();
+
+    // E-mail and phone, both required (owner's request, 4 December 2026).
+    if (!EMAIL_RE.test(email)) {
+      setStatus('invalidEmail');
+      return;
+    }
 
     // Checked before the request so a mistyped number never reaches the
     // network — and again on the server, since this check can be bypassed.
@@ -224,6 +236,7 @@ export function NewsletterPopup({enabled}: {enabled: boolean}) {
           Accept: 'application/json',
         },
         body: new URLSearchParams({
+          'contact[email]': email,
           'contact[phone]': phone,
           source: 'popup',
         }).toString(),
@@ -243,7 +256,13 @@ export function NewsletterPopup({enabled}: {enabled: boolean}) {
         setStatus('done');
       } else {
         setErrorRef(result?.ref ?? `H${res.status}`);
-        setStatus(result?.error === 'phone' ? 'invalid' : 'error');
+        setStatus(
+          result?.error === 'phone'
+            ? 'invalid'
+            : result?.error === 'email'
+              ? 'invalidEmail'
+              : 'error',
+        );
       }
     } catch {
       setErrorRef('NET');
@@ -299,10 +318,10 @@ export function NewsletterPopup({enabled}: {enabled: boolean}) {
       <div className="phone-popup__card">
         <div className="phone-popup__media">
           <img
-            src="/v2/popup-phone.webp"
+            src="/v2/popup-flint.webp"
             alt=""
             width="900"
-            height="1254"
+            height="1399"
             decoding="async"
           />
         </div>
@@ -352,6 +371,18 @@ export function NewsletterPopup({enabled}: {enabled: boolean}) {
               <p className="phone-popup__text">{t('popup.text')}</p>
               <input
                 className="phone-popup__input"
+                type="email"
+                name="email"
+                placeholder={t('popup.emailPlaceholder')}
+                aria-label={t('popup.emailLabel')}
+                autoComplete="email"
+                required
+                onChange={() =>
+                  status !== 'loading' && status !== 'idle' && setStatus('idle')
+                }
+              />
+              <input
+                className="phone-popup__input"
                 type="tel"
                 name="phone"
                 placeholder={t('popup.phonePlaceholder')}
@@ -370,14 +401,18 @@ export function NewsletterPopup({enabled}: {enabled: boolean}) {
               >
                 {status === 'loading' ? '…' : t('popup.cta')}
               </button>
-              {status === 'invalid' || status === 'error' ? (
+              {status === 'invalid' ||
+              status === 'invalidEmail' ||
+              status === 'error' ? (
                 <p
                   className="phone-popup__note phone-popup__note--error"
                   role="alert"
                 >
                   {status === 'invalid'
                     ? t('popup.invalidPhone')
-                    : t('popup.error')}
+                    : status === 'invalidEmail'
+                      ? t('news.errorEmail')
+                      : t('popup.error')}
                   {/* Said back so a slip — two extra digits, a missing one —
                       is obvious instead of leaving the visitor guessing. */}
                   {status === 'invalid' &&
