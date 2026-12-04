@@ -2,8 +2,10 @@ import type {Locale} from '~/lib/i18n/locale';
 
 /**
  * The "product details" tabs of a product page — description, material, size
- * guide — per product handle. Taken only from the description the owner
- * wrote on the product in Shopify, never invented: English as written there,
+ * guide — per product handle. Taken from the description the owner wrote on
+ * the product in Shopify; where it said nothing, written at the owner's
+ * request from the product itself (each such entry says so below), never
+ * with an invented composition or fabric weight: English as written there,
  * French a faithful translation, trimmed of lines that repeat another tab. A product missing here, or a tab missing for
  * a product, shows « À COMPLÉTER » (products.$handle.tsx).
  */
@@ -18,14 +20,18 @@ const SHEETS: Record<string, Record<Locale, Sheet>> = {
         'The REDA Longsleeve — White was designed by Reda Studio as a refined statement piece, blending timeless elegance with distinctive details inspired by modern streetwear. The clean white colorway is elevated by the intricate red artwork running along the sleeves, creating a distinctive contrast while maintaining a sophisticated aesthetic. Finished with a three-button collar, ribbed cuffs and subtle Reda Studio detailing on the cuff.',
       material:
         '100% premium cotton, 200 GSM fabric, made in Portugal: a soft yet structured feel designed for everyday wear.',
-      sizeGuide: 'Structured, fitted silhouette.',
+      // The fit is from the Shopify description; the size advice was added
+      // at the owner's request, in line with the other pieces.
+      sizeGuide:
+        'Structured, fitted silhouette. We recommend taking your usual size for the intended fit, or one size up for a looser look.',
     },
     fr: {
       description:
         'Le REDA Longsleeve — White a été conçu par Reda Studio comme une pièce forte et raffinée, qui mêle élégance intemporelle et détails inspirés du streetwear actuel. Son blanc net est rehaussé par le motif rouge travaillé qui court le long des manches, un contraste marqué qui garde une allure sophistiquée. Col à trois boutons, poignets côtelés et détail Reda Studio discret sur le poignet.',
       material:
         '100 % coton premium, 200 g/m², fabriqué au Portugal : un toucher doux mais structuré, pensé pour tous les jours.',
-      sizeGuide: 'Silhouette structurée et ajustée.',
+      sizeGuide:
+        'Silhouette structurée et ajustée. Prenez votre taille habituelle pour la coupe prévue, ou une taille au-dessus pour un porté plus ample.',
     },
   },
   // From the Shopify description of the Tshirt Makin it happen — White.
@@ -85,27 +91,26 @@ const SHEETS: Record<string, Record<Locale, Sheet>> = {
         'Coupe mi-oversize. Prenez votre taille habituelle pour la silhouette prévue, ou une taille au-dessus pour un rendu plus oversize.',
     },
   },
-  // The I'm Scared Of Girls Tshirt is left out on purpose: its Shopify
-  // description is a copy of the Baddies Longsleeve's (it describes "I ONLY
-  // WANT BADDIES", a longsleeve). Its tabs say « À COMPLÉTER » until the
-  // owner fixes it.
-  // From the Shopify description of the Flint Jogging — BLACK (December 2026).
-  'flint-jogging-black': {
+  // I'm Scared Of Girls Tshirt — White: its Shopify description is a copy of
+  // the Baddies Longsleeve's, so this sheet was written at the owner's
+  // request (4 December 2026) from the product photos and its sister
+  // t-shirt (Makin it happen). Deliberately no composition percentage or
+  // fabric weight: nothing says what they are.
+  'im-scared-of-girls-tshirt-white': {
     en: {
       description:
-        'The Flint Joggers in Black were designed by Reda Studio as a statement piece, combining minimalist streetwear aesthetics with everyday comfort. Their relaxed, mid-oversized silhouette and deep black colorway deliver a timeless streetwear look. The elasticated waistband and adjustable drawstrings ensure a comfortable fit, while the distinctive embroidered Flint emblem on the upper leg adds a refined signature detail. Designed to be worn as part of the complete Flint set or styled independently.',
+        'The I’m Scared Of Girls T-Shirt — White was designed by Reda Studio as a playful statement piece. The front carries “I’M SCARED OF GIRLS” in bold pink capitals, next to a pink woman pictogram, on a clean white base: a tongue-in-cheek graphic with a strong streetwear character. Crew neckline, short sleeves.',
       material:
-        '100% premium cotton, 400 GSM heavyweight fabric: a heavyweight feel with a structured drape, while maintaining comfort and freedom of movement.',
+        'Premium cotton construction, white colorway with a pink print.',
       sizeGuide:
-        'Mid-oversized fit, wide-leg silhouette. We recommend taking your usual size for the intended silhouette, or one size up for a more oversized look.',
+        'Relaxed, slightly boxy fit. We recommend taking your usual size for the intended fit, or one size up for a more oversized look.',
     },
     fr: {
       description:
-        'Le Flint Jogging noir a été conçu par Reda Studio comme une pièce forte, qui allie l’esthétique streetwear minimaliste au confort du quotidien. Sa silhouette ample, mi-oversize, et son noir profond donnent un look streetwear intemporel. La taille élastiquée et les cordons de serrage réglables assurent un porté confortable, et l’emblème Flint brodé en haut de la jambe ajoute une signature raffinée. À porter avec l’ensemble Flint complet ou seul.',
-      material:
-        '100 % coton premium, molleton épais de 400 g/m² : un tombé structuré et une sensation de poids, sans rien perdre du confort ni de la liberté de mouvement.',
+        'Le T-shirt I’m Scared Of Girls — White a été conçu par Reda Studio comme une pièce décalée et affirmée. Sur le devant, « I’M SCARED OF GIRLS » en grandes capitales roses, à côté d’un pictogramme féminin rose, sur un blanc net : un graphisme plein d’humour au caractère streetwear marqué. Col rond, manches courtes.',
+      material: 'Coton premium, coloris blanc avec impression rose.',
       sizeGuide:
-        'Coupe mi-oversize, jambe large. Prenez votre taille habituelle pour la silhouette prévue, ou une taille au-dessus pour un rendu plus oversize.',
+        'Coupe ample, légèrement carrée. Prenez votre taille habituelle pour la coupe prévue, ou une taille au-dessus pour un rendu plus oversize.',
     },
   },
 };
