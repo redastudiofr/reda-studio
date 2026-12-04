@@ -8798,7 +8798,8 @@ html .st-community--light .st-tiktok__video {
     position: relative;
     inset: auto;
     width: auto;
-    height: min(38vh, 300px);
+    /* Assez bas pour que la carte, avec ses deux champs, tienne à l'écran. */
+    height: min(30vh, 240px);
     margin: 10px 10px 0;
     animation: phone-popup-reveal-down 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
   }
