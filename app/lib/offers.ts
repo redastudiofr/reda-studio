@@ -28,19 +28,17 @@ export const SECOND_ITEM_DISCOUNT_PERCENT = 15;
  * only offers these pieces as the second one. Add a handle here only once
  * ROYAL15 covers it in Shopify, checked on a real cart.
  */
-export const OFFER_PRODUCT_HANDLES: readonly string[] = [
-  'royal-longsleeve-white',
-  'i-only-want-baddies-longsleeve-white',
-  'tshirt-makin-it-happen-white',
-  'im-scared-of-girls-tshirt-white',
-];
+// Empty: the offer was removed (10 December 2026), so no product page shows
+// the « take two » box. It covered all four pieces before.
+export const OFFER_PRODUCT_HANDLES: readonly string[] = [];
 
 export function isOfferProduct(handle: string): boolean {
   return OFFER_PRODUCT_HANDLES.includes(handle);
 }
 
 /** Set to false to switch the offer off across the storefront. */
-export const OFFER_ENABLED = true;
+// Off since 10 December 2026: the owner removed the « take two » offer.
+export const OFFER_ENABLED = false;
 
 /**
  * This offer's code, exactly as spelled in Shopify — uppercase, no spaces.
@@ -57,7 +55,10 @@ export const OFFER_ENABLED = true;
  * and an automatic discount for the same offer at once, or the reductions
  * stack.
  */
-export const OFFER_DISCOUNT_CODE: string = 'ROYAL15';
+// Empty since the offer was removed (10 December 2026): the cart attaches
+// no second-piece code any more. ROYAL15 is listed as retired below, so a
+// basket that still carries it loses it at its next change.
+export const OFFER_DISCOUNT_CODE: string = '';
 
 /**
  * Codes this offer ran on before, still possibly sitting on a basket saved in
@@ -66,7 +67,11 @@ export const OFFER_DISCOUNT_CODE: string = 'ROYAL15';
  */
 // REDA1130 : le −30 % du site en ligne. Un panier ouvert sur le site en ligne
 // puis sur la nouvelle version le porterait encore ; il passe à ROYAL15.
-export const RETIRED_OFFER_CODES: string[] = ['REDA1120', 'REDA1130'];
+export const RETIRED_OFFER_CODES: string[] = [
+  'REDA1120',
+  'REDA1130',
+  'ROYAL15',
+];
 
 /**
  * How many pieces a basket holds before the code goes on: it is a second-piece
