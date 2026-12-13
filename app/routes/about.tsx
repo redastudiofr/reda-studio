@@ -59,10 +59,10 @@ export default function About() {
         <h1 className="about__title">reda studio</h1>
         <p className="about__lead">{t('about.lead')}</p>
         <BlockFigure
-          src="/images/histoire-piscine.webp"
+          src="/brand/histoire-reda-1.webp"
           alt={t('about.altPool')}
-          width={675}
-          height={1200}
+          width={900}
+          height={1350}
         />
       </Reveal>
 
@@ -72,10 +72,10 @@ export default function About() {
         <p>{t('about.originP1')}</p>
         <p>{t('about.originP2')}</p>
         <BlockFigure
-          src="/images/histoire-cerisiers.webp"
+          src="/brand/histoire-reda-2.webp"
           alt={t('about.altBlossom')}
-          width={675}
-          height={1200}
+          width={900}
+          height={1540}
         />
       </Reveal>
 
@@ -89,10 +89,10 @@ export default function About() {
         <p>{t('about.approachP1')}</p>
         <p>{t('about.approachP2')}</p>
         <BlockFigure
-          src="/images/histoire-chambre.webp"
+          src="/brand/histoire-reda-3.webp"
           alt={t('about.altRoom')}
-          width={675}
-          height={1200}
+          width={900}
+          height={1600}
         />
       </Reveal>
 
@@ -102,10 +102,10 @@ export default function About() {
         <p>{t('about.detailP1')}</p>
         <p>{t('about.detailP2')}</p>
         <BlockFigure
-          src="/images/lookbook-denim.webp"
+          src="/brand/histoire-reda-4.webp"
           alt={t('about.altDenim')}
-          width={901}
-          height={1200}
+          width={900}
+          height={1600}
         />
       </Reveal>
 

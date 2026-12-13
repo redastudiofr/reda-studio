@@ -7,10 +7,8 @@ import type {
 } from 'storefrontapi.generated';
 import {AnimatedHero} from '~/components/reda/AnimatedHero';
 import {ProductItem} from '~/components/reda/ProductItem';
-import {ReviewCarousel} from '~/components/reviews/ReviewCarousel';
 import {SetsGrid} from '~/components/sets/SetsGrid';
 import {loadSetProducts, SET_PRODUCT_HANDLE} from '~/lib/sets';
-import type {Review} from '~/data/reviews';
 import {HelpFaq} from '~/components/HelpFaq';
 import {CommunitySections} from '~/components/CommunitySections';
 import {Newsletter} from '~/components/Newsletter';
@@ -21,7 +19,6 @@ import {
   HOME_COLLECTION_FRAGMENT,
   HOME_PRODUCT_FRAGMENT,
 } from '~/lib/homeSections';
-import {loadReviews} from '~/lib/reviews';
 import {seoMeta, originFromMatches} from '~/lib/seo';
 import {useT} from '~/lib/i18n';
 
@@ -113,10 +110,9 @@ export async function loader({context}: Route.LoaderArgs) {
       return [] as HomeProductFragment[];
     });
 
-  const reviews = loadReviews(storefront).catch(() => []);
   const sets = loadSetProducts(storefront);
 
-  return {collections: visible, allProducts, reviews, sets};
+  return {collections: visible, allProducts, sets};
 }
 
 export default function Homepage() {
@@ -147,21 +143,6 @@ export default function Homepage() {
         </Await>
       </Suspense>
 
-      <Suspense fallback={null}>
-        <Await resolve={data.reviews}>
-          {(reviews) =>
-            reviews.length ? (
-              <div id="reviews">
-                <ReviewCarousel
-                  heading={t('reviews.carouselTitle')}
-                  subheading={t('reviews.carouselSubtitle')}
-                  reviews={reviews}
-                />
-              </div>
-            ) : null
-          }
-        </Await>
-      </Suspense>
 
       {/* "become part of the community" and "follow us", here rather than in
           the footer (see `handle`). */}

@@ -9,24 +9,34 @@ import {useI18n} from '~/lib/i18n';
  * One pill-shaped row on computers; on phones the score sits on top and the
  * three reassurances on a second row, each on two lines.
  */
-export function TrustBanner() {
+/**
+ * With `rating` and `reviewCount` (Reda Studio's own customer reviews shown
+ * on the page), the score is theirs and the Trustpilot mark is left out; the
+ * Trustpilot figures (app/config/trustpilot.ts) are used only when Reda
+ * Studio has a Trustpilot page of its own.
+ */
+export function TrustBanner(props: {rating?: number; reviewCount?: number}) {
   const {t, locale} = useI18n();
+  const own = props.rating !== undefined && props.reviewCount !== undefined;
+  const source = own
+    ? {rating: props.rating!, reviewCount: props.reviewCount!, url: ''}
+    : TRUSTPILOT;
   // 1,234 in English, 1 234 in French (no-break space so it never splits).
-  const count = String(TRUSTPILOT.reviewCount).replace(
+  const count = String(source.reviewCount).replace(
     /\B(?=(\d{3})+(?!\d))/g,
     locale === 'fr' ? '\u00a0' : ',',
   );
-  const rating = TRUSTPILOT.rating.toFixed(1);
+  const rating = source.rating.toFixed(1);
 
   const score = (
     <>
       <span
         className="tp-banner__stars"
         role="img"
-        aria-label={t('trustBanner.starsLabel', {rating})}
+        aria-label={t(own ? 'trustBanner.starsLabelOwn' : 'trustBanner.starsLabel', {rating})}
       >
         {[0, 1, 2, 3, 4].map((index) => (
-          <TileStar key={index} fill={starFill(TRUSTPILOT.rating, index)} />
+          <TileStar key={index} fill={starFill(source.rating, index)} />
         ))}
       </span>
       <span
@@ -37,13 +47,17 @@ export function TrustBanner() {
         <strong>{rating}/5</strong>{' '}
         <span>{t('trustBanner.count', {count})}</span>
       </span>
-      <span className="tp-banner__sep" aria-hidden="true" />
-      <span className="tp-banner__brand">
-        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-          <path d={STAR} fill="#00b67a" />
-        </svg>
-        Trustpilot
-      </span>
+      {own ? null : (
+        <>
+          <span className="tp-banner__sep" aria-hidden="true" />
+          <span className="tp-banner__brand">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path d={STAR} fill="#00b67a" />
+            </svg>
+            Trustpilot
+          </span>
+        </>
+      )}
     </>
   );
 
@@ -79,10 +93,10 @@ export function TrustBanner() {
 
   return (
     <div className="tp-banner">
-      {TRUSTPILOT.url ? (
+      {source.url ? (
         <a
           className="tp-banner__rating"
-          href={TRUSTPILOT.url}
+          href={source.url}
           target="_blank"
           rel="noopener noreferrer"
         >
