@@ -13,7 +13,7 @@ import {
 import {PreorderForm} from '~/components/reda/PreorderForm';
 import {useAside} from '~/components/Aside';
 import type {ProductRating} from '~/lib/reda/rating';
-import {useT} from '~/lib/i18n';
+import {useI18n, useT} from '~/lib/i18n';
 import {stockState} from '~/lib/reda/stock';
 import {TierNote} from '~/components/reda/TierNote';
 import {LEGAL} from '~/config/legal';
@@ -61,6 +61,7 @@ export function ProductPurchase({
   const {open: openAside} = useAside();
   const [quantity, setQuantity] = useState(1);
   const t = useT();
+  const {locale} = useI18n();
 
   const priceAmount = Number(price?.amount ?? 0);
   const compareAmount = Number(compareAtPrice?.amount ?? 0);
@@ -127,7 +128,7 @@ export function ProductPurchase({
               <li className="buybox__ship">
                 <span className="buybox__stock-dot" />
                 {t('product.shipsWithin', {
-                  time: LEGAL.shipping.preparation.en,
+                  time: LEGAL.shipping.preparation[locale],
                 })}
               </li>
             )}
