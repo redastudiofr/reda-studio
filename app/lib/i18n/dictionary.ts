@@ -131,7 +131,7 @@ export const en = {
   'faq.trackingPage': 'order tracking page',
   'faq.returns': 'returns & exchanges',
   'faq.returnsBody1':
-    'returns and exchanges are accepted within 30 days of delivery, on unworn pieces in their original packaging.',
+    'exchanges are possible, and returns within 14 days of delivery (right of withdrawal), on unworn pieces in their original packaging.',
   'faq.returnsBody2':
     'your refund is issued as soon as the item reaches us and has been checked. the full procedure is on our',
   'faq.returnsPage': 'returns page',
@@ -202,7 +202,7 @@ export const en = {
   'faqData.shippingLink': 'shipping page',
   'faqData.returnsQ': 'can i return or exchange it?',
   'faqData.returnsA':
-    'returns and exchanges accepted within 30 days. full details on our',
+    'exchanges possible, and returns within 14 days (right of withdrawal). full details on our',
   'faqData.returnsLink': 'returns page',
   'faqData.careQ': 'how do i care for it?',
   'faqData.careA':

@@ -66,7 +66,7 @@ export const PRODUCT_PAGE = {
     },
     {
       icon: 'return',
-      title: {en: '30-day returns', fr: 'Retours sous 30 jours'},
+      title: {en: 'Exchanges possible', fr: 'Échange possible'},
       detail: {
         en: 'Unworn, in the original packaging',
         fr: 'Non portée, dans son emballage d’origine',
@@ -94,8 +94,8 @@ export const PRODUCT_PAGE = {
         fr: 'Chaque commande est préparée et expédiée sous 1 à 3 jours ouvrés : 48 h partout en France, 3 à 5 jours dans le monde, avec un suivi sur chaque colis.',
       },
       {
-        en: 'Returns and exchanges are accepted within 30 days of delivery, on unworn pieces in their original packaging.',
-        fr: 'Retours et échanges acceptés sous 30 jours après la livraison, pour les pièces non portées dans leur emballage d’origine.',
+        en: 'Exchanges are possible, and returns within 14 days of delivery (right of withdrawal), on unworn pieces in their original packaging.',
+        fr: 'Échange possible, et retour sous 14 jours après la livraison (droit de rétractation), pour les pièces non portées dans leur emballage d’origine.',
       },
     ] as Localized[],
     paymentTitle: {en: 'Secure payment', fr: 'Paiement sécurisé'} as Localized,
