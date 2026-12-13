@@ -1,10 +1,15 @@
 import {useLoaderData} from 'react-router';
 import type {Route} from './+types/pages.$handle';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import {seoMeta, originFromMatches} from '~/lib/seo';
 
-export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Hydrogen | ${data?.page.title ?? ''}`}];
-};
+export const meta: Route.MetaFunction = ({data, matches}) =>
+  seoMeta({
+    title: data?.page.seo?.title || data?.page.title,
+    description: data?.page.seo?.description,
+    path: data ? `/pages/${data.page.handle}` : undefined,
+    origin: originFromMatches(matches),
+  });
 
 export async function loader(args: Route.LoaderArgs) {
   // Start fetching non-critical data without blocking time to first byte

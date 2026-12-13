@@ -1,16 +1,17 @@
 import {redirect, useLoaderData} from 'react-router';
 import {useT} from '~/lib/i18n';
 import type {Route} from './+types/account.orders.$id';
-import {Money, Image} from '@shopify/hydrogen';
+import {Image} from '@shopify/hydrogen';
 import type {
   OrderLineItemFullFragment,
   OrderQuery,
 } from 'customer-accountapi.generated';
 import {CUSTOMER_ORDER_QUERY} from '~/graphql/customer-account/CustomerOrderQuery';
+import {seoMeta} from '~/lib/seo';
+import {Price} from '~/components/Price';
 
-export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Order ${data?.order?.name}`}];
-};
+export const meta: Route.MetaFunction = ({data}) =>
+  seoMeta({title: `order ${data?.order?.name ?? ''}`, noindex: true});
 
 export async function loader({params, context}: Route.LoaderArgs) {
   const {customerAccount} = context;
@@ -75,6 +76,7 @@ export async function loader({params, context}: Route.LoaderArgs) {
 }
 
 export default function OrderRoute() {
+  const t = useT();
   const {
     order,
     lineItems,
@@ -120,7 +122,7 @@ export default function OrderRoute() {
                   {discountPercentage ? (
                     <span>-{discountPercentage}% OFF</span>
                   ) : (
-                    discountValue && <Money data={discountValue!} />
+                    discountValue && <Price data={discountValue!} />
                   )}
                 </td>
               </tr>
@@ -133,7 +135,7 @@ export default function OrderRoute() {
                 <p>{t('account.subtotal')}</p>
               </th>
               <td>
-                <Money data={order.subtotal!} />
+                <Price data={order.subtotal!} />
               </td>
             </tr>
             <tr>
@@ -144,7 +146,7 @@ export default function OrderRoute() {
                 <p>{t('account.tax')}</p>
               </th>
               <td>
-                <Money data={order.totalTax!} />
+                <Price data={order.totalTax!} />
               </td>
             </tr>
             <tr>
@@ -155,7 +157,7 @@ export default function OrderRoute() {
                 <p>{t('account.total')}</p>
               </th>
               <td>
-                <Money data={order.totalPrice!} />
+                <Price data={order.totalPrice!} />
               </td>
             </tr>
           </tfoot>
@@ -212,11 +214,11 @@ function OrderLineRow({lineItem}: {lineItem: OrderLineItemFullFragment}) {
         </div>
       </td>
       <td>
-        <Money data={lineItem.price!} />
+        <Price data={lineItem.price!} />
       </td>
       <td>{lineItem.quantity}</td>
       <td>
-        <Money data={lineItem.totalDiscount!} />
+        <Price data={lineItem.totalDiscount!} />
       </td>
     </tr>
   );

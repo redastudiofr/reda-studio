@@ -1,4 +1,10 @@
-import {createContext, useContext, useEffect, useState, type ReactNode} from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from 'react';
 import {useLocation} from 'react-router';
 
 type HeaderToneContextValue = {
@@ -32,6 +38,7 @@ export function HeaderToneProvider({children}: {children: ReactNode}) {
 
 export function useHeaderTone() {
   const ctx = useContext(HeaderToneContext);
-  if (!ctx) throw new Error('useHeaderTone must be used within HeaderToneProvider');
+  if (!ctx)
+    throw new Error('useHeaderTone must be used within HeaderToneProvider');
   return ctx;
 }

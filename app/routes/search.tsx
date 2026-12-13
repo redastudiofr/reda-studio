@@ -13,10 +13,10 @@ import type {
   PredictiveSearchQuery,
 } from 'storefrontapi.generated';
 import {useT} from '~/lib/i18n';
+import {seoMeta} from '~/lib/seo';
 
-export const meta: Route.MetaFunction = () => {
-  return [{title: 'reda studio | search'}];
-};
+export const meta: Route.MetaFunction = () =>
+  seoMeta({title: 'search', noindex: true});
 
 export async function loader({request, context}: Route.LoaderArgs) {
   const url = new URL(request.url);

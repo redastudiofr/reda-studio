@@ -1,18 +1,22 @@
-import {Form, Link, useActionData, useLoaderData, useNavigation} from 'react-router';
+import {
+  Form,
+  Link,
+  useActionData,
+  useLoaderData,
+  useNavigation,
+} from 'react-router';
 import type {Route} from './+types/order-tracking';
 import type {TrackedOrderFragment} from 'customer-accountapi.generated';
 import {CUSTOMER_ORDER_TRACKING_QUERY} from '~/graphql/customer-account/CustomerOrderTrackingQuery';
 import {useT} from '~/lib/i18n';
+import {seoMeta, originFromMatches} from '~/lib/seo';
 
-export const meta: Route.MetaFunction = () => {
-  return [
-    {title: 'reda studio | order tracking'},
-    {
-      name: 'description',
-      content: 'Track your reda studio order — status, carrier and delivery estimate.',
-    },
-  ];
-};
+export const meta: Route.MetaFunction = ({matches}) =>
+  seoMeta({
+    title: 'order tracking',
+    path: '/order-tracking',
+    origin: originFromMatches(matches),
+  });
 
 /** What the page renders once a lookup has run. */
 type Shipment = {
@@ -43,8 +47,20 @@ type ActionResult =
   | {state: 'needs-login'; orderNumber: string; email: string};
 
 export async function loader({context}: Route.LoaderArgs) {
-  const loggedIn = await context.customerAccount.isLoggedIn();
-  return {loggedIn};
+  const accountEnabled = Boolean(
+    context.env.PUBLIC_CUSTOMER_ACCOUNT_API_CLIENT_ID,
+  );
+  const loggedIn = accountEnabled
+    ? await context.customerAccount.isLoggedIn().catch(() => false)
+    : false;
+  return {
+    loggedIn,
+    accountEnabled,
+    // Without the Customer Account API configured on this site, customers
+    // still have Shopify's own hosted account: sign in with a one-time code
+    // sent by e-mail, see every order with its tracking.
+    shopifyAccountUrl: `https://${context.env.PUBLIC_STORE_DOMAIN}/account`,
+  };
 }
 
 /**
@@ -63,7 +79,9 @@ export async function loader({context}: Route.LoaderArgs) {
 export async function action({request, context}: Route.ActionArgs) {
   const formData = await request.formData();
   const rawNumber = String(formData.get('orderNumber') ?? '').trim();
-  const email = String(formData.get('email') ?? '').trim().toLowerCase();
+  const email = String(formData.get('email') ?? '')
+    .trim()
+    .toLowerCase();
 
   if (!rawNumber || !email) {
     return {
@@ -75,7 +93,13 @@ export async function action({request, context}: Route.ActionArgs) {
   // "#1024", "1024" and " 1024 " are the same order to a customer.
   const orderNumber = rawNumber.replace(/^#/, '');
 
-  if (!(await context.customerAccount.isLoggedIn())) {
+  const accountEnabled = Boolean(
+    context.env.PUBLIC_CUSTOMER_ACCOUNT_API_CLIENT_ID,
+  );
+  if (
+    !accountEnabled ||
+    !(await context.customerAccount.isLoggedIn().catch(() => false))
+  ) {
     return {state: 'needs-login', orderNumber, email} satisfies ActionResult;
   }
 
@@ -181,7 +205,8 @@ function formatDateTime(value: string): string {
 }
 
 export default function OrderTracking() {
-  const {loggedIn} = useLoaderData<typeof loader>();
+  const {loggedIn, accountEnabled, shopifyAccountUrl} =
+    useLoaderData<typeof loader>();
   const t = useT();
   const result = useActionData<typeof action>() as ActionResult | undefined;
   const navigation = useNavigation();
@@ -230,7 +255,10 @@ export default function OrderTracking() {
       </Form>
 
       {result?.state === 'needs-login' && (
-        <NeedsLogin email={result.email} />
+        <NeedsLogin
+          email={result.email}
+          loginUrl={accountEnabled ? undefined : shopifyAccountUrl}
+        />
       )}
 
       {result?.state === 'not-found' && (
@@ -238,7 +266,9 @@ export default function OrderTracking() {
           {result.messageKey === 'missingFields'
             ? t('track.missingFields')
             : t(
-                result.messageKey === 'notFound' ? 'track.notFound' : 'track.emailMismatch',
+                result.messageKey === 'notFound'
+                  ? 'track.notFound'
+                  : 'track.emailMismatch',
                 {number: result.orderNumber ?? ''},
               )}
         </p>
@@ -250,7 +280,8 @@ export default function OrderTracking() {
         <h2>{t('track.helpTitle')}</h2>
         <p>{t('track.helpBody1')}</p>
         <p>
-          {t('track.helpBody2')} <Link to="/contact">{t('faq.contactPage')}</Link>{' '}
+          {t('track.helpBody2')}{' '}
+          <Link to="/contact">{t('faq.contactPage')}</Link>{' '}
           {t('track.helpBody3')}{' '}
           <Link to="/legal/shipping">{t('faq.shippingPolicy')}</Link>.
         </p>
@@ -272,7 +303,14 @@ export default function OrderTracking() {
  * we simply will not hand order details to someone who has only typed a
  * number.
  */
-function NeedsLogin({email}: {email: string}) {
+function NeedsLogin({
+  email,
+  loginUrl: externalLoginUrl,
+}: {
+  email: string;
+  /** Shopify's hosted account, used when this site has no account pages. */
+  loginUrl?: string;
+}) {
   const t = useT();
 
   /*
@@ -282,10 +320,12 @@ function NeedsLogin({email}: {email: string}) {
    * authorisation comes back — which is what brings them to this page rather
    * than dumping them in the account dashboard.
    */
-  const loginUrl = `/account/login?${new URLSearchParams({
-    login_hint: email,
-    return_to: '/order-tracking',
-  }).toString()}`;
+  const loginUrl =
+    externalLoginUrl ??
+    `/account/login?${new URLSearchParams({
+      login_hint: email,
+      return_to: '/order-tracking',
+    }).toString()}`;
 
   return (
     <div className="tracking__gate">
@@ -415,7 +455,9 @@ function ShipmentCard({
             {shipment.history.map((event, position) => (
               <li
                 key={event.id}
-                className={position === 0 ? 'tracking__event--latest' : undefined}
+                className={
+                  position === 0 ? 'tracking__event--latest' : undefined
+                }
               >
                 <span className="tracking__event-dot" aria-hidden="true" />
                 <span className="tracking__event-status">

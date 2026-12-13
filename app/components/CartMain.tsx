@@ -1,8 +1,18 @@
 import {useOptimisticCart} from '@shopify/hydrogen';
-import {Link} from 'react-router';
+import {Link, useFetcher} from 'react-router';
 import type {CartApiQueryFragment} from 'storefrontapi.generated';
 import {useAside} from '~/components/Aside';
-import {CartLineItem, type CartLine} from '~/components/CartLineItem';
+import {
+  CartLineItem,
+  cartFeedbackMessage,
+  type CartActionFeedback,
+  type CartLine,
+} from '~/components/CartLineItem';
+import {
+  ADD_TO_CART_FETCHER_KEY,
+  BUNDLE_FETCHER_KEY,
+  PACK_FETCHER_KEY,
+} from '~/components/AddToCartButton';
 import {CartSummary} from './CartSummary';
 import {CartSuggestions} from './CartSuggestions';
 import {useT} from '~/lib/i18n';
@@ -44,6 +54,7 @@ export function CartMain({layout, cart: originalCart}: CartMainProps) {
   if (!cartHasItems) {
     return (
       <>
+        <AddFeedback />
         <CartEmpty />
         <CartSuggestions cart={cart} layout={layout} />
       </>
@@ -52,6 +63,7 @@ export function CartMain({layout, cart: originalCart}: CartMainProps) {
 
   return (
     <>
+      <AddFeedback />
       <ul className="cart-lines" aria-label={t('cart.items')}>
         {(cart?.lines?.nodes ?? []).map((line) => {
           if ('parentRelationship' in line && line.parentRelationship?.parent) {
@@ -73,6 +85,23 @@ export function CartMain({layout, cart: originalCart}: CartMainProps) {
   );
 }
 
+/** Shopify's reason when the last "add to cart" was refused or adjusted. */
+function AddFeedback() {
+  const add = useFetcher<CartActionFeedback>({key: ADD_TO_CART_FETCHER_KEY});
+  const bundle = useFetcher<CartActionFeedback>({key: BUNDLE_FETCHER_KEY});
+  const pack = useFetcher<CartActionFeedback>({key: PACK_FETCHER_KEY});
+  const message = [add, bundle, pack]
+    .filter((fetcher) => fetcher.state === 'idle')
+    .map((fetcher) => cartFeedbackMessage(fetcher.data))
+    .find(Boolean);
+  if (!message) return null;
+  return (
+    <p className="cart-feedback" role="alert">
+      {message}
+    </p>
+  );
+}
+
 function CartEmpty() {
   const {close} = useAside();
   const t = useT();
@@ -81,7 +110,12 @@ function CartEmpty() {
     <div className="cart-empty">
       <p>{t('cart.empty')}</p>
       <br />
-      <Link to="/collections" onClick={close} prefetch="viewport" className="btn--ghost">
+      <Link
+        to="/collections"
+        onClick={close}
+        prefetch="viewport"
+        className="btn--ghost"
+      >
         {t('cart.continue')}
       </Link>
     </div>

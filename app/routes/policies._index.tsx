@@ -2,6 +2,14 @@ import {useLoaderData, Link} from 'react-router';
 import type {Route} from './+types/policies._index';
 import type {PoliciesQuery, PolicyItemFragment} from 'storefrontapi.generated';
 import {useT} from '~/lib/i18n';
+import {seoMeta, originFromMatches} from '~/lib/seo';
+
+export const meta: Route.MetaFunction = ({matches}) =>
+  seoMeta({
+    title: 'policies',
+    path: '/policies',
+    origin: originFromMatches(matches),
+  });
 
 export async function loader({context}: Route.LoaderArgs) {
   const data: PoliciesQuery = await context.storefront.query(POLICIES_QUERY);
@@ -12,6 +20,8 @@ export async function loader({context}: Route.LoaderArgs) {
     shopPolicies?.shippingPolicy,
     shopPolicies?.termsOfService,
     shopPolicies?.refundPolicy,
+    shopPolicies?.termsOfSale,
+    shopPolicies?.legalNotice,
     shopPolicies?.subscriptionPolicy,
   ].filter((policy): policy is PolicyItemFragment => policy != null);
 
@@ -23,14 +33,15 @@ export async function loader({context}: Route.LoaderArgs) {
 }
 
 export default function Policies() {
+  const t = useT();
   const {policies} = useLoaderData<typeof loader>();
 
   return (
     <div className="page">
       <h1>{t('policies.title')}</h1>
-      <ul>
+      <ul className="policies-list">
         {policies.map((policy) => (
-          <li key={policy.id} style={{padding: '0.6rem 0', borderBottom: '1px solid var(--color-line)'}}>
+          <li key={policy.id} className="policies-list__item">
             <Link to={`/policies/${policy.handle}`}>{policy.title}</Link>
           </li>
         ))}
@@ -58,6 +69,12 @@ const POLICIES_QUERY = `#graphql
         ...PolicyItem
       }
       refundPolicy {
+        ...PolicyItem
+      }
+      termsOfSale {
+        ...PolicyItem
+      }
+      legalNotice {
         ...PolicyItem
       }
       subscriptionPolicy {

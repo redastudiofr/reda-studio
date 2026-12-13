@@ -1,3 +1,5 @@
+import {BRAND} from '~/config/brand';
+
 /**
  * The site's languages, and how the choice is remembered.
  *
@@ -14,7 +16,15 @@
 export const LOCALES = ['en', 'fr'] as const;
 export type Locale = (typeof LOCALES)[number];
 
-export const DEFAULT_LOCALE: Locale = 'en';
+export const DEFAULT_LOCALE: Locale = BRAND.defaultLocale;
+
+/** The languages this site offers (BRAND.languages), default first. */
+export const ACTIVE_LOCALES: readonly Locale[] = LOCALES.filter(
+  (locale) => locale === DEFAULT_LOCALE || BRAND.languages.includes(locale),
+);
+
+/** False when the site runs in a single language: nothing to choose. */
+export const HAS_LANGUAGE_CHOICE = ACTIVE_LOCALES.length > 1;
 
 export const LOCALE_COOKIE = 'locale';
 
@@ -22,7 +32,9 @@ export const LOCALE_COOKIE = 'locale';
 export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 export function isLocale(value: unknown): value is Locale {
-  return typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
+  return (
+    typeof value === 'string' && (LOCALES as readonly string[]).includes(value)
+  );
 }
 
 /** Reads the chosen language off a request. Falls back to English. */
@@ -34,7 +46,7 @@ export function localeFromRequest(request: Request): Locale {
     const [name, ...rest] = part.trim().split('=');
     if (name === LOCALE_COOKIE) {
       const value = decodeURIComponent(rest.join('='));
-      if (isLocale(value)) return value;
+      if (isLocale(value) && ACTIVE_LOCALES.includes(value)) return value;
     }
   }
 
@@ -49,6 +61,7 @@ export function localeFromRequest(request: Request): Locale {
  * been put to them, and the prompt is rendered (see LanguagePrompt).
  */
 export function localeChosen(request: Request): boolean {
+  if (!HAS_LANGUAGE_CHOICE) return true;
   const header = request.headers.get('Cookie');
   if (!header) return false;
 

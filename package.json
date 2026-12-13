@@ -1,16 +1,18 @@
 {
-  "name": "money-therapy",
+  "name": "hustle-studio",
   "private": true,
   "sideEffects": false,
-  "version": "2026.4.5",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "build": "shopify hydrogen build --codegen",
+    "build:vercel": "TARGET=vercel react-router build && node scripts/vercel-output.mjs",
     "dev": "shopify hydrogen dev --codegen",
     "preview": "shopify hydrogen preview --build",
     "lint": "eslint --no-error-on-unmatched-pattern .",
     "typecheck": "react-router typegen && tsc --noEmit",
-    "codegen": "shopify hydrogen codegen && react-router typegen"
+    "codegen": "shopify hydrogen codegen && react-router typegen",
+    "shopify:redirect": "node scripts/shopify-theme-redirect.mjs"
   },
   "prettier": "@shopify/prettier-config",
   "dependencies": {

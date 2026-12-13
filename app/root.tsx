@@ -11,21 +11,34 @@ import {
   useRouteLoaderData,
 } from 'react-router';
 import type {Route} from './+types/root';
-import {FOOTER_QUERY, HEADER_QUERY, NAV_COLLECTIONS_QUERY} from '~/lib/fragments';
+import {HEADER_QUERY, NAV_COLLECTIONS_QUERY} from '~/lib/fragments';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
+import promotionsStyles from '~/styles/promotions.css?url';
+import brandStyles from '~/styles/brand.css?url';
+import editorialStyles from '~/styles/editorial.css?url';
+import shopStyles from '~/styles/shop.css?url';
+import storeStyles from '~/styles/store.css?url';
+import redaPdpStyles from '~/styles/reda-pdp.css?url';
+import onStyles from '~/styles/on.css?url';
+import redaHomeStyles from '~/styles/reda-home.css?url';
+import hsProductCardStyles from '~/styles/hs-product-card.css?url';
+import {HsToastViewport} from '~/components/hs/HsToast';
 import tailwindCss from './styles/tailwind.css?url';
 import {PageLayout} from './components/PageLayout';
 import {withoutAutoCollections} from '~/lib/collections';
 import {I18nProvider} from '~/lib/i18n';
 import {consentChosen as hasConsentChoice} from '~/lib/cookieConsent';
-import {isInAppBrowser} from '~/lib/inAppBrowser';
 import {
   DEFAULT_LOCALE,
   localeChosen as hasLocaleChoice,
   localeFromRequest,
 } from '~/lib/i18n/locale';
+import {BRAND} from '~/config/brand';
+import {isInAppBrowser} from '~/lib/inAppBrowser';
 import {PROMO_POPUP_ACTIVE} from '~/lib/newsletterPromo';
+import {seoMeta} from '~/lib/seo';
+import {ErrorPage} from '~/components/ErrorPage';
 
 export type RootLoader = typeof loader;
 
@@ -72,14 +85,18 @@ export function links() {
       href: 'https://shop.app',
     },
     // Favicon served from /public so the logo can be swapped by replacing the
-    // files, with no rebuild of a bundled asset. The .ico bundles 16/32/48px
-    // and is the most reliable fallback; the 32px PNG is preferred by modern
-    // browsers, and apple-touch-icon covers iOS home-screen / bookmarks.
-    {rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png'},
-    {rel: 'icon', sizes: '48x48', href: '/favicon.ico'},
-    {rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png'},
+    // files (see app/config/brand.ts). The .ico bundles 16/32/48px and is the
+    // most reliable fallback; the 32px PNG is preferred by modern browsers,
+    // and apple-touch-icon covers iOS home-screen / bookmarks.
+    {rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-reda-32.png'},
+    {rel: 'icon', sizes: '48x48', href: '/favicon-reda.ico'},
+    {rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon-v4.png'},
   ];
 }
+
+/** Defaults for any route that does not declare its own meta. */
+export const meta: Route.MetaFunction = ({data}) =>
+  seoMeta({origin: data?.origin, path: '/'});
 
 export async function loader(args: Route.LoaderArgs) {
   // Start fetching non-critical data without blocking time to first byte
@@ -94,11 +111,16 @@ export async function loader(args: Route.LoaderArgs) {
     ...deferredData,
     ...criticalData,
     publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
-    // Only a yes/no reaches the browser: whether the -15% pop-up is switched on
-    // and has a Notion database to store numbers in. The token itself never
-    // leaves the server.
+    // Only a yes/no reaches the browser: whether the Customer Account API is
+    // configured, which decides whether the header shows an account icon.
+    accountEnabled: Boolean(env.PUBLIC_CUSTOMER_ACCOUNT_API_CLIENT_ID),
+    // Only a yes/no reaches the browser: whether the welcome pop-up is on
+    // (app/config/promotions.ts) and has somewhere to record numbers — a
+    // Google Sheet, or Resend e-mailing each one to the shop's inbox.
+    // The keys themselves never leave the server.
     promoSignupEnabled:
-      PROMO_POPUP_ACTIVE && Boolean(env.NOTION_API_KEY && env.NOTION_PHONE_DATABASE_ID),
+      PROMO_POPUP_ACTIVE &&
+      Boolean(env.GOOGLE_SHEET_WEBHOOK_URL || env.RESEND_API_KEY),
     shop: getShopAnalytics({
       storefront,
       publicStorefrontId: env.PUBLIC_STOREFRONT_ID,
@@ -126,7 +148,7 @@ async function loadCriticalData({context, request}: Route.LoaderArgs) {
     storefront.query(HEADER_QUERY, {
       cache: storefront.CacheLong(),
       variables: {
-        headerMenuHandle: 'main-menu', // Adjust to your header menu handle
+        headerMenuHandle: BRAND.menus.header,
       },
     }),
     storefront.query(NAV_COLLECTIONS_QUERY, {cache: storefront.CacheLong()}),
@@ -147,8 +169,9 @@ async function loadCriticalData({context, request}: Route.LoaderArgs) {
     locale,
     localeChosen: hasLocaleChoice(request),
     consentChosen: hasConsentChoice(request),
-    // TikTok's and Instagram's own browsers throw inline video full screen on
-    // their own; the site plays none there — see app/lib/inAppBrowser.ts.
+    origin: new URL(request.url).origin,
+    // TikTok's and Instagram's own browsers throw inline video full screen;
+    // the video carousel is skipped there — see app/lib/inAppBrowser.ts.
     inAppBrowser: isInAppBrowser(request.headers.get('user-agent')),
   };
 }
@@ -160,20 +183,6 @@ async function loadCriticalData({context, request}: Route.LoaderArgs) {
  */
 function loadDeferredData({context}: Route.LoaderArgs) {
   const {storefront, customerAccount, cart} = context;
-
-  // defer the footer query (below the fold)
-  const footer = storefront
-    .query(FOOTER_QUERY, {
-      cache: storefront.CacheLong(),
-      variables: {
-        footerMenuHandle: 'footer', // Adjust to your footer menu handle
-      },
-    })
-    .catch((error: Error) => {
-      // Log query errors, but don't throw them so the page can still render
-      console.error(error);
-      return null;
-    });
   /*
    * Products offered inside the cart drawer. Deferred and cached, because it
    * is a suggestion: it must never hold up the page, and the drawer opens with
@@ -192,8 +201,7 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 
   return {
     cart: cart.get(),
-    isLoggedIn: customerAccount.isLoggedIn(),
-    footer,
+    isLoggedIn: customerAccount.isLoggedIn().catch(() => false),
     cartSuggestions,
   };
 }
@@ -206,13 +214,59 @@ export function Layout({children}: {children?: React.ReactNode}) {
   const locale = data?.locale ?? DEFAULT_LOCALE;
 
   return (
-    <html lang={locale}>
+    <html
+      lang={locale}
+      // The head script adds the "js" class to <html> before React hydrates;
+      // it is not React's to reconcile.
+      suppressHydrationWarning
+      // The header and footer paint the wordmark through a CSS mask; its file
+      // comes from app/config/brand.ts rather than being hardcoded in CSS.
+      style={
+        {
+          '--brand-wordmark': `url(${BRAND.logo.wordmark})`,
+        } as React.CSSProperties
+      }
+    >
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <meta name="theme-color" content={BRAND.themeColor} />
+        {/* The wordmark the header paints (a CSS mask, which the browser
+            fetches in CORS mode — hence crossOrigin). */}
+        <link
+          rel="preload"
+          as="image"
+          href={BRAND.logo.wordmark}
+          crossOrigin="anonymous"
+        />
         <link rel="stylesheet" href={tailwindCss}></link>
         <link rel="stylesheet" href={resetStyles}></link>
         <link rel="stylesheet" href={appStyles}></link>
+        <link rel="stylesheet" href={promotionsStyles}></link>
+        <link rel="stylesheet" href={brandStyles}></link>
+        <link rel="stylesheet" href={editorialStyles}></link>
+        {/* The shop's design layer, last: it sets the tone everywhere. */}
+        <link rel="stylesheet" href={shopStyles}></link>
+        <link rel="stylesheet" href={storeStyles}></link>
+        <link rel="stylesheet" href={onStyles}></link>
+        <link rel="stylesheet" href={redaPdpStyles}></link>
+        <link rel="stylesheet" href={redaHomeStyles}></link>
+        <link rel="stylesheet" href={hsProductCardStyles}></link>
+        {/* The two latin font files every page uses (app/config/theme.css). */}
+        <link
+          rel="preload"
+          href="/fonts/inter-tight-latin.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/archivo-latin.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         <Meta />
         <Links />
         {/*
@@ -231,7 +285,10 @@ export function Layout({children}: {children?: React.ReactNode}) {
         />
       </head>
       <body>
-        <I18nProvider locale={locale}>{children}</I18nProvider>
+        <I18nProvider locale={locale}>
+          {children}
+          <HsToastViewport />
+        </I18nProvider>
         <ScrollRestoration nonce={nonce} />
         <Scripts nonce={nonce} />
       </body>
@@ -261,27 +318,9 @@ export default function App() {
 
 export function ErrorBoundary() {
   const error = useRouteError();
-  let errorMessage = 'Unknown error';
-  let errorStatus = 500;
-
-  if (isRouteErrorResponse(error)) {
-    errorMessage = error?.data?.message ?? error.data;
-    errorStatus = error.status;
-  } else if (error instanceof Error) {
-    errorMessage = error.message;
-  }
-
-  return (
-    <div className="route-error">
-      <h1>Oops</h1>
-      <h2>{errorStatus}</h2>
-      {errorMessage && (
-        <fieldset>
-          <pre>{errorMessage}</pre>
-        </fieldset>
-      )}
-    </div>
-  );
+  const status = isRouteErrorResponse(error) ? error.status : 500;
+  if (!isRouteErrorResponse(error)) console.error(error);
+  return <ErrorPage status={status} />;
 }
 
 /**

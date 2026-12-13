@@ -1,11 +1,12 @@
 import type {CartLineUpdateInput} from '@shopify/hydrogen/storefront-api-types';
 import type {CartLayout, LineItemChildrenMap} from '~/components/CartMain';
-import {CartForm, Image, Money, type OptimisticCartLine} from '@shopify/hydrogen';
+import {CartForm, Image, type OptimisticCartLine} from '@shopify/hydrogen';
 import {useVariantUrl} from '~/lib/variants';
-import {Link} from 'react-router';
+import {Link, useFetcher} from 'react-router';
 import {useAside} from './Aside';
 import type {CartApiQueryFragment} from 'storefrontapi.generated';
 import {useT} from '~/lib/i18n';
+import {Price} from '~/components/Price';
 
 export type CartLine = OptimisticCartLine<CartApiQueryFragment>;
 
@@ -24,7 +25,21 @@ export function CartLineItem({
   const {close} = useAside();
   const lineItemChildren = childrenMap[id];
 
-  const optionLabel = selectedOptions
+  // An optimistic line (drawn before Shopify answers) has no cost yet: show
+  // the variant price × quantity until the real line replaces it.
+  const unitPrice = (
+    merchandise as {price?: {amount: string; currencyCode: string}}
+  ).price;
+  const total =
+    line.cost?.totalAmount ??
+    (unitPrice
+      ? {
+          amount: (Number(unitPrice.amount) * line.quantity).toFixed(2),
+          currencyCode: unitPrice.currencyCode,
+        }
+      : null);
+
+  const optionLabel = (selectedOptions ?? [])
     .filter((o) => o.value.toLowerCase() !== 'default title')
     .map((o) => o.value)
     .join(' / ');
@@ -59,14 +74,19 @@ export function CartLineItem({
           >
             {product.title}
           </Link>
-          <Money data={line.cost.totalAmount} />
+          {total ? (
+            <Price data={total as typeof line.cost.totalAmount} />
+          ) : null}
         </div>
-        {optionLabel ? <span className="cart-line__option">{optionLabel}</span> : null}
+        {optionLabel ? (
+          <span className="cart-line__option">{optionLabel}</span>
+        ) : null}
 
         <div className="cart-line__controls">
           <CartLineQuantity line={line} />
           <CartLineRemoveButton lineIds={[id]} disabled={!!line.isOptimistic} />
         </div>
+        <CartLineFeedback lineId={id} />
       </div>
 
       {lineItemChildren
@@ -93,13 +113,23 @@ function CartLineQuantity({line}: {line: CartLine}) {
   return (
     <div className="qty">
       <CartLineUpdateButton lines={[{id: lineId, quantity: prevQuantity}]}>
-        <button aria-label={t('cart.decrease')} disabled={quantity <= 1 || !!isOptimistic} name="decrease-quantity" value={prevQuantity}>
+        <button
+          aria-label={t('cart.decrease')}
+          disabled={quantity <= 1 || !!isOptimistic}
+          name="decrease-quantity"
+          value={prevQuantity}
+        >
           −
         </button>
       </CartLineUpdateButton>
       <span className="qty__value">{quantity}</span>
       <CartLineUpdateButton lines={[{id: lineId, quantity: nextQuantity}]}>
-        <button aria-label={t('cart.increase')} name="increase-quantity" value={nextQuantity} disabled={!!isOptimistic}>
+        <button
+          aria-label={t('cart.increase')}
+          name="increase-quantity"
+          value={nextQuantity}
+          disabled={!!isOptimistic}
+        >
           +
         </button>
       </CartLineUpdateButton>
@@ -107,7 +137,13 @@ function CartLineQuantity({line}: {line: CartLine}) {
   );
 }
 
-function CartLineRemoveButton({lineIds, disabled}: {lineIds: string[]; disabled: boolean}) {
+function CartLineRemoveButton({
+  lineIds,
+  disabled,
+}: {
+  lineIds: string[];
+  disabled: boolean;
+}) {
   const t = useT();
   return (
     <CartForm
@@ -123,7 +159,13 @@ function CartLineRemoveButton({lineIds, disabled}: {lineIds: string[]; disabled:
   );
 }
 
-function CartLineUpdateButton({children, lines}: {children: React.ReactNode; lines: CartLineUpdateInput[]}) {
+function CartLineUpdateButton({
+  children,
+  lines,
+}: {
+  children: React.ReactNode;
+  lines: CartLineUpdateInput[];
+}) {
   const lineIds = lines.map((line) => line.id);
   return (
     <CartForm
@@ -135,6 +177,33 @@ function CartLineUpdateButton({children, lines}: {children: React.ReactNode; lin
       {children}
     </CartForm>
   );
+}
+
+/**
+ * What Shopify said about the last change to this line — e.g. "only 2 left
+ * in stock" when a quantity was capped. Read from the line's own fetcher, so
+ * the message sits next to the line it concerns.
+ */
+function CartLineFeedback({lineId}: {lineId: string}) {
+  const fetcher = useFetcher<CartActionFeedback>({key: getUpdateKey([lineId])});
+  const message = cartFeedbackMessage(fetcher.data);
+  if (!message || fetcher.state !== 'idle') return null;
+  return (
+    <p className="cart-line__feedback" role="status">
+      {message}
+    </p>
+  );
+}
+
+export type CartActionFeedback = {
+  errors?: Array<{message?: string}> | null;
+  warnings?: Array<{message?: string}> | null;
+};
+
+export function cartFeedbackMessage(
+  data?: CartActionFeedback | null,
+): string | null {
+  return data?.errors?.[0]?.message || data?.warnings?.[0]?.message || null;
 }
 
 function getUpdateKey(lineIds: string[]) {

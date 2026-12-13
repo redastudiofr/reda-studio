@@ -1,4 +1,9 @@
-import {Await, useLoaderData} from 'react-router';
+/**
+ * Product page — the Reda Studio product page (redastudiofr/reda-studio),
+ * with Hustle Studio data: only real ratings and reviews, no offer without a
+ * Hustle code, no pre-order. Components in app/components/reda/.
+ */
+import {Await, Link, useLoaderData} from 'react-router';
 import {Suspense} from 'react';
 import type {Route} from './+types/products.$handle';
 import {
@@ -9,49 +14,76 @@ import {
   getAdjacentAndFirstAvailableVariants,
   useSelectedOptionInUrlParam,
 } from '@shopify/hydrogen';
-import {ProductGallery} from '~/components/ProductGallery';
-import {ProductPurchase} from '~/components/ProductPurchase';
-import {ProductDescription} from '~/components/ProductDescription';
-import {ProductWornVideos} from '~/components/ProductWornVideos';
-import {VisionSection} from '~/components/VisionSection';
-import {CollectionShowcase} from '~/components/CollectionShowcase';
-import {BundleOffer} from '~/components/BundleOffer';
-import type {SizeEntry} from '~/components/ProductSizeGuide';
-import {Accordion} from '~/components/Accordion';
-import {ProductReviews} from '~/components/ProductReviews';
-import {RelatedProductsRail} from '~/components/RelatedProductsRail';
+import {ProductGallery} from '~/components/reda/ProductGallery';
+import {ProductPurchase} from '~/components/reda/ProductPurchase';
+import {ProductDescription} from '~/components/reda/ProductDescription';
+import {VisionSection} from '~/components/reda/VisionSection';
+import {CollectionShowcase} from '~/components/reda/CollectionShowcase';
+import {BundleOffer} from '~/components/reda/BundleOffer';
+import type {SizeEntry} from '~/components/reda/ProductSizeGuide';
+import {Accordion} from '~/components/reda/Accordion';
+import {ReviewCarousel} from '~/components/reviews/ReviewCarousel';
+import {Breadcrumbs} from '~/components/Breadcrumbs';
+import {SETS} from '~/config/sets';
+import {RelatedProductsRail} from '~/components/reda/RelatedProductsRail';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {getProductFaq} from '~/data/faq';
-import {parseRating} from '~/lib/rating';
-import {onlyShowcaseCollections} from '~/lib/collections';
-import {
-  demoRatingsEnabled,
-  fallbackRating,
-  reviewCountForProduct,
-} from '~/data/reviews';
-import {isPreorderHandle} from '~/lib/preorder';
-import {useT} from '~/lib/i18n';
+import {buildProductDetails} from '~/lib/productDetails';
+import {ProductDetailsList} from '~/components/reda/ProductDetailsList';
+import {parseRating} from '~/lib/reda/rating';
+import {withoutAutoCollections} from '~/lib/collections';
+import {loadReviews, reviewsForProduct} from '~/lib/reviews';
+import {OFFER_ENABLED} from '~/lib/reda/offers';
+import {seoMeta, originFromMatches} from '~/lib/seo';
+import {isPreorderHandle} from '~/lib/reda/preorder';
+import {useI18n, useT} from '~/lib/i18n';
 
-export const meta: Route.MetaFunction = ({data}) => {
+/** Title, description and share image all come from the product in Shopify. */
+export const meta: Route.MetaFunction = ({data, matches}) => {
   const product = data?.product;
-  return [
-    {title: `reda studio | ${product?.title ?? ''}`},
-    {
-      name: 'description',
-      content: product?.seo?.description || product?.description?.slice(0, 155) || '',
-    },
-    {rel: 'canonical', href: `/products/${product?.handle}`},
-  ];
+  if (!product) return seoMeta({title: '404', noindex: true});
+  return seoMeta({
+    title: product.seo?.title || product.title,
+    description: product.seo?.description || product.description,
+    image: product.images.nodes[0]?.url,
+    path: `/products/${product.handle}`,
+    type: 'product',
+    origin: originFromMatches(matches),
+  });
 };
 
 export async function loader(args: Route.LoaderArgs) {
+  // Started first so it runs alongside the product query: the stars next to
+  // the title come from the real reviews (app/lib/reviews.ts).
+  const allReviews = loadReviews(args.context.storefront).catch(
+    (error: Error) => {
+      console.error(error);
+      return [];
+    },
+  );
   const criticalData = await loadCriticalData(args);
   const deferredData = loadDeferredData(
     args,
     criticalData.product.id,
     criticalData.product.handle,
   );
-  return {...deferredData, ...criticalData};
+  const reviewRating = ratingFromReviews(
+    reviewsForProduct(await allReviews, criticalData.product.handle),
+  );
+  return {...deferredData, ...criticalData, reviewRating};
+}
+
+/**
+ * The average of the reviews shown on this page — this product's own and the
+ * shop's — so the stars by the title always match the reviews further down.
+ * None: no stars.
+ */
+function ratingFromReviews(reviews: Array<{rating: number}>) {
+  const rated = reviews.filter((review) => review.rating > 0);
+  if (!rated.length) return null;
+  const average =
+    rated.reduce((sum, review) => sum + review.rating, 0) / rated.length;
+  return {value: Math.round(average * 10) / 10, count: rated.length};
 }
 
 async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
@@ -74,7 +106,7 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
 
   redirectIfHandleIsLocalized(request, {handle, data: product});
 
-  return {product, demoRatings: demoRatingsEnabled(context.env, request)};
+  return {product};
 }
 
 const MAX_RECOMMENDATIONS = 16;
@@ -90,7 +122,6 @@ function loadDeferredData(
   productId: string,
   handle: string,
 ) {
-  const demoRatings = demoRatingsEnabled(context.env, request);
   const recommended = Promise.all([
     context.storefront
       .query(PRODUCT_RECOMMENDATIONS_QUERY, {variables: {productId}})
@@ -114,7 +145,12 @@ function loadDeferredData(
       // Recommending something the visitor can't actually buy defeats the
       // point of the row, so an out-of-stock product is skipped rather than
       // shown with a "sold out" badge here.
-      if (!item || seen.has(item.id) || item.handle === handle || !item.availableForSale) {
+      if (
+        !item ||
+        seen.has(item.id) ||
+        item.handle === handle ||
+        !item.availableForSale
+      ) {
         continue;
       }
       seen.add(item.id);
@@ -122,27 +158,7 @@ function loadDeferredData(
       if (merged.length >= MAX_RECOMMENDATIONS) break;
     }
 
-    /*
-     * Ratings for this row — see docs/synthetic-ratings.md for why it shows
-     * numbers beyond what Shopify's real review metafields provide here, at
-     * the store owner's explicit, informed request. A real metafield rating
-     * always wins and is never touched. Failing that, each item gets exactly
-     * the summary its own product page shows: the average of a per-product
-     * number of illustrative reviews (reviewCountForProduct), so the scores
-     * spread across the range instead of every card reading the same, and a
-     * product added days ago doesn't claim a dozen reviews already.
-     */
-    return merged.map((item) => {
-      if (parseRating(item.rating, item.ratingCount)) return item;
-
-      const rating = fallbackRating(item.id, item.createdAt, demoRatings);
-      if (!rating) return item;
-      return {
-        ...item,
-        rating: {value: String(rating.value)},
-        ratingCount: {value: String(rating.count)},
-      };
-    });
+    return merged;
   });
 
   /*
@@ -153,7 +169,11 @@ function loadDeferredData(
    */
   const showcaseCollections = context.storefront
     .query(SHOWCASE_COLLECTIONS_QUERY, {variables: {first: 50}})
-    .then((data) => onlyShowcaseCollections(data?.collections?.nodes ?? []))
+    .then((data) =>
+      withoutAutoCollections(data?.collections?.nodes ?? []).filter(
+        (collection) => collection.image,
+      ),
+    )
     .catch((error: Error) => {
       console.error(error);
       return [];
@@ -183,19 +203,18 @@ function loadDeferredData(
             node.availableForSale &&
             node.variants?.nodes?.some((variant) => variant.availableForSale),
         )
-        .map((node) => {
-          const variant = node.variants.nodes.find(
-            (candidate) => candidate.availableForSale,
-          )!;
-          return {
-            id: node.id,
-            title: node.title,
-            handle: node.handle,
-            featuredImage: node.featuredImage,
-            variantId: variant.id,
+        .map((node) => ({
+          id: node.id,
+          title: node.title,
+          handle: node.handle,
+          featuredImage: node.featuredImage,
+          variants: node.variants.nodes.map((variant) => ({
+            id: variant.id,
+            size: sizeLabel(variant),
+            availableForSale: variant.availableForSale,
             price: variant.price,
-          };
-        })
+          })),
+        }))
         .slice(0, MAX_PAIR_CHOICES),
     )
     .catch((error: Error) => {
@@ -203,7 +222,26 @@ function loadDeferredData(
       return [];
     });
 
-  return {recommended, showcaseCollections, pairChoices};
+  // Real reviews only: this product's, then the shop's (app/lib/reviews.ts).
+  const reviews = loadReviews(context.storefront)
+    .then((all) => reviewsForProduct(all, handle))
+    .catch((error: Error) => {
+      console.error(error);
+      return [];
+    });
+
+  return {recommended, showcaseCollections, pairChoices, reviews};
+}
+
+/** A variant's size, as printed on the piece (S, M, L…); else its title. */
+function sizeLabel(variant: {
+  title?: string;
+  selectedOptions?: Array<{name: string; value: string}>;
+}): string {
+  const size = (variant.selectedOptions ?? []).find((option) =>
+    /^(size|taille|pointure)$/i.test(option.name.trim()),
+  );
+  return size?.value ?? variant.title ?? '';
 }
 
 /** First sentence of the product description, for the short blurb in the buy box. */
@@ -216,8 +254,14 @@ function shortenDescription(description: string): string {
 }
 
 export default function Product() {
-  const {product, recommended, showcaseCollections, pairChoices, demoRatings} =
-    useLoaderData<typeof loader>();
+  const {
+    product,
+    recommended,
+    showcaseCollections,
+    pairChoices,
+    reviews,
+    reviewRating,
+  } = useLoaderData<typeof loader>();
 
   const selectedVariant = useOptimisticVariant(
     product.selectedOrFirstAvailableVariant,
@@ -232,11 +276,24 @@ export default function Product() {
   });
 
   const t = useT();
+  const {locale} = useI18n();
   const {title, description, descriptionHtml, vendor} = product;
-
-  // One number for the whole page: the buy box's star rating is the average
-  // of exactly the reviews listed further down, and says so.
-  const reviewCount = reviewCountForProduct(product.id, product.createdAt);
+  // Cut, sizes, material, details and care written from this product's own
+  // data (description, options, metafields) — app/lib/productDetails.ts.
+  const details = buildProductDetails(
+    {
+      title,
+      handle: product.handle,
+      description,
+      productType: product.productType,
+      options: product.options,
+      fit: product.fitNote,
+      composition: product.composition,
+      madeIn: product.madeIn,
+      care: product.careNote,
+    },
+    locale,
+  );
 
   const galleryImages = product.images.nodes.length
     ? product.images.nodes
@@ -261,11 +318,13 @@ export default function Product() {
   }));
 
   return (
-    <div className="pdp">
+    <div className="pdp rpdp">
       {/* Gallery + buy box only. A sticky element is clamped to its grid
           CONTAINER's box (not to its own grid area), so every section that
           comes after the gallery must stay OUTSIDE this wrapper — otherwise
           the sticky panel can travel down over them. */}
+      <Breadcrumbs current={title} />
+
       <div className="pdp__main">
         <div className="pdp__gallery">
           <ProductGallery images={galleryImages} title={title} />
@@ -284,27 +343,50 @@ export default function Product() {
             shortDescription={shortenDescription(description ?? '')}
             variantId={selectedVariant?.id}
             preorder={preorder}
+            // Only a real review app's score (Shopify metafields): no
+            // review app, no stars.
             rating={
-              // A real review app's score always wins; otherwise we summarise
-              // the reviews actually displayed further down the page — drawn
-              // from fewer of them for a product that hasn't been live long
-              // enough to plausibly have a dozen reviews yet.
-              parseRating(product.rating, product.ratingCount) ??
-              fallbackRating(product.id, product.createdAt, demoRatings)
+              parseRating(product.rating, product.ratingCount) ?? reviewRating
             }
           />
+
+          {/* A Zip 07 or a Jogging 07: the set it belongs to. */}
+          {(() => {
+            const set = SETS.find(
+              (item) =>
+                item.jacket === product.handle ||
+                item.sweats === product.handle,
+            );
+            return set ? (
+              <Link
+                to={`/sets/${set.slug}`}
+                prefetch="intent"
+                className="hs-set-link"
+              >
+                <span>
+                  <strong>{t('sets.completeTitle', {color: set.color})}</strong>
+                  <span>{t('sets.completeText')}</span>
+                </span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            ) : null;
+          })()}
 
           {/* The "take two" box, on every product — the pack is sold on the
               homepage and /pack, never here. Skipped during pre-order: it
               exists to add a product to the cart, which is exactly what is
               not allowed yet. */}
-          {!preorder && (
+          {/* Hidden until Hustle Studio has the offer's code in Shopify
+              (app/lib/reda/offers.ts). */}
+          {!preorder && OFFER_ENABLED && (
             <Suspense fallback={null}>
               <Await resolve={pairChoices}>
                 {(choices) => (
                   <BundleOffer
                     productTitle={title}
-                    productImage={product.images.nodes[0] ?? selectedVariant?.image}
+                    productImage={
+                      product.images.nodes[0] ?? selectedVariant?.image
+                    }
                     productPrice={selectedVariant?.price}
                     productVariantId={selectedVariant?.id}
                     choices={choices}
@@ -327,39 +409,46 @@ export default function Product() {
               </section>
             )}
 
+            <ProductDetailsList details={details} />
+
             <section className="pdp__section">
               <h2 className="pdp__section-title">{t('product.faqTitle')}</h2>
               <div className="pdp__accordions">
-                {getProductFaq(t, description ?? '').map((item) => (
-                  <Accordion key={item.question} title={item.question}>
-                    <p>{item.answer}</p>
-                  </Accordion>
-                ))}
+                {getProductFaq(t, description ?? '', details, locale).map(
+                  (item) => (
+                    <Accordion key={item.question} title={item.question}>
+                      <p>{item.answer}</p>
+                    </Accordion>
+                  ),
+                )}
               </div>
             </section>
           </div>
         </aside>
       </div>
 
-      {/* Directly under the FAQ, in document order — the FAQ itself lives in
-          the narrow sticky column above, but a multi-video row needs the
-          page's full width, which only starts here, once that column ends. */}
-      <ProductWornVideos />
-
       <Suspense fallback={null}>
         <Await resolve={recommended}>
-          {(items) => (items.length ? <RelatedProductsRail items={items} /> : null)}
+          {(items) =>
+            items.length ? <RelatedProductsRail items={items} /> : null
+          }
         </Await>
       </Suspense>
 
       <VisionSection />
 
       <div className="pdp__reviews">
-        <ProductReviews
-          productId={product.id}
-          productTitle={title}
-          count={reviewCount}
-        />
+        <Suspense fallback={null}>
+          <Await resolve={reviews}>
+            {(items) => (
+              <ReviewCarousel
+                heading={t('reviews.carouselTitle')}
+                subheading={t('reviews.carouselSubtitle')}
+                reviews={items}
+              />
+            )}
+          </Await>
+        </Suspense>
       </div>
 
       {/* Closing the page: full-bleed collection tiles. */}
@@ -368,7 +457,7 @@ export default function Product() {
           {(collections) => (
             <CollectionShowcase
               collections={collections}
-              heading="join the community"
+              heading={t('product.collectionsTitle')}
             />
           )}
         </Await>
@@ -439,7 +528,23 @@ const PRODUCT_FRAGMENT = `#graphql
     handle
     descriptionHtml
     description
-    # Age-gates the illustrative-review fallback below — see reviewCountForAge.
+    productType
+    # Optional product facts the shop can fill (Admin → product →
+    # Metafields, namespace "custom"); shown as written, over anything the
+    # description suggests — see app/lib/productDetails.ts.
+    fitNote: metafield(namespace: "custom", key: "fit") {
+      value
+    }
+    composition: metafield(namespace: "custom", key: "composition") {
+      value
+    }
+    madeIn: metafield(namespace: "custom", key: "made_in") {
+      value
+    }
+    careNote: metafield(namespace: "custom", key: "care") {
+      value
+    }
+    # Publication date, kept from the Reda Studio page.
     createdAt
     # Standard Shopify review metafields, written by review apps. Absent when
     # the shop has no review app — no rating is then shown at all.
@@ -515,7 +620,7 @@ const RECO_PRODUCT_FRAGMENT = `#graphql
     title
     handle
     availableForSale
-    # Age-gates the illustrative-review fallback below — see reviewCountForAge.
+    # Publication date, kept from the Reda Studio page.
     createdAt
     # Standard Shopify review metafields, written by review apps. Absent when
     # the shop has no review app — the UI then shows no rating at all.
@@ -617,7 +722,12 @@ const PAIR_CHOICES_QUERY = `#graphql
         variants(first: 10) {
           nodes {
             id
+            title
             availableForSale
+            selectedOptions {
+              name
+              value
+            }
             price {
               amount
               currencyCode

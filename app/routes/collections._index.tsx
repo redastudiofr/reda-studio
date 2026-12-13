@@ -5,16 +5,14 @@ import type {StoreCollectionFragment} from 'storefrontapi.generated';
 import {Reveal} from '~/components/Reveal';
 import {withoutAutoCollections} from '~/lib/collections';
 import {useT} from '~/lib/i18n';
+import {seoMeta, originFromMatches} from '~/lib/seo';
 
-export const meta: Route.MetaFunction = () => {
-  return [
-    {title: 'reda studio | collections'},
-    {
-      name: 'description',
-      content: 'Every reda studio collection, in one place.',
-    },
-  ];
-};
+export const meta: Route.MetaFunction = ({matches}) =>
+  seoMeta({
+    title: 'collections',
+    path: '/collections',
+    origin: originFromMatches(matches),
+  });
 
 /**
  * Where "shop now" lands: every collection, two per row, scrolling.
@@ -56,7 +54,7 @@ export default function Collections() {
       ) : (
         <p className="shop-index__empty">
           {t('collections.empty')}{' '}
-          <Link to="/collections/all">{t('home.allProducts')}</Link>.
+          <Link to="/collections/all">{t('nav.allProducts')}</Link>.
         </p>
       )}
 
@@ -104,7 +102,9 @@ function CollectionTile({
             <span className="shop-tile__placeholder" aria-hidden="true" />
           )}
         </span>
-        <span className="shop-tile__name">{collection.title.toLowerCase()}</span>
+        <span className="shop-tile__name">
+          {collection.title.toLowerCase()}
+        </span>
       </Link>
     </Reveal>
   );

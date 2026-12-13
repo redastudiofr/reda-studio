@@ -1,7 +1,8 @@
 import {Link} from 'react-router';
-import {Image, Money, Pagination} from '@shopify/hydrogen';
+import {Image, Pagination} from '@shopify/hydrogen';
 import {urlWithTrackingParams, type RegularSearchReturn} from '~/lib/search';
 import {useT} from '~/lib/i18n';
+import {Price} from '~/components/Price';
 
 type SearchItems = RegularSearchReturn['result']['items'];
 type PartialSearchResult<ItemType extends keyof SearchItems> = Pick<
@@ -128,7 +129,7 @@ function SearchResultsProducts({
                   )}
                   <div>
                     <p>{product.title}</p>
-                    <small>{price && <Money data={price} />}</small>
+                    <small>{price && <Price data={price} />}</small>
                   </div>
                 </Link>
               </div>
@@ -139,7 +140,11 @@ function SearchResultsProducts({
             <div>
               <div>
                 <PreviousLink>
-                  {isLoading ? t('common.loading') : <span>{t('search.loadPrevious')}</span>}
+                  {isLoading ? (
+                    t('common.loading')
+                  ) : (
+                    <span>{t('search.loadPrevious')}</span>
+                  )}
                 </PreviousLink>
               </div>
               <div>
@@ -148,7 +153,11 @@ function SearchResultsProducts({
               </div>
               <div>
                 <NextLink>
-                  {isLoading ? t('common.loading') : <span>{t('search.loadMore')}</span>}
+                  {isLoading ? (
+                    t('common.loading')
+                  ) : (
+                    <span>{t('search.loadMore')}</span>
+                  )}
                 </NextLink>
               </div>
             </div>

@@ -1,23 +1,21 @@
-/**
- * The code the welcome pop-up hands out: -15%. One constant, read only by the
- * /newsletter route — the pop-up displays whatever code the server returns, so
- * the code shown and the code recorded in Notion can never drift apart.
- *
- * It must also exist as an active discount in Shopify Admin → Discounts, or
- * checkout will refuse it: see docs/emails-newsletter.md.
- */
-export const NEWSLETTER_PROMO_CODE = 'REDA15';
+import {PROMOTIONS, isLive} from '~/config/promotions';
 
 /**
- * Set by the server once a phone number is safely stored, and read by the
- * pop-up to never ask that visitor again. Not HttpOnly on purpose — it holds
- * nothing but "1", and the pop-up needs to see it.
+ * The welcome pop-up's code — set in app/config/promotions.ts. Read only by
+ * the /newsletter route: the pop-up displays whatever code the server
+ * returns, so the code shown and the code recorded can never drift apart.
+ * It must also exist as an active discount in Shopify Admin → Discounts.
  */
-export const PROMO_SIGNUP_COOKIE = 'reda_promo_signup';
+export const NEWSLETTER_PROMO_CODE = PROMOTIONS.welcomePopup.code.trim();
+
+/** The percentage the pop-up announces. */
+export const NEWSLETTER_PROMO_PERCENT = PROMOTIONS.welcomePopup.percent;
 
 /**
- * Master switch for the pop-up. Off: it is never shown, whatever the Notion
- * configuration — turned off at the shop's request while the Notion link is
- * being sorted out. Set back to `true` to bring it back; nothing else changes.
+ * Set by the server once a phone number is stored, read by the pop-up to
+ * never ask that visitor again. Holds nothing but "1".
  */
-export const PROMO_POPUP_ACTIVE = false;
+export const PROMO_SIGNUP_COOKIE = 'hs_promo_signup';
+
+/** On only when switched on AND a code is set (Notion is checked in root.tsx). */
+export const PROMO_POPUP_ACTIVE = isLive(PROMOTIONS.welcomePopup);

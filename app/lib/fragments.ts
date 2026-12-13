@@ -59,9 +59,7 @@ export const CART_QUERY_FRAGMENT = `#graphql
         id
       }
     }
-    # An automatic "buy X get Y" reduction lands on the line it discounts, not
-    # on the cart — this is what tells the cart summary the cap offer really
-    # went through, with no discount code anywhere in sight.
+    # Discounts Shopify applied to this line (automatic or by code).
     discountAllocations {
       discountedAmount {
         ...Money
@@ -229,6 +227,12 @@ export const HEADER_QUERY = `#graphql
     id
     name
     description
+    # Payment methods the checkout accepts — the icons under the buy buttons
+    # and in the footer show exactly these.
+    paymentSettings {
+      acceptedCardBrands
+      supportedDigitalWallets
+    }
     primaryDomain {
       url
     }
@@ -273,7 +277,7 @@ export const FOOTER_QUERY = `#graphql
 export const NAV_COLLECTIONS_QUERY = `#graphql
   query NavCollections($country: CountryCode, $language: LanguageCode)
     @inContext(country: $country, language: $language) {
-    collections(first: 10, sortKey: UPDATED_AT, reverse: true) {
+    collections(first: 100, sortKey: UPDATED_AT, reverse: true) {
       nodes {
         id
         title

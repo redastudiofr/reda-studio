@@ -1,5 +1,7 @@
 import type {ReactNode} from 'react';
-import type {Translate} from '~/lib/i18n';
+import type {Locale, Translate} from '~/lib/i18n';
+import {LEGAL} from '~/config/legal';
+import type {ProductDetails} from '~/lib/productDetails';
 
 export interface FaqItem {
   question: string;
@@ -61,21 +63,59 @@ export function extractComposition(description: string): string | null {
  * Product-page FAQ. `composition` is derived from the product's own
  * description, so each product states its real materials.
  */
-export function getProductFaq(t: Translate, description = ''): FaqItem[] {
-  const composition = extractComposition(description);
+export function getProductFaq(
+  t: Translate,
+  description = '',
+  details?: ProductDetails,
+  locale: Locale = 'en',
+): FaqItem[] {
+  const composition = details?.composition ?? extractComposition(description);
+
+  // Product-specific answers when the product says enough about itself
+  // (app/lib/productDetails.ts); the shop-wide answer otherwise.
+  const fitParts = details
+    ? [
+        details.fit ? t('details.fitIs', {fit: details.fit}) : null,
+        details.sizes ? t('details.sizesAre', {sizes: details.sizes}) : null,
+      ].filter(Boolean)
+    : [];
+  const advice = details?.sizeAdvice ?? t('details.fitAdvice');
+  const fitAnswer = fitParts.length
+    ? `${fitParts.join(' ')} ${advice}`
+    : details?.sizeAdvice ?? t('faqData.fitA');
+
+  const capitalise = (text: string) =>
+    `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+  const compositionAnswer = composition
+    ? `${capitalise(composition)}.`
+    : details?.material
+      ? t('details.materialAnswer', {material: capitalise(details.material)})
+      : t('faqData.compositionA');
+
+  // Delivery and returns from app/config/legal.ts, the legal pages' source.
+  const lang = locale === 'fr' ? 'fr' : 'en';
+  const [france = '', ...elsewhere] = LEGAL.shipping.zones[lang];
+  const franceTime = france.replace(/^[^—]+—\s*/, '').replace(/,.*$/, '');
 
   return [
-    {question: t('faqData.fitQ'), answer: t('faqData.fitA')},
+    {question: t('faqData.fitQ'), answer: fitAnswer},
+    {question: t('faqData.compositionQ'), answer: compositionAnswer},
     {
-      question: t('faqData.compositionQ'),
-      answer: composition ? `${composition}.` : t('faqData.compositionA'),
+      question: t('faqData.manufacturingQ'),
+      answer: details?.madeIn
+        ? t('details.madeIn', {country: details.madeIn})
+        : t('faqData.manufacturingA'),
     },
-    {question: t('faqData.manufacturingQ'), answer: t('faqData.manufacturingA')},
     {
       question: t('faqData.shipping2Q'),
       answer: (
         <>
-          {t('faqData.shipping2A')} <a href="/legal/shipping">{t('faqData.shippingLink')}</a>.
+          {t('details.shippingAnswer', {
+            preparation: LEGAL.shipping.preparation[lang],
+            france: franceTime,
+          })}{' '}
+          {elsewhere.join(' · ')}. {t('details.fullDetails')}{' '}
+          <a href="/legal/shipping">{t('faqData.shippingLink')}</a>.
         </>
       ),
     },
@@ -83,10 +123,15 @@ export function getProductFaq(t: Translate, description = ''): FaqItem[] {
       question: t('faqData.returnsQ'),
       answer: (
         <>
-          {t('faqData.returnsA')} <a href="/legal/returns">{t('faqData.returnsLink')}</a>.
+          {t('details.returnsAnswer', {days: LEGAL.returnDays})}{' '}
+          {t('details.fullDetails')}{' '}
+          <a href="/legal/returns">{t('faqData.returnsLink')}</a>.
         </>
       ),
     },
-    {question: t('faqData.careQ'), answer: t('faqData.careA')},
+    {
+      question: t('faqData.careQ'),
+      answer: details?.care ?? t('faqData.careA'),
+    },
   ];
 }

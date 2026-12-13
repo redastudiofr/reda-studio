@@ -2,27 +2,27 @@ import {useState} from 'react';
 import {useT} from '~/lib/i18n';
 
 /**
- * Newsletter sign-up. Posts to the Shopify customer form endpoint (the same
- * one the native theme uses) so no extra backend is required. Falls back to
- * a friendly message if the request fails.
+ * Newsletter sign-up. Posts to /newsletter, which adds the e-mail to the
+ * Shopify customer list with marketing consent (see routes/newsletter.tsx).
+ * Shows a readable message if that fails.
  */
-export function Newsletter() {
-  const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
+export function Newsletter({compact = false}: {compact?: boolean}) {
+  const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>(
+    'idle',
+  );
   const t = useT();
 
   async function submit(form: HTMLFormElement) {
     const email = (form.elements.namedItem('email') as HTMLInputElement)?.value;
+    const firstName =
+      (form.elements.namedItem('firstName') as HTMLInputElement)?.value ?? '';
     if (!email) return;
 
     setStatus('loading');
     try {
       const body = new URLSearchParams({
-        form_type: 'customer',
-        utf8: '✓',
         'contact[email]': email,
-        // Tagged as coming from the footer so the two sign-up points can be
-        // told apart in the store's customer list.
-        source: 'footer',
+        'contact[first_name]': firstName,
       });
       const res = await fetch('/newsletter', {
         method: 'POST',
@@ -39,6 +39,42 @@ export function Newsletter() {
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void submit(event.currentTarget);
+  }
+
+  if (compact) {
+    return status === 'done' ? (
+      <p className="sx-news__done">{t('news.thanks')}</p>
+    ) : (
+      <form className="sx-news" onSubmit={onSubmit}>
+        <input
+          type="email"
+          name="email"
+          placeholder={t('news.placeholder')}
+          required
+          autoComplete="email"
+          aria-label={t('news.emailLabel')}
+        />
+        <button
+          type="submit"
+          aria-label={t('news.subscribe')}
+          disabled={status === 'loading'}
+        >
+          <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true">
+            <path
+              d="M1 6h15M11 1l5 5-5 5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.3"
+            />
+          </svg>
+        </button>
+        {status === 'error' && (
+          <p className="form-error" role="alert">
+            {t('news.error')}
+          </p>
+        )}
+      </form>
+    );
   }
 
   return (

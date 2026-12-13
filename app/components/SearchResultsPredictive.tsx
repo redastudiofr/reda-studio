@@ -1,5 +1,5 @@
 import {Link, useFetcher, type Fetcher} from 'react-router';
-import {Image, Money} from '@shopify/hydrogen';
+import {Image} from '@shopify/hydrogen';
 import React, {useRef, useEffect} from 'react';
 import {
   getEmptyPredictiveSearchResult,
@@ -8,6 +8,7 @@ import {
 } from '~/lib/search';
 import {useAside} from './Aside';
 import {useT} from '~/lib/i18n';
+import {Price} from '~/components/Price';
 
 type PredictiveSearchItems = PredictiveSearchReturn['result']['items'];
 
@@ -233,7 +234,7 @@ function SearchResultsPredictiveProducts({
                 )}
                 <div>
                   <p>{product.title}</p>
-                  <small>{price && <Money data={price} />}</small>
+                  <small>{price && <Price data={price} />}</small>
                 </div>
               </Link>
             </li>
@@ -268,13 +269,14 @@ function SearchResultsPredictiveEmpty({
 }: {
   term: React.MutableRefObject<string>;
 }) {
+  const t = useT();
   if (!term.current) {
     return null;
   }
 
   return (
     <p className="search-group">
-      aucun résultat pour <q>{term.current}</q>
+      {t('search.noResultsFor')} <q>{term.current}</q>
     </p>
   );
 }

@@ -1,4 +1,4 @@
-import {Suspense, useId, useState} from 'react';
+import {Suspense, useCallback, useState} from 'react';
 import {Await, NavLink, useAsyncValue} from 'react-router';
 import {
   type CartViewPayload,
@@ -8,15 +8,17 @@ import {
 import type {HeaderQuery, CartApiQueryFragment} from 'storefrontapi.generated';
 import {useAside} from '~/components/Aside';
 import {useHeaderTone} from '~/lib/header-tone';
-import {BagIcon, BurgerIcon, SearchIcon} from '~/components/Icons';
+import {BagIcon, BurgerIcon, PersonIcon, SearchIcon} from '~/components/Icons';
 import {LanguageSwitcher} from '~/components/LanguageSwitcher';
 import {CURRENCY_SYMBOL, CURRENCY_CODE} from '~/lib/currency';
+import {useCartAdded} from '~/components/hs/HsToast';
 import {useT} from '~/lib/i18n';
+import {HAS_LANGUAGE_CHOICE} from '~/lib/i18n/locale';
 import {
-  buildNavGroups,
   NAV_SERVICE_LINKS,
+  NAV_MOBILE_LINKS,
+  NAV_LEGAL_LINKS,
   type NavCollection,
-  type NavGroup,
 } from '~/lib/nav';
 
 export type {NavCollection};
@@ -27,11 +29,18 @@ interface HeaderProps {
   isLoggedIn: Promise<boolean>;
   publicStoreDomain: string;
   navCollections: NavCollection[];
+  /** False when the Customer Account API is not configured — no account icon then. */
+  accountEnabled?: boolean;
 }
 
 type Viewport = 'desktop' | 'mobile';
 
-export function Header({header, cart, navCollections}: HeaderProps) {
+export function Header({
+  header,
+  cart,
+  navCollections,
+  accountEnabled,
+}: HeaderProps) {
   const {shop} = header;
   const {open} = useAside();
   const t = useT();
@@ -49,17 +58,15 @@ export function Header({header, cart, navCollections}: HeaderProps) {
 
   return (
     <header className={headerClassName}>
-      {/* Three tracks — left, centre, right — so the wordmark is optically
-          centred in the header whatever the nav or icons weigh. */}
+      {/* Menu button left, logo centred, search, account and cart right. */}
       <div className="site-header__side site-header__side--start">
         <button
-          className="site-header__icon-btn site-header__burger"
+          className="site-header__icon-btn site-header__menu-btn"
           onClick={() => open('mobile')}
           aria-label={t('nav.openMenu')}
         >
           <BurgerIcon />
         </button>
-        <HeaderMenu collections={navCollections} viewport="desktop" />
       </div>
 
       <NavLink
@@ -71,9 +78,8 @@ export function Header({header, cart, navCollections}: HeaderProps) {
         onClick={() => setLogoPressed(true)}
         onAnimationEnd={() => setLogoPressed(false)}
       >
-        {/* The wordmark is painted with currentColor through a CSS mask, so it
-            turns white by itself when the header goes transparent over the
-            hero. The text stays for screen readers and as a fallback. */}
+        {/* Painted with currentColor through a CSS mask; the text stays for
+            screen readers and as a fallback. */}
         <span className="site-header__wordmark" aria-hidden="true" />
         <span className="sr-only">{shop.name}</span>
       </NavLink>
@@ -86,6 +92,16 @@ export function Header({header, cart, navCollections}: HeaderProps) {
         >
           <SearchIcon />
         </button>
+        {accountEnabled && (
+          <NavLink
+            to="/account"
+            prefetch="intent"
+            className="site-header__icon-btn site-header__account"
+            aria-label={t('nav.account')}
+          >
+            <PersonIcon />
+          </NavLink>
+        )}
         <CartToggle cart={cart} />
       </div>
     </header>
@@ -101,34 +117,40 @@ export function HeaderMenu({
 }) {
   const {close} = useAside();
   const t = useT();
-  const groups = buildNavGroups(collections);
 
-  if (viewport === 'desktop') {
-    return (
-      <nav className="site-header__nav" role="navigation">
-        {groups.map((group) => (
-          <DesktopGroup key={group.id} group={group} />
-        ))}
-      </nav>
-    );
-  }
-
+  // The menu panel: every page as a plain link.
   return (
     <nav className="mobile-nav" role="navigation">
-      <NavLink to="/" end onClick={close} prefetch="intent">
-        {t('nav.home')}
-      </NavLink>
-
-      {groups.map((group) => (
-        <MobileGroup key={group.id} group={group} onNavigate={close} />
-      ))}
-
-      {/* Service links sit under the categories, not among them. */}
-      {NAV_SERVICE_LINKS.map((link) => (
+      {NAV_MOBILE_LINKS.map((link) => (
         <NavLink
           key={link.to}
           to={link.to}
-          className="mobile-nav__service"
+          end
+          onClick={close}
+          prefetch="intent"
+        >
+          {t(link.labelKey)}
+        </NavLink>
+      ))}
+
+      {/* Service links sit under the main pages, not among them. */}
+      {NAV_SERVICE_LINKS.map((link, index) => (
+        <NavLink
+          key={link.to}
+          to={link.to}
+          className={`mobile-nav__service ${index === 0 ? 'mobile-nav__first' : ''}`}
+          onClick={close}
+          prefetch="intent"
+        >
+          {t(link.labelKey)}
+        </NavLink>
+      ))}
+
+      {NAV_LEGAL_LINKS.map((link, index) => (
+        <NavLink
+          key={link.to}
+          to={link.to}
+          className={`mobile-nav__service ${index === 0 ? 'mobile-nav__first' : ''}`}
           onClick={close}
           prefetch="intent"
         >
@@ -138,91 +160,6 @@ export function HeaderMenu({
 
       <LocalePreferences className="mobile-nav__settings" />
     </nav>
-  );
-}
-
-/**
- * Desktop: the group name in the bar, its collections in a panel underneath.
- *
- * Opened by hover and by `:focus-within`, with no state to keep in sync. The
- * label has to be a real button for that to work: the panel is hidden with
- * `visibility: hidden`, which makes everything inside it unfocusable, so
- * `:focus-within` could never fire from the links themselves. Tabbing to the
- * button opens the panel, and the links become reachable because they are now
- * visible.
- */
-function DesktopGroup({group}: {group: NavGroup}) {
-  const t = useT();
-
-  return (
-    <div className="nav-group">
-      <button
-        type="button"
-        className="site-header__nav-link nav-group__label"
-      >
-        {t(group.labelKey)}
-      </button>
-      <div className="nav-group__panel">
-        <ul>
-          {group.collections.map((collection) => (
-            <li key={collection.id}>
-              <NavLink
-                to={`/collections/${collection.handle}`}
-                prefetch="intent"
-              >
-                {collection.title.toLowerCase()}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  );
-}
-
-/**
- * Mobile: a collapsible group. `grid-template-rows: 0fr → 1fr` opens it to the
- * height of its own contents, so the panel never needs a guessed max-height.
- */
-function MobileGroup({
-  group,
-  onNavigate,
-}: {
-  group: NavGroup;
-  onNavigate: () => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const panelId = useId();
-  const t = useT();
-
-  return (
-    <div className={`mobile-group ${open ? 'mobile-group--open' : ''}`}>
-      <button
-        type="button"
-        className="mobile-group__trigger"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((current) => !current)}
-      >
-        <span>{t(group.labelKey)}</span>
-        <span className="mobile-group__chevron" aria-hidden="true" />
-      </button>
-
-      <div className="mobile-group__panel" id={panelId}>
-        <div className="mobile-group__panel-inner">
-          {group.collections.map((collection) => (
-            <NavLink
-              key={collection.id}
-              to={`/collections/${collection.handle}`}
-              onClick={onNavigate}
-              prefetch="intent"
-            >
-              {collection.title.toLowerCase()}
-            </NavLink>
-          ))}
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -244,11 +181,14 @@ function CartBanner() {
 
 function CartButton({count}: {count: number}) {
   const {open} = useAside();
+  const t = useT();
   const {publish, shop, cart, prevCart} = useAnalytics();
+  const [bump, setBump] = useState(0);
+  useCartAdded(useCallback(() => setBump((n) => n + 1), []));
   return (
     <button
       className="site-header__icon-btn"
-      aria-label={`Cart, ${count} item${count > 1 ? 's' : ''}`}
+      aria-label={t('nav.cartCount', {count})}
       onClick={() => {
         open('cart');
         publish('cart_viewed', {
@@ -260,7 +200,15 @@ function CartButton({count}: {count: number}) {
       }}
     >
       <BagIcon />
-      {count > 0 && <span className="site-header__cart-count">{count}</span>}
+      {count > 0 && (
+        // A new key after every add restarts the bump animation.
+        <span
+          key={bump}
+          className={`site-header__cart-count${bump ? ' hs-bump' : ''}`}
+        >
+          {count}
+        </span>
+      )}
     </button>
   );
 }
@@ -284,10 +232,12 @@ export function LocalePreferences({className}: {className?: string}) {
     <div className={['locale-prefs', className].filter(Boolean).join(' ')}>
       <span className="locale-prefs__title">{t('nav.settings')}</span>
 
-      <div className="locale-prefs__row">
-        <span className="locale-prefs__label">{t('nav.language')}</span>
-        <LanguageSwitcher />
-      </div>
+      {HAS_LANGUAGE_CHOICE && (
+        <div className="locale-prefs__row">
+          <span className="locale-prefs__label">{t('nav.language')}</span>
+          <LanguageSwitcher />
+        </div>
+      )}
 
       <div className="locale-prefs__row">
         <span className="locale-prefs__label">{t('nav.currency')}</span>

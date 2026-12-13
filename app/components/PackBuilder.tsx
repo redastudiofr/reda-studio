@@ -11,6 +11,7 @@ import {
 import type {PackData, PackPiece, PackVariant} from '~/lib/packProducts';
 import type {TranslationKey} from '~/lib/i18n';
 import {useI18n, useT} from '~/lib/i18n';
+import {Price} from '~/components/Price';
 
 /**
  * The pack, composed where it is announced: three pieces, each with its model
@@ -164,7 +165,7 @@ export function PackBuilder({pack}: {pack: PackData}) {
                     peut pas contenir — le navigateur le couperait en deux et
                     l'hydratation échouerait. */}
                 <div className="pack-card__price">
-                  {variant ? <Money data={variant.price} /> : null}
+                  {variant ? <Price data={variant.price} /> : null}
                 </div>
 
                 {pieces.length > 1 && (
@@ -330,7 +331,10 @@ function PieceSlider({
     const node = track.current;
     if (!node) return;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    node.scrollTo({left: next * stepOf(node), behavior: still ? 'auto' : 'smooth'});
+    node.scrollTo({
+      left: next * stepOf(node),
+      behavior: still ? 'auto' : 'smooth',
+    });
   };
 
   // Chosen from outside — a thumbnail on desktop: bring that slide to the
@@ -453,8 +457,13 @@ function Sizes({
   );
 }
 
-/** The size on a variant, from the size option when there is one. */
+/**
+ * The size on a variant, from the size option when there is one. A variant
+ * with several options (size and colour) shows them all — "S / black" —
+ * rather than two buttons both reading "S".
+ */
 function sizeLabel(variant: PackVariant): string {
+  if (variant.selectedOptions.length > 1) return variant.title;
   const option = variant.selectedOptions.find(({name}) =>
     /taille|size|pointure/i.test(name),
   );

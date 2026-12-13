@@ -39,7 +39,7 @@ export function CollectionShowcase({
   return (
     <section className="showcase" aria-labelledby="showcase-heading">
       {heading && (
-        <h2 className="showcase__heading" id="showcase-heading">
+        <h2 className="section-title showcase__heading" id="showcase-heading">
           {heading}
         </h2>
       )}
@@ -60,7 +60,9 @@ export function CollectionShowcase({
               {collection.image ? (
                 <Image
                   data={collection.image}
-                  alt={collection.image.altText || `Collection ${collection.title}`}
+                  alt={
+                    collection.image.altText || `Collection ${collection.title}`
+                  }
                   sizes="(min-width: 64em) 25vw, 78vw"
                   loading={index < 2 ? 'eager' : 'lazy'}
                 />

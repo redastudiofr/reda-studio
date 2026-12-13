@@ -1,124 +1,260 @@
+import {redirect} from 'react-router';
 import type {Route} from './+types/newsletter';
 import {normalizePhone} from '~/lib/phone';
-import {NEWSLETTER_PROMO_CODE, PROMO_SIGNUP_COOKIE} from '~/lib/newsletterPromo';
+import {
+  NEWSLETTER_PROMO_CODE,
+  NEWSLETTER_PROMO_PERCENT,
+  PROMO_POPUP_ACTIVE,
+  PROMO_SIGNUP_COOKIE,
+} from '~/lib/newsletterPromo';
 import {localeFromRequest} from '~/lib/i18n/locale';
 import {sendNotificationEmail} from '~/lib/email';
+import {LAUNCH} from '~/config/launch';
 
-/** Sign-up points allowed to tag themselves, so the tag stays a closed set. */
-const SOURCES = new Set(['popup', 'footer']);
-
-const NOTION_VERSION = '2022-06-28';
-const NOTION_TIMEOUT_MS = 8000;
 const SIGNUP_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
 /**
- * Resource route behind both sign-up points. Everything here runs on the
- * server: the Notion token is read from the environment and never reaches the
- * browser.
+ * Newsletter sign-ups. Server-side only; no token ever reaches the browser.
  *
- * - **Pop-up (-15%, phone number)** — Notion is the record. The number is
- *   normalised, looked up in the Notion database, and added only if it isn't
- *   there yet; the promo code is returned only once that has succeeded. If
- *   Notion is unreachable or not configured the visitor gets an error, never
- *   a code for a sign-up that wasn't saved. A copy then goes to Shopify's
- *   customer list and by e-mail, best-effort.
- * - **Footer (e-mail)** — unchanged: forwarded to the store's native customer
- *   form, tagged `newsletter, newsletter-footer`.
+ * - **Pop-up (e-mail and/or phone → discount code)** — see
+ *   app/config/promotions.ts and popupSignup below.
+ * - **Footer / homepage form (e-mail)** — described below.
  *
- * Setup, and how to read either list: docs/emails-newsletter.md.
+ * The e-mail becomes a Shopify customer who accepts e-mail marketing, so it
+ * shows up in Shopify Admin → Customers (filter "Email subscribers") and can
+ * be reached with Shopify Email. First through the Storefront API's
+ * `customerCreate`; if the store has legacy customer accounts turned off,
+ * through the store's own customer form instead — the same one a Shopify
+ * theme's newsletter block posts to.
  */
 export async function action({request, context}: Route.ActionArgs) {
   if (request.method !== 'POST') {
     return Response.json({ok: false}, {status: 405});
   }
 
-  const incoming = await request.formData();
-  const email = String(incoming.get('contact[email]') || '').trim();
-  const rawPhone = String(incoming.get('contact[phone]') || '').trim();
-  const phone = rawPhone ? normalizePhone(rawPhone) : null;
-  // The source is supplied by the browser, so it is matched against a fixed
-  // list instead of being trusted as-is.
-  const rawSource = String(incoming.get('source') || '').trim();
-  const source = SOURCES.has(rawSource) ? rawSource : null;
+  const form = await request.formData();
 
-  if (source === 'popup') {
-    // Checked again here: the pop-up's own check can always be bypassed.
-    if (!phone) {
+  if (form.get('source') === 'popup') {
+    if (!PROMO_POPUP_ACTIVE) {
+      return Response.json({ok: false, error: 'unavailable'}, {status: 503});
+    }
+    // E-mail and/or phone, checked again here: the pop-up's own check can
+    // always be bypassed.
+    const rawEmail = String(form.get('contact[email]') || '')
+      .trim()
+      .toLowerCase();
+    const rawPhone = String(form.get('contact[phone]') || '').slice(0, 40);
+    if (!rawEmail && !rawPhone.trim()) {
+      return Response.json({ok: false, error: 'empty'}, {status: 400});
+    }
+    if (
+      rawEmail &&
+      (rawEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(rawEmail))
+    ) {
+      return Response.json({ok: false, error: 'email'}, {status: 400});
+    }
+    const phone = rawPhone.trim() ? normalizePhone(rawPhone) : '';
+    if (rawPhone.trim() && !phone) {
       return Response.json({ok: false, error: 'phone'}, {status: 400});
     }
-    return popupSignup({phone, request, context});
+    return popupSignup({email: rawEmail, phone: phone || '', request, context});
   }
 
-  if (!email && !rawPhone) {
-    return Response.json({ok: false, error: 'email ou téléphone requis'}, {status: 400});
-  }
-  if (rawPhone && !phone) {
-    return Response.json({ok: false, error: 'téléphone invalide'}, {status: 400});
+  const email = String(
+    form.get('contact[email]') || form.get('email') || '',
+  ).trim();
+  const firstName = String(form.get('contact[first_name]') || '')
+    .trim()
+    .slice(0, 80);
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+    return Response.json({ok: false, error: 'email'}, {status: 400});
   }
 
-  const accepted = await forwardToShopify({
-    context,
-    tags: `newsletter${source ? `, newsletter-${source}` : ''}${phone ? ', phone-optin' : ''}`,
-    field: phone ? 'phone' : 'email',
-    value: phone || email,
-  });
-  return Response.json({ok: accepted}, {status: accepted ? 200 : 502});
+  if (await createSubscriber(context, email, firstName)) {
+    return Response.json({ok: true});
+  }
+  const ok = await postCustomerForm(context, {email, firstName}, 'newsletter');
+  return Response.json({ok}, {status: ok ? 200 : 502});
 }
 
+async function createSubscriber(
+  context: Route.ActionArgs['context'],
+  email: string,
+  firstName: string,
+): Promise<boolean> {
+  try {
+    const {customerCreate} = await context.storefront.mutate(
+      CUSTOMER_CREATE_MUTATION,
+      {
+        variables: {
+          input: {
+            email,
+            firstName: firstName || undefined,
+            acceptsMarketing: true,
+            // Required by the API; never used — the subscriber can set their own
+            // through "forgot password" if they ever want an account.
+            password: `${crypto.randomUUID()}Aa1!`,
+          },
+        },
+      },
+    );
+    const errors = customerCreate?.customerUserErrors ?? [];
+    // Already a customer: they are on the list, nothing more to do here.
+    return (
+      errors.length === 0 || errors.some((error) => error.code === 'TAKEN')
+    );
+  } catch (error) {
+    console.error('Newsletter: customerCreate failed', error);
+    return false;
+  }
+}
+
+/** The store's native customer form, as a Shopify theme's sign-up posts it. */
+async function postCustomerForm(
+  context: Route.ActionArgs['context'],
+  fields: {email?: string; phone?: string; firstName?: string},
+  tags: string,
+): Promise<boolean> {
+  const body = new URLSearchParams({
+    form_type: 'customer',
+    utf8: '✓',
+    'contact[tags]': tags,
+    ...(fields.email ? {'contact[email]': fields.email} : {}),
+    ...(fields.phone ? {'contact[phone]': fields.phone} : {}),
+    ...(fields.firstName ? {'contact[first_name]': fields.firstName} : {}),
+  });
+  try {
+    const res = await fetch(
+      `https://${context.env.PUBLIC_STORE_DOMAIN}/contact`,
+      {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: body.toString(),
+        redirect: 'manual',
+      },
+    );
+    return res.status < 400;
+  } catch (error) {
+    console.error('Newsletter: customer form failed', error);
+    return false;
+  }
+}
+
+/**
+ * Pop-up sign-up: the record goes to the Google Sheet (GOOGLE_SHEET_WEBHOOK_URL,
+ * see docs/POPUP.md) and, as a copy, by e-mail through Resend; the code is
+ * given only once at least one of them has it. The e-mail also becomes a
+ * Shopify customer who accepts marketing (Shopify Admin → Customers).
+ */
 async function popupSignup({
+  email,
   phone,
   request,
   context,
 }: {
+  email: string;
   phone: string;
   request: Request;
   context: Route.ActionArgs['context'];
 }) {
-  const notion = notionSettings(context.env);
-  if (!notion) {
-    // The pop-up is hidden while this is unset (see root.tsx), so reaching
-    // this means a stale page or a hand-made request. Refusing is the only
-    // honest answer: there is nowhere to keep the number.
-    console.error('Promo pop-up: NOTION_API_KEY or NOTION_PHONE_DATABASE_ID is not set');
+  const locale = localeFromRequest(request);
+  const env = context.env;
+  if (!env.GOOGLE_SHEET_WEBHOOK_URL && !env.RESEND_API_KEY) {
+    // The pop-up is hidden in this case (see root.tsx): a stale page or a
+    // hand-made request. There is nowhere to keep the sign-up.
+    console.error(
+      'Promo pop-up: neither Google Sheet nor Resend is configured',
+    );
     return Response.json({ok: false, error: 'unavailable'}, {status: 503});
   }
 
-  const locale = localeFromRequest(request);
-  let alreadyRegistered: boolean;
+  const record = {
+    date: new Date().toISOString(),
+    email,
+    phone,
+    locale,
+    code: NEWSLETTER_PROMO_CODE,
+    source: 'popup',
+  };
+
+  const [sheet, mail] = await Promise.all([
+    saveToSheet(env, record),
+    sendNotificationEmail({
+      env,
+      to: LAUNCH.notifyEmail,
+      subject: `Pop-up -${NEWSLETTER_PROMO_PERCENT}% — ${email || phone}`,
+      text: popupEmailText(email, phone, locale),
+    }),
+    // Marketing copy in Shopify; its outcome never changes the answer.
+    email
+      ? createSubscriber(context, email, '')
+      : postCustomerForm(
+          context,
+          {phone},
+          'newsletter, newsletter-popup, phone-optin',
+        ),
+  ]);
+
+  if (!sheet && !mail) {
+    return Response.json(
+      {
+        ok: false,
+        error: 'storage',
+        ref: env.GOOGLE_SHEET_WEBHOOK_URL ? 'S' : 'R',
+      },
+      {status: 502},
+    );
+  }
+  return popupSuccess(request, false);
+}
+
+/** Appends one row to the Google Sheet through its Apps Script web app. */
+async function saveToSheet(
+  env: Env,
+  record: Record<string, string>,
+): Promise<boolean> {
+  const url = env.GOOGLE_SHEET_WEBHOOK_URL;
+  if (!url) return false;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
   try {
-    alreadyRegistered = await isPhoneInNotion(notion, phone);
-    if (!alreadyRegistered) {
-      await addPhoneToNotion(notion, {phone, locale});
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(record),
+      signal: controller.signal,
+      // Apps Script answers through a redirect to googleusercontent.com.
+      redirect: 'follow',
+    });
+    const body = (await res.json().catch(() => null)) as {ok?: boolean} | null;
+    if (!res.ok || !body?.ok) {
+      console.error('Promo pop-up: Google Sheet refused', res.status);
+      return false;
     }
+    return true;
   } catch (error) {
-    console.error('Promo pop-up: Notion request failed', error);
-    const ref = `N${error instanceof NotionError ? error.status : 0}`;
-    return Response.json({ok: false, error: 'storage', ref}, {status: 502});
+    console.error('Promo pop-up: Google Sheet unreachable', error);
+    return false;
+  } finally {
+    clearTimeout(timer);
   }
+}
 
-  // Secondary copies, only for a genuinely new number. Awaited so they aren't
-  // cut off when the response is sent, but their outcome never changes the
-  // answer: the number is already safe in Notion.
-  if (!alreadyRegistered) {
-    await Promise.allSettled([
-      forwardToShopify({
-        context,
-        tags: 'newsletter, newsletter-popup, phone-optin',
-        field: 'phone',
-        value: phone,
-      }),
-      sendNotificationEmail({
-        env: context.env,
-        subject: 'Nouveau numéro collecté — pop-up',
-        text: [
-          `Téléphone : ${phone}`,
-          `Langue : ${locale}`,
-          `Code promo : ${NEWSLETTER_PROMO_CODE}`,
-        ].join('\n'),
-      }),
-    ]);
-  }
+function popupEmailText(email: string, phone: string, locale: string): string {
+  return [
+    `Nouvelle inscription au pop-up -${NEWSLETTER_PROMO_PERCENT}% (première commande).`,
+    '',
+    `E-mail : ${email || '—'}`,
+    `Téléphone : ${phone || '—'}`,
+    `Langue : ${locale}`,
+    `Code promo donné : ${NEWSLETTER_PROMO_CODE}`,
+    `Date : ${new Date().toISOString()}`,
+  ].join('\n');
+}
 
+/** The code, plus the cookie that keeps the pop-up from asking again. */
+function popupSuccess(request: Request, alreadyRegistered: boolean) {
   const secure = new URL(request.url).protocol === 'https:' ? '; Secure' : '';
   return Response.json(
     {ok: true, code: NEWSLETTER_PROMO_CODE, alreadyRegistered},
@@ -130,118 +266,25 @@ async function popupSignup({
   );
 }
 
-type NotionSettings = {token: string; databaseId: string};
-
-function notionSettings(env: Env): NotionSettings | null {
-  const token = env.NOTION_API_KEY;
-  const databaseId = env.NOTION_PHONE_DATABASE_ID;
-  return token && databaseId ? {token, databaseId} : null;
-}
-
-/**
- * The duplicate check. Numbers are stored normalised (+33612345678), so
- * "06 12 34 56 78" and "+33 6 12 34 56 78" are recognised as the same person.
- */
-async function isPhoneInNotion(notion: NotionSettings, phone: string) {
-  const result = (await notionPost(notion, `databases/${notion.databaseId}/query`, {
-    filter: {property: 'Téléphone', title: {equals: phone}},
-    page_size: 1,
-  })) as {results?: unknown[]};
-  return (result.results?.length ?? 0) > 0;
-}
-
-/** "Date d'inscription" is a created-time column: Notion fills it in itself. */
-async function addPhoneToNotion(
-  notion: NotionSettings,
-  {phone, locale}: {phone: string; locale: string},
-) {
-  await notionPost(notion, 'pages', {
-    parent: {database_id: notion.databaseId},
-    properties: {
-      'Téléphone': {title: [{text: {content: phone}}]},
-      'Code promo': {rich_text: [{text: {content: NEWSLETTER_PROMO_CODE}}]},
-      'Langue': {select: {name: locale}},
-    },
-  });
-}
-
-/**
- * A failed Notion call. `status` is Notion's HTTP status (0 when the request
- * never got an answer), and is what the pop-up shows as a short reference —
- * enough to tell a wrong token (401) from a database not shared with the
- * integration (404) or a missing capability (403), without exposing anything.
- */
-class NotionError extends Error {
-  status: number;
-
-  constructor(status: number, detail: string) {
-    super(`Notion → ${status} ${detail}`);
-    this.status = status;
-  }
-}
-
-/** Throws on any failure, including a timeout, so callers can't mistake one for success. */
-async function notionPost(notion: NotionSettings, path: string, body: unknown) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), NOTION_TIMEOUT_MS);
-  let res: Response;
-  try {
-    res = await fetch(`https://api.notion.com/v1/${path}`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${notion.token}`,
-        'Notion-Version': NOTION_VERSION,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(body),
-      signal: controller.signal,
-    });
-  } catch (error) {
-    throw new NotionError(0, controller.signal.aborted ? 'timeout' : String(error));
-  } finally {
-    clearTimeout(timer);
-  }
-  if (!res.ok) {
-    throw new NotionError(res.status, `${path} ${await res.text()}`);
-  }
-  return (await res.json()) as unknown;
-}
-
-/**
- * Forwards a sign-up to the store's native customer form. Shopify redirects
- * (302) on success; any non-5xx is treated as accepted.
- */
-async function forwardToShopify({
-  context,
-  tags,
-  field,
-  value,
-}: {
-  context: Route.ActionArgs['context'];
-  tags: string;
-  field: 'phone' | 'email';
-  value: string;
-}) {
-  const body = new URLSearchParams({
-    form_type: 'customer',
-    utf8: '✓',
-    'contact[tags]': tags,
-    [`contact[${field}]`]: value,
-  });
-  try {
-    const res = await fetch(`https://${context.env.PUBLIC_STORE_DOMAIN}/contact`, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-      body: body.toString(),
-    });
-    return res.status < 500;
-  } catch (error) {
-    console.error('Newsletter forward failed', error);
-    return false;
-  }
-}
-
 // Visiting /newsletter directly is not meaningful — send them home.
 export async function loader() {
-  return Response.redirect('/', 302);
+  return redirect('/');
 }
+
+const CUSTOMER_CREATE_MUTATION = `#graphql
+  mutation NewsletterCustomerCreate(
+    $input: CustomerCreateInput!
+    $country: CountryCode
+    $language: LanguageCode
+  ) @inContext(country: $country, language: $language) {
+    customerCreate(input: $input) {
+      customer {
+        id
+      }
+      customerUserErrors {
+        code
+        message
+      }
+    }
+  }
+` as const;

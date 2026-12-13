@@ -1,10 +1,22 @@
 import {type FetcherWithComponents} from 'react-router';
 import {CartForm, type OptimisticCartLineInput} from '@shopify/hydrogen';
-import {BUNDLE_ADD_ACTION} from '~/lib/offers';
-import {PACK_ADD_ACTION} from '~/lib/packOffer';
-import {ShinyButton} from '~/components/ShinyButton';
 import {useT} from '~/lib/i18n';
+import {BUNDLE_ADD_ACTION} from '~/lib/bundles';
+import {PACK_ADD_ACTION} from '~/lib/packOffer';
+import {cartFeedbackMessage} from '~/components/CartLineItem';
 
+/** Shared by every add button, so the cart drawer can read the last add's outcome. */
+export const ADD_TO_CART_FETCHER_KEY = 'cart-lines-add';
+/** Keys of the offer buttons, so each shows its own "adding…" state. */
+export const BUNDLE_FETCHER_KEY = 'cart-bundle-add';
+export const PACK_FETCHER_KEY = 'cart-pack-add';
+
+/**
+ * Adds lines to the real Shopify cart (cartLinesAdd, or cartCreate on the
+ * first add) through the /cart action. The header count and the drawer
+ * update optimistically; if Shopify refuses the add, the drawer shows its
+ * error message (see CartMain).
+ */
 export function AddToCartButton({
   analytics,
   children,
@@ -14,7 +26,6 @@ export function AddToCartButton({
   className = 'btn btn--full',
   bundle = false,
   pack = false,
-  shiny = true,
 }: {
   analytics?: unknown;
   children: React.ReactNode;
@@ -22,23 +33,11 @@ export function AddToCartButton({
   lines: Array<OptimisticCartLineInput>;
   onClick?: () => void;
   className?: string;
-  /**
-   * Routes the submit through the cart's bundle action, which adds the lines
-   * and applies the offer's discount code in the same request.
-   */
-  bundle?: boolean;
-  /**
-   * Same idea for the pack, which has a different code — see
-   * ~/lib/packOffer.ts. The two are separate offers and must not borrow each
-   * other's code.
-   */
+  /** Adds through the bundle action (offer and gift codes, server-side). */
+  bundle?: {offer: string; gift: boolean} | false;
+  /** Adds through the pack action, which attaches the pack's own code. */
   pack?: boolean;
-  /**
-   * The sweeping highlight. On the page's main call to action it earns its
-   * keep; on a row of small size chips it would mean a dozen animation loops
-   * running for as long as the drawer is open, for an effect nobody would see
-   * on a 60px button. Those pass `shiny={false}`.
-   */
+  /** Accepted for compatibility with the offer components; no effect. */
   shiny?: boolean;
 }) {
   const t = useT();
@@ -47,10 +46,22 @@ export function AddToCartButton({
     : bundle
       ? BUNDLE_ADD_ACTION
       : CartForm.ACTIONS.LinesAdd;
-  const Button = shiny ? ShinyButton : 'button';
 
   return (
-    <CartForm route="/cart" inputs={{lines}} action={action}>
+    <CartForm
+      route="/cart"
+      inputs={
+        bundle ? {lines, offer: bundle.offer, gift: bundle.gift} : {lines}
+      }
+      action={action}
+      fetcherKey={
+        pack
+          ? PACK_FETCHER_KEY
+          : bundle
+            ? BUNDLE_FETCHER_KEY
+            : ADD_TO_CART_FETCHER_KEY
+      }
+    >
       {(fetcher: FetcherWithComponents<any>) => (
         <>
           <input
@@ -58,14 +69,19 @@ export function AddToCartButton({
             type="hidden"
             value={JSON.stringify(analytics)}
           />
-          <Button
+          <button
             type="submit"
             className={className}
             onClick={onClick}
             disabled={disabled ?? fetcher.state !== 'idle'}
           >
             {fetcher.state !== 'idle' ? t('product.adding') : children}
-          </Button>
+          </button>
+          {fetcher.state === 'idle' && cartFeedbackMessage(fetcher.data) && (
+            <p className="form-error" role="alert">
+              {cartFeedbackMessage(fetcher.data)}
+            </p>
+          )}
         </>
       )}
     </CartForm>

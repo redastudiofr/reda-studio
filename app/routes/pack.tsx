@@ -4,6 +4,8 @@ import {PackBuilder} from '~/components/PackBuilder';
 import {Reveal} from '~/components/Reveal';
 import {loadPack} from '~/lib/packProducts';
 import {useT} from '~/lib/i18n';
+import {PACK_ENABLED, PACK_PATH} from '~/lib/packOffer';
+import {seoMeta, originFromMatches} from '~/lib/seo';
 
 /**
  * The essential pack: choose a pair of jeans, a longsleeve and a tee, each in
@@ -13,29 +15,29 @@ import {useT} from '~/lib/i18n';
  * It shows real products at their real prices, puts the chosen lines in the
  * basket, and leaves the free tee to the discount in Shopify Admin — the only
  * thing that can actually take money off. What the pack contains is decided
- * in ~/lib/packOffer.ts; the composing itself is PackBuilder, the same one the
+ * in app/config/promotions.ts; the composing itself is PackBuilder, the same one the
  * homepage uses.
  */
 
-/** The pack's lifestyle shot. Replace with a photo of the three pieces worn together. */
+/** The pack's lifestyle shot. Replace with a photo of the pieces worn together. */
 const PACK_IMAGE = {
-  src: '/images/histoire-cerisiers.webp',
-  width: 675,
-  height: 1200,
+  src: '/brand/hero-mobile.webp',
+  width: 995,
+  height: 1581,
 };
 
-export const meta: Route.MetaFunction = () => {
-  return [
-    {title: 'reda studio | pack essentiel'},
-    {
-      name: 'description',
-      content:
-        'A top, a bottom and a longsleeve in the sizes you choose — with a tee on us.',
-    },
-  ];
-};
+export const meta: Route.MetaFunction = ({matches}) =>
+  seoMeta({
+    title: 'pack',
+    description:
+      'A top, a bottom and a longsleeve in the sizes you choose — with a piece on us.',
+    path: PACK_PATH,
+    origin: originFromMatches(matches),
+  });
 
 export async function loader({context}: Route.LoaderArgs) {
+  // Off (or not set up in Shopify yet): the page does not exist.
+  if (!PACK_ENABLED) throw new Response(null, {status: 404});
   return loadPack(context.storefront);
 }
 

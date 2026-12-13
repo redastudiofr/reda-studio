@@ -1,0 +1,4193 @@
+/*
+ * on.css — the current look, inspired by on.com: white pages, black type in
+ * a bold sans (Inter Tight) and sentence case, a full-screen hero with the
+ * header transparent over it, white pill buttons, photos on light grey
+ * tiles, carousels with arrows and a progress bar, a white footer.
+ * Loaded after store.css (root.tsx), so it wins over the older layers.
+ * Animations move with `transform` only: content is never hidden behind one.
+ */
+:root {
+  --on-ink: #111111;
+  --on-muted: #6b6b6b;
+  --on-line: #e5e5e5;
+  --on-tile: #f3f3f3;
+  --on-gutter: clamp(16px, 3.4vw, 48px);
+  --on-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body {
+  background: #fff;
+  color: var(--on-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Header: white bar; over the hero, transparent with white icons ── */
+.site-header,
+.site-header.site-header--transparent {
+  padding: 0 var(--on-gutter);
+  background: #fff;
+  color: var(--on-ink);
+  border-bottom: 0;
+  box-shadow: 0 1px 0 var(--on-line);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition:
+    background-color 0.35s var(--on-ease),
+    color 0.35s var(--on-ease),
+    box-shadow 0.35s var(--on-ease);
+}
+
+/* On the homepage the header floats over the full-screen hero. */
+body:has(.home) .site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+.site-header.site-header--transparent {
+  background: transparent;
+  color: #fff;
+  box-shadow: none;
+}
+
+.site-header.site-header--transparent .site-header__logo,
+.site-header.site-header--transparent .site-header__icon-btn {
+  color: #fff;
+}
+
+.site-header__icon-btn {
+  transition: transform 0.25s var(--on-ease);
+}
+
+.site-header__icon-btn:hover {
+  transform: scale(1.08);
+}
+
+@media (max-width: 47.99em) {
+  .site-header .site-header__side--end {
+    gap: 0;
+  }
+
+  .site-header .site-header__icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .site-header .site-header__wordmark {
+    width: 130px;
+    height: 17px;
+  }
+}
+
+/* ── Hero: full screen, text bottom-left, white pills ──────────────── */
+.home:not(.rhome) .hero.hero--photo:not(.hero--bare) {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  max-height: none;
+  aspect-ratio: auto;
+}
+
+.home:not(.rhome) .hero--photo:not(.hero--bare) .hero__media,
+.home:not(.rhome) .hero--photo:not(.hero--bare) .hero__media picture {
+  position: absolute;
+  inset: 0;
+}
+
+.home:not(.rhome) .hero--photo:not(.hero--bare) .hero__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: on-zoom 1.6s var(--on-ease) both;
+}
+
+.home:not(.rhome) .hero--photo:not(.hero--bare) .hero__content {
+  position: absolute;
+  top: auto;
+  right: var(--on-gutter);
+  bottom: clamp(2rem, 7vh, 4.5rem);
+  left: var(--on-gutter);
+  max-width: 44rem;
+  margin: 0;
+  padding: 0;
+  transform: none;
+  text-align: left;
+  animation: on-rise 1s 0.15s var(--on-ease) both;
+}
+
+.home:not(.rhome) .hero--photo .hero__title {
+  margin: 0;
+  color: #fff;
+  font: 700 clamp(2.1rem, 1.3rem + 3.2vw, 3.6rem) / 1.04 var(--st-font);
+  letter-spacing: -0.025em;
+  text-transform: none;
+  text-shadow: 0 1px 18px rgb(0 0 0 / 0.22);
+}
+
+.home:not(.rhome) .hero--photo .hero__text {
+  margin: 0.9rem 0 0;
+  max-width: 30rem;
+  color: #fff;
+  font: 400 clamp(1.05rem, 0.9rem + 0.7vw, 1.55rem) / 1.3 var(--st-font);
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.25);
+}
+
+.home:not(.rhome) .hero__actions {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.home:not(.rhome) .hero__cta,
+.home:not(.rhome) .hero__cta--primary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 1.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--on-ink);
+  font: 600 0.95rem/1 var(--st-font);
+  letter-spacing: 0;
+  text-transform: none;
+  transition:
+    transform 0.3s var(--on-ease),
+    background-color 0.3s var(--on-ease);
+}
+
+.home:not(.rhome) .hero__cta:hover {
+  background: #ececec;
+  transform: translateY(-2px);
+}
+
+/* ── Section titles: bold, left, sentence case ─────────────────────── */
+.section-head,
+.on-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 1.4rem;
+  padding: 0;
+  text-align: left;
+}
+
+.section-title,
+.on-head__title,
+.st-heading__title,
+.reviews .section-title {
+  margin: 0;
+  color: var(--on-ink);
+  font: 700 clamp(1.55rem, 1.15rem + 1.5vw, 2.4rem) / 1.08 var(--st-font);
+  letter-spacing: -0.02em;
+  text-align: left;
+  text-transform: none;
+}
+
+.section-title::first-letter,
+.on-head__title::first-letter {
+  text-transform: uppercase;
+}
+
+.st-heading {
+  text-align: left;
+}
+
+.st-heading__title {
+  display: block;
+}
+
+.st-heading__title::before,
+.st-heading__title::after {
+  content: none;
+}
+
+.section-head__link,
+.on-head__link {
+  flex-shrink: 0;
+  color: var(--on-ink);
+  font: 500 0.92rem/1 var(--st-font);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-transform: none;
+}
+
+.section-head__link:hover,
+.on-head__link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Reviews: same left-aligned title. */
+.home:not(.rhome) .reviews__head {
+  padding: 0 var(--on-gutter);
+  text-align: left;
+}
+
+.home:not(.rhome) .reviews__title {
+  margin: 0;
+  font: 700 clamp(1.55rem, 1.15rem + 1.5vw, 2.4rem) / 1.08 var(--st-font);
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+.home:not(.rhome) .reviews__subtitle {
+  margin-top: 0.4rem;
+  color: var(--on-muted);
+  text-align: left;
+}
+
+/* ── Category tiles ("Voir") ───────────────────────────────────────── */
+.home:not(.rhome) .collections-slider {
+  max-width: none;
+  margin: 0;
+  padding: clamp(3rem, 6vw, 5rem) var(--on-gutter) 0;
+}
+
+.home:not(.rhome) .collections-slider .rail-wrap {
+  margin: 0;
+  padding: 0;
+}
+
+.home:not(.rhome) .collections-slider__track {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.home:not(.rhome) .collections-slider__track::-webkit-scrollbar {
+  display: none;
+}
+
+.home:not(.rhome) .collections-slider__tile {
+  position: relative;
+  flex: 0 0 72%;
+  scroll-snap-align: start;
+  overflow: hidden;
+  color: #fff;
+  text-decoration: none;
+}
+
+@media (min-width: 48em) {
+  .home:not(.rhome) .collections-slider__tile {
+    flex-basis: calc((100% - 20px) / 3);
+  }
+}
+
+.home:not(.rhome) .collections-slider__media {
+  overflow: hidden;
+  border-radius: 0;
+  background: var(--on-tile);
+}
+
+.home:not(.rhome) .collections-slider__media img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  transition: transform 0.8s var(--on-ease);
+}
+
+.home:not(.rhome)
+  .collections-slider__tile:hover
+  .collections-slider__media
+  img {
+  transform: scale(1.04);
+}
+
+.home:not(.rhome) .collections-slider__label {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: #fff;
+  font: 600 1.05rem/1.2 var(--st-font);
+  letter-spacing: 0;
+  text-transform: none;
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.35);
+}
+
+/* ── Product carousels ─────────────────────────────────────────────── */
+.on-rail {
+  padding: clamp(3rem, 6vw, 5rem) 0 0 var(--on-gutter);
+}
+
+.on-rail .on-head {
+  padding-right: var(--on-gutter);
+}
+
+.on-rail__track {
+  display: flex;
+  gap: 10px;
+  padding-right: var(--on-gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 0;
+  scrollbar-width: none;
+}
+
+.on-rail__track::-webkit-scrollbar {
+  display: none;
+}
+
+.on-rail__item {
+  flex: 0 0 68%;
+  scroll-snap-align: start;
+}
+
+@media (min-width: 48em) {
+  .on-rail__item {
+    flex-basis: 40%;
+  }
+}
+
+@media (min-width: 64em) {
+  .on-rail__item {
+    flex-basis: calc((100% - 30px) / 3.3);
+  }
+}
+
+@media (min-width: 90em) {
+  .on-rail__item {
+    flex-basis: calc((100% - 40px) / 4.3);
+  }
+}
+
+.on-rail__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 1.2rem;
+  padding-right: var(--on-gutter);
+}
+
+.on-rail__arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--on-ink);
+  cursor: pointer;
+  transition:
+    background-color 0.25s var(--on-ease),
+    transform 0.25s var(--on-ease);
+}
+
+.on-rail__arrow:hover {
+  background: var(--on-tile);
+}
+
+.on-rail__arrow:active {
+  transform: scale(0.92);
+}
+
+.on-rail__bar {
+  position: relative;
+  width: min(220px, 40vw);
+  height: 2px;
+  margin-left: 1rem;
+  overflow: hidden;
+  background: var(--on-line);
+}
+
+.on-rail__bar-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: var(--on-ink);
+  transition: transform 0.2s linear;
+}
+
+/* ── Product card: photo on a light grey tile ──────────────────────── */
+.st-card {
+  gap: 0.2rem;
+}
+
+.st-card__media {
+  margin-bottom: 0.7rem;
+  border-radius: 0;
+  background: var(--on-tile);
+}
+
+.st-card__media img {
+  mix-blend-mode: multiply;
+  transition: transform 0.7s var(--on-ease);
+}
+
+.st-card__img--hover {
+  mix-blend-mode: normal;
+}
+
+@media (hover: hover) {
+  .st-card:hover .st-card__media img:not(.st-card__img--hover) {
+    transform: scale(1.03);
+  }
+}
+
+.st-card__title,
+.st-card__name {
+  font: 600 0.92rem/1.3 var(--st-font);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.st-card__price {
+  color: var(--on-ink);
+  font: 400 0.88rem/1.3 var(--st-font);
+}
+
+/* ── Our story (on.com "Notre mission") ────────────────────────────── */
+.home:not(.rhome) .home-about {
+  display: grid;
+  gap: 1.6rem;
+  max-width: none;
+  margin: 0;
+  padding: clamp(3.5rem, 7vw, 6rem) var(--on-gutter) 0;
+  background: #fff;
+  color: var(--on-ink);
+}
+
+@media (min-width: 64em) {
+  .home:not(.rhome) .home-about {
+    grid-template-columns: 1.25fr 1fr;
+    align-items: end;
+    gap: 3rem;
+  }
+}
+
+.home:not(.rhome) .home-about__media,
+.home:not(.rhome) .home-about__media picture {
+  display: block;
+  overflow: hidden;
+}
+
+.home:not(.rhome) .home-about__media img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.home:not(.rhome) .home-about__eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--on-muted);
+  font: 500 0.85rem/1.3 var(--st-font);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.home:not(.rhome) .home-about__title {
+  margin: 0 0 1rem;
+  color: var(--on-ink);
+  font: 700 clamp(1.9rem, 1.3rem + 2vw, 3rem) / 1.05 var(--st-font);
+  letter-spacing: -0.025em;
+  text-transform: none;
+}
+
+.home:not(.rhome) .home-about__text {
+  max-width: 34rem;
+  margin: 0 0 0.8rem;
+  color: var(--on-ink);
+  font: 400 1.02rem/1.55 var(--st-font);
+}
+
+.home:not(.rhome) .home-about__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin-top: 1rem;
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  background: var(--on-ink);
+  color: #fff;
+  font: 600 0.9rem/1 var(--st-font);
+  text-decoration: none;
+  text-transform: none;
+  transition: transform 0.3s var(--on-ease);
+}
+
+.home:not(.rhome) .home-about__cta:hover {
+  transform: translateY(-2px);
+}
+
+/* ── Buttons everywhere: pills ─────────────────────────────────────── */
+.st-pill {
+  font-weight: 600;
+  transition:
+    transform 0.3s var(--on-ease),
+    background-color 0.3s var(--on-ease),
+    color 0.3s var(--on-ease);
+}
+
+/* ── Reassurance band: quiet grey tiles ────────────────────────────── */
+.st-usps {
+  padding: clamp(3rem, 6vw, 5rem) var(--on-gutter) 0;
+}
+
+.st-usps__card {
+  border: 0;
+  border-radius: 0;
+  background: var(--on-tile);
+}
+
+/* ── Footer: white, grey newsletter field ──────────────────────────── */
+.sx-footer.st-footer {
+  margin-top: clamp(3.5rem, 7vw, 6rem);
+  padding: 0 var(--on-gutter) 2.5rem;
+  border-top: 1px solid var(--on-line);
+  background: #fff;
+  color: var(--on-ink);
+}
+
+.st-footer a,
+.st-footer .sx-footer__col a,
+.st-footer .sx-footer__prefs span,
+.st-footer .sx-news button,
+.st-footer .sx-footer__logo {
+  color: var(--on-ink);
+}
+
+.st-footer .sx-footer__col a {
+  color: var(--on-muted);
+  transition: color 0.2s;
+}
+
+.st-footer .sx-footer__col a:hover {
+  color: var(--on-ink);
+}
+
+.st-footer .sx-footer__top,
+.st-footer .sx-footer__bottom {
+  border-color: var(--on-line);
+}
+
+.st-footer .sx-footer__news p {
+  max-width: 22rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.st-footer .sx-news {
+  position: relative;
+  max-width: 22rem;
+}
+
+.st-footer .sx-news input {
+  padding: 1rem 3rem 1rem 1rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--on-tile);
+  color: var(--on-ink);
+  font-size: 0.9rem;
+}
+
+.st-footer .sx-news input::placeholder {
+  color: var(--on-muted);
+}
+
+.st-footer .sx-news input:focus {
+  outline: 2px solid var(--on-ink);
+  outline-offset: 0;
+}
+
+.st-footer .sx-news button {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  transform: translateY(-50%);
+}
+
+.st-footer .sx-footer__col h3 {
+  color: var(--on-ink);
+  font-weight: 600;
+}
+
+/* The community block, on white: bold sans title, photos as they are. */
+.st-community {
+  border-top: 0;
+  color: var(--on-ink);
+}
+
+.st-community__logo {
+  background: var(--on-ink);
+  color: #fff;
+}
+
+.st-community__title {
+  font: 700 clamp(1.9rem, 1.3rem + 2.4vw, 3.2rem) / 1.05 var(--st-font);
+  letter-spacing: -0.025em;
+}
+
+.st-community__photos img {
+  border-color: #fff;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.12);
+}
+
+/* ── Reveal: slide up only (never an opacity fade) ─────────────────── */
+.js .reveal:not(.reveal--visible) {
+  opacity: 1;
+  transform: translateY(28px);
+}
+
+.reveal:not(.reveal--instant) {
+  transition: transform 0.9s var(--on-ease);
+}
+
+@keyframes on-rise {
+  from {
+    transform: translateY(24px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes on-zoom {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home:not(.rhome) .hero--photo:not(.hero--bare) .hero__img,
+  .home:not(.rhome) .hero--photo:not(.hero--bare) .hero__content {
+    animation: none;
+  }
+
+  .reveal,
+  .js .reveal:not(.reveal--visible) {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Late fixes: the category title lines up with its tiles; the reassurance
+   band sits on white, its cards carry the grey. */
+.home:not(.rhome) .collections-slider .section-head {
+  max-width: none;
+  margin-inline: 0;
+  padding: 0;
+}
+
+.st-usps {
+  background: #fff;
+}
+
+/* Collection pages: category tabs in bold sentence case, like the titles. */
+.sx-tabs__link {
+  font: 600 clamp(1.05rem, 0.9rem + 0.6vw, 1.35rem) / 1.2 var(--st-font);
+  letter-spacing: -0.01em;
+  text-transform: capitalize;
+  transition: color 0.2s;
+}
+
+.sx-collection__count,
+.sx-tool {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Nothing fades: product photos stay at full opacity, whether on screen,
+   next to the active one, in a thumbnail or just tapped. */
+.rpdp.pdp .gallery--multiple .gallery__slide-inner,
+.rpdp.pdp .gallery__slide-inner,
+.rpdp.pdp .gallery__thumb,
+.collections-slider__media img,
+.st-card,
+.st-card:active,
+.st-card__media img:not(.st-card__img--hover) {
+  opacity: 1;
+}
+
+.related-rail__item,
+.related-rail__item:nth-child(n) {
+  animation: none;
+}
+
+a.st-card,
+.related-rail__item a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Hero on a light photo (tone: 'dark' in home.ts): black text, black pills,
+   and a header in black while it is transparent over it. */
+.home:not(.rhome) .hero--ink .hero__title,
+.home:not(.rhome) .hero--ink .hero__text {
+  color: var(--on-ink);
+  text-shadow: none;
+}
+
+.home:not(.rhome) .hero--ink .hero__cta {
+  background: var(--on-ink);
+  color: #fff;
+}
+
+.home:not(.rhome) .hero--ink .hero__cta:hover {
+  background: #333;
+}
+
+.home:not(.rhome) .hero--ink .hero__cta:not(.hero__cta--primary) {
+  background: #fff;
+  color: var(--on-ink);
+}
+
+body:has(.hero--ink) .site-header.site-header--transparent,
+body:has(.hero--ink) .site-header.site-header--transparent .site-header__logo,
+body:has(.hero--ink)
+  .site-header.site-header--transparent
+  .site-header__icon-btn {
+  color: var(--on-ink);
+}
+
+@media (min-width: 64em) {
+  /* Keeps the title on the light wall, clear of the dark chair. */
+  .home:not(.rhome) .hero--ink.hero--photo:not(.hero--bare) .hero__content {
+    max-width: 24rem;
+  }
+}
+
+/* The second photo of a card: only while a mouse rests on it — never on a
+   tap, never while clicking, never once clicked (the card keeps focus until
+   the next page shows). */
+@media not ((hover: hover) and (pointer: fine)) {
+  html .st-card .st-card__img--hover,
+  html .product-card .product-card__media .product-card__img--alt {
+    display: none;
+  }
+
+  html .product-card .product-card__media .product-card__img--main {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The on.com homepage rules above stop at the Reda homepage (.rhome). */
+
+/* Reviews: no blur or fade on the cards beside the centred one. Safari draws
+   a coloured line along the edge of a blurred card (filter: blur); a sharp
+   card has nothing to draw it from. */
+html .reviews .reviews-row .reviews-row__item {
+  filter: none;
+  opacity: 1;
+  will-change: auto;
+}
+
+/* Nor on arrival: the review cards appear sharp at once (the entrance blur
+   was the other filter Safari could fringe). !important because this layer
+   must beat every older stylesheet's reveal rule, whatever its weight. */
+html .reviews .review-card {
+  filter: none !important;
+  opacity: 1 !important;
+  transition: border-color 0.3s;
+}
+
+/* Header: menu (three lines) on the left, so its drawer opens from the left. */
+.overlay[data-aside='mobile'] .drawer {
+  right: auto;
+  left: calc(-1 * var(--aside-width));
+}
+
+.overlay[data-aside='mobile'].expanded .drawer {
+  transform: translateX(var(--aside-width));
+}
+
+.site-header .site-header__side--start {
+  justify-content: flex-start;
+}
+
+/* The wordmark: "Hustle Studio®", wide and short (about 9 : 1). */
+.site-header .site-header__wordmark {
+  width: 190px;
+  height: 25px;
+}
+
+@media (min-width: 64em) {
+  .site-header .site-header__wordmark {
+    width: 240px;
+    height: 31px;
+  }
+}
+
+/* Product card hover, heart and quick add: hs-product-card.css. */
+
+/* ── "become part of the community": the block fills black, photos float ──
+   Visible by default (white block, photos in place); the starting state of
+   the animation applies only while the block is armed by script
+   (Footer.tsx), which plays it once the block is on screen. */
+.st-community {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: color 0.5s ease 0.9s;
+}
+
+/* The black spreads from the logo over the whole block. */
+.st-community__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--on-ink);
+  clip-path: circle(150% at 50% 6.5rem);
+  transition: clip-path 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.15s;
+}
+
+.st-community--armed .st-community__bg {
+  clip-path: circle(0 at 50% 6.5rem);
+}
+
+.st-community,
+.st-community .st-community__title {
+  color: #fff;
+}
+
+.st-community--armed,
+.st-community--armed .st-community__title {
+  color: var(--on-ink);
+}
+
+.st-community .st-community__title {
+  transition: color 0.5s ease 0.9s;
+}
+
+/* The logo stays as it is: a white disc, the wordmark in black. */
+.st-community .st-community__logo {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  border: 1.5px solid var(--on-ink);
+  background: #fff;
+  color: var(--on-ink);
+}
+
+/* The slider: every photo floats, the row drifts slowly to the left. */
+.st-community .st-community__photos {
+  display: block;
+  margin: 0 calc(var(--sx-gutter, 24px) * -1);
+  padding: 2.5rem 0 3rem;
+  overflow: hidden;
+}
+
+.st-community__track {
+  display: flex;
+  width: max-content;
+  animation: st-community-slide 60s linear infinite;
+}
+
+@keyframes st-community-slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.st-community .st-community__photos img,
+.st-community .st-community__photos img:nth-child(n) {
+  flex: 0 0 auto;
+  width: clamp(150px, 22vw, 260px);
+  max-width: none;
+  margin: 0 clamp(12px, 2vw, 26px);
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border: 4px solid #fff;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.35);
+  transform: none;
+  translate: 0 0;
+  animation: st-float 6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.85s);
+  transition:
+    opacity 0.8s ease,
+    scale 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Alternate tilts, like photos pinned by hand. */
+.st-community .st-community__photos img:nth-child(odd) {
+  rotate: -4deg;
+}
+
+.st-community .st-community__photos img:nth-child(even) {
+  rotate: 3deg;
+}
+
+/* Arriving one by one, after the black has spread. */
+.st-community--armed .st-community__photos img:nth-child(n) {
+  opacity: 0;
+  scale: 0.85;
+}
+
+.st-community--in .st-community__photos img:nth-child(n) {
+  transition-delay: calc(1.6s + var(--i) * 0.45s);
+}
+
+@keyframes st-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -16px;
+  }
+}
+
+.st-community__story {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.4rem;
+  border: 1.5px solid var(--on-ink);
+  border-radius: 999px;
+  color: var(--on-ink);
+  font: 600 0.82rem/1 var(--st-font);
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+
+.st-community .st-community__story {
+  border-color: #fff;
+  color: #fff;
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    border-color 0.5s ease 0.9s;
+}
+
+.st-community--armed .st-community__story {
+  border-color: var(--on-ink);
+  color: var(--on-ink);
+}
+
+.st-community .st-community__story:hover {
+  background: #fff;
+  color: var(--on-ink);
+}
+
+.st-community__story:hover {
+  background: var(--on-ink);
+  color: #fff;
+}
+
+.st-community__about {
+  text-align: center;
+}
+
+/* ── TikTok row ───────────────────────────────────────────────────────── */
+.st-tiktok {
+  margin: 0 calc(var(--on-gutter) * -1) 3.5rem;
+  padding: 3rem 0 0;
+  border-top: 1px solid var(--on-line);
+  text-align: center;
+}
+
+.st-tiktok__title {
+  margin: 0;
+  font: 700 clamp(1.5rem, 1.1rem + 1.4vw, 2.2rem) / 1.1 var(--st-font);
+  letter-spacing: -0.02em;
+}
+
+.st-tiktok__text {
+  margin: 0.5rem auto 1.6rem;
+  max-width: 30rem;
+  padding: 0 var(--on-gutter);
+  color: var(--on-muted);
+  font-size: 0.92rem;
+}
+
+.st-tiktok__rail {
+  overflow: hidden;
+}
+
+.st-tiktok__track {
+  display: flex;
+  gap: 10px;
+  width: max-content;
+  animation: st-tiktok-slide 45s linear infinite;
+}
+
+.st-tiktok__rail:hover .st-tiktok__track {
+  animation-play-state: paused;
+}
+
+.st-tiktok__track img {
+  flex: 0 0 auto;
+  width: 170px;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--on-tile);
+}
+
+@media (min-width: 48em) {
+  .st-tiktok__track img {
+    width: 210px;
+  }
+}
+
+@keyframes st-tiktok-slide {
+  to {
+    transform: translateX(calc(-50% - 5px));
+  }
+}
+
+.st-tiktok__cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 1.6rem;
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  background: var(--on-ink);
+  color: #fff !important;
+  font: 600 0.85rem/1 var(--st-font);
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-tiktok__rail {
+    overflow-x: auto;
+  }
+
+  .st-tiktok__track,
+  .st-community__track,
+  .st-community .st-community__photos img:nth-child(n) {
+    animation: none;
+  }
+
+  .st-community .st-community__photos {
+    overflow-x: auto;
+  }
+}
+
+/* ── Story page (/about) ──────────────────────────────────────────────── */
+.story {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: calc(var(--header-height, 84px) + 3rem) var(--on-gutter) 5rem;
+  color: var(--on-ink);
+}
+
+.story__hero {
+  text-align: center;
+}
+
+.story__eyebrow {
+  margin: 0 0 1rem;
+  color: var(--on-muted);
+  font: 600 0.75rem/1 var(--st-font);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.story__title {
+  margin: 0;
+}
+
+.story__title .brand-wordmark {
+  display: inline-block;
+  width: min(420px, 80vw);
+  height: clamp(90px, 18vw, 160px);
+  background: currentColor;
+}
+
+.story__lead {
+  max-width: 42rem;
+  margin: 1.5rem auto 0;
+  font: 500 clamp(1.1rem, 0.95rem + 0.6vw, 1.45rem) / 1.45 var(--st-font);
+}
+
+.story__manifesto {
+  margin: clamp(3rem, 7vw, 5.5rem) 0;
+  padding: clamp(2rem, 5vw, 3.5rem) var(--on-gutter);
+  background: var(--on-ink);
+  color: #fff;
+  text-align: center;
+}
+
+.story__manifesto p {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.7rem, 1.1rem + 2.6vw, 3.2rem);
+  line-height: 1.15;
+}
+
+.story__chapters {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.story__chapter {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.2rem clamp(1.2rem, 4vw, 3rem);
+  padding: clamp(1.8rem, 4vw, 2.8rem) 0;
+  border-top: 1px solid var(--on-line);
+}
+
+.story__chapter:last-child {
+  border-bottom: 1px solid var(--on-line);
+}
+
+.story__number {
+  font: 700 clamp(1.6rem, 1.1rem + 2vw, 3rem) / 1 var(--st-font);
+  letter-spacing: -0.03em;
+  color: var(--on-line);
+  -webkit-text-stroke: 1px var(--on-ink);
+}
+
+.story__chapter h2 {
+  margin: 0 0 0.7rem;
+  font: 700 clamp(1.3rem, 1rem + 1vw, 1.9rem) / 1.15 var(--st-font);
+  letter-spacing: -0.02em;
+}
+
+.story__chapter h2::first-letter {
+  text-transform: uppercase;
+}
+
+.story__chapter p {
+  max-width: 44rem;
+  margin: 0;
+  color: #333;
+  font-size: 1.02rem;
+  line-height: 1.7;
+}
+
+.story__cta {
+  margin-top: clamp(3rem, 7vw, 5rem);
+  text-align: center;
+}
+
+.story__cta h2 {
+  margin: 0;
+  font: 700 clamp(1.6rem, 1.1rem + 1.8vw, 2.6rem) / 1.1 var(--st-font);
+  letter-spacing: -0.02em;
+}
+
+.story__cta h2::first-letter {
+  text-transform: uppercase;
+}
+
+.story__cta p {
+  max-width: 32rem;
+  margin: 0.8rem auto 0;
+  color: var(--on-muted);
+}
+
+.story__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+  margin-top: 1.6rem;
+}
+
+.story__btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 1.5rem;
+  border: 1.5px solid var(--on-ink);
+  border-radius: 999px;
+  color: var(--on-ink);
+  font: 600 0.88rem/1 var(--st-font);
+  text-decoration: none;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+
+.story__btn--dark,
+.story__btn:hover {
+  background: var(--on-ink);
+  color: #fff;
+}
+
+.story__btn--dark:hover {
+  background: #333;
+}
+
+/* ── Product page: "the details" (app/components/reda/ProductDetailsList) ── */
+.rpdp .product-details__summary {
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.rpdp .product-details__list {
+  margin: 0;
+  border-top: 1px solid var(--color-line, #e5e5e5);
+}
+
+.rpdp .product-details__row {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--color-line, #e5e5e5);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.rpdp .product-details__row dt {
+  color: var(--color-muted, #6b6b6b);
+  text-transform: lowercase;
+}
+
+.rpdp .product-details__row dd {
+  margin: 0;
+}
+
+.rpdp .product-details__row dd::first-letter {
+  text-transform: uppercase;
+}
+
+/* ── "follow us": the accounts in bold, the videos in a swipeable row ── */
+.st-tiktok__accounts {
+  display: flex;
+  justify-content: center;
+  gap: 1.4rem;
+  margin: 0.6rem 0 0;
+}
+
+.st-tiktok__accounts a {
+  color: var(--on-ink);
+  font: 800 1.05rem/1.2 var(--st-font);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition: opacity 0.2s;
+}
+
+.st-tiktok__accounts a:hover {
+  opacity: 0.6;
+}
+
+.st-tiktok .st-tiktok__rail {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.st-tiktok .st-tiktok__rail::-webkit-scrollbar {
+  display: none;
+}
+
+.st-tiktok__videos {
+  display: flex;
+  justify-content: safe center;
+  gap: 10px;
+  width: max-content;
+  min-width: 100%;
+  padding: 0 var(--on-gutter);
+}
+
+.st-tiktok__video {
+  flex: 0 0 auto;
+  display: block;
+  width: 180px;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--on-tile);
+  scroll-snap-align: center;
+}
+
+@media (min-width: 48em) {
+  .st-tiktok__video {
+    width: 220px;
+  }
+}
+
+/* ── The community block outside the footer (homepage, before "need help?") ── */
+.home .st-community {
+  margin: clamp(3rem, 6vw, 5rem) 0 0;
+  padding: 3.5rem var(--sx-gutter, 24px) 3.5rem;
+}
+
+.st-community .st-community__about {
+  text-align: center;
+}
+
+/* "follow us", inside the black: white text, accounts, videos. */
+.st-community .st-tiktok {
+  position: relative;
+  margin: 3rem 0 0;
+  padding: 2.5rem 0 0;
+  border-top: 1px solid rgb(255 255 255 / 0.15);
+  color: #fff;
+  transition:
+    color 0.5s ease 0.9s,
+    border-color 0.5s ease 0.9s;
+}
+
+.st-community--armed .st-tiktok {
+  border-top-color: var(--on-line);
+  color: var(--on-ink);
+}
+
+.st-community .st-tiktok__title {
+  color: inherit;
+}
+
+.st-community .st-tiktok__accounts a {
+  color: inherit;
+}
+
+.st-community .st-tiktok__text {
+  color: inherit;
+  opacity: 0.72;
+}
+
+.st-tiktok__rail-wrap {
+  position: relative;
+  margin: 0 calc(var(--sx-gutter, 24px) * -1);
+}
+
+.st-community .st-tiktok__rail {
+  cursor: grab;
+}
+
+.st-community .st-tiktok__rail:active {
+  cursor: grabbing;
+}
+
+.st-community .st-tiktok__videos {
+  justify-content: flex-start;
+}
+
+.st-tiktok__video {
+  pointer-events: none;
+}
+
+.st-tiktok__rail-wrap .rail-arrow {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* "need help?": the delivery zones as a short list. */
+.help-faq__panel-inner .help-faq__zones {
+  margin: -0.6rem 0 1rem;
+  padding-left: calc(2.5rem + 1rem + 2.6rem + 1.1rem);
+  color: var(--color-muted);
+  font-size: 0.86rem;
+  line-height: 1.7;
+  list-style: disc;
+}
+
+@media (max-width: 40em) {
+  .help-faq__panel-inner .help-faq__zones {
+    padding-left: 1.35rem;
+  }
+}
+
+.help-faq__zones li + li {
+  margin-top: 0.2rem;
+}
+
+/* ── Cookie bar (app/components/CookieBar.tsx): small, never blocking ── */
+.cookie-bar {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 900;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--on-line);
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.1);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.cookie-bar__text {
+  flex: 1 1 15rem;
+  margin: 0;
+  color: var(--on-muted);
+}
+
+.cookie-bar__text a {
+  color: var(--on-ink);
+  text-decoration: underline;
+}
+
+.cookie-bar__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.cookie-bar__btn {
+  min-height: 36px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--on-ink);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--on-ink);
+  font: 600 0.74rem/1 var(--st-font);
+  cursor: pointer;
+}
+
+.cookie-bar__btn--dark {
+  background: var(--on-ink);
+  color: #fff;
+}
+
+/* "follow us": no rule above it, wider gaps between the videos, room below
+   before the next section, and no side padding (the row loops). */
+.st-community .st-tiktok {
+  border-top: 0;
+  margin-top: 2rem;
+  padding-top: 1rem;
+}
+
+.st-community .st-tiktok__videos {
+  gap: 18px;
+  padding: 0;
+}
+
+@media (min-width: 48em) {
+  .st-community .st-tiktok__videos {
+    gap: 28px;
+  }
+}
+
+.st-community .st-tiktok__video {
+  margin: 0;
+}
+
+.st-community .st-tiktok__rail-wrap {
+  margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.st-tiktok__rail-wrap .rail-arrow--prev {
+  left: 14px;
+}
+
+.st-tiktok__rail-wrap .rail-arrow--next {
+  right: 14px;
+}
+
+/* ── Homepage grid: best sellers, capped rows, "view all products" ──────
+   Phone (2 columns): 5 rows = 10. Tablet (3): 4 rows = 12.
+   Computer (4): 4 rows = 16. The button reveals the rest. */
+html .rhome .product-grid--capped > *,
+html .rhome .product-grid--capped.product-grid--expanded > * {
+  display: block;
+}
+
+html
+  .rhome
+  .product-grid--capped:not(.product-grid--expanded)
+  > *:nth-child(n + 11) {
+  display: none;
+}
+
+@media (min-width: 48em) {
+  html
+    .rhome
+    .product-grid--capped:not(.product-grid--expanded)
+    > *:nth-child(n + 11) {
+    display: block;
+  }
+
+  html
+    .rhome
+    .product-grid--capped:not(.product-grid--expanded)
+    > *:nth-child(n + 13) {
+    display: none;
+  }
+}
+
+@media (min-width: 64em) {
+  html
+    .rhome
+    .product-grid--capped:not(.product-grid--expanded)
+    > *:nth-child(n + 13) {
+    display: block;
+  }
+
+  html
+    .rhome
+    .product-grid--capped:not(.product-grid--expanded)
+    > *:nth-child(n + 17) {
+    display: none;
+  }
+}
+
+/* The button shows at every width (it was phone-only). */
+html .rhome .home-show-all {
+  display: block;
+  max-width: 22rem;
+}
+
+@media (min-width: 64em) {
+  /* Sixteen or fewer products all fit on a computer: no button. */
+  html .rhome .home-show-all[data-count='11'],
+  html .rhome .home-show-all[data-count='12'],
+  html .rhome .home-show-all[data-count='13'],
+  html .rhome .home-show-all[data-count='14'],
+  html .rhome .home-show-all[data-count='15'],
+  html .rhome .home-show-all[data-count='16'] {
+    display: none;
+  }
+}
+
+/* ── Phones: no add-to-cart bar on the cards, larger products ──────── */
+@media (max-width: 47.99em) {
+  html .hs-card .hs-quick {
+    display: none;
+  }
+
+  /* Homepage: Reda Studio's own phone grid — 12px around, 8px between
+     rows, 6.4px between columns, each photo whole in its square. */
+  html .rhome .product-grid {
+    gap: 0.5rem 0.4rem;
+    padding: 0.75rem;
+  }
+
+  html
+    .rhome
+    .hs-card.hs-card
+    .hs-card__media
+    :is(.hs-card__img, .product-card__img--main),
+  html
+    .rhome
+    .hs-card.hs-card
+    .hs-card__media:hover
+    :is(.hs-card__img, .product-card__img--main) {
+    padding: 2%;
+    object-fit: contain;
+    transform: none;
+  }
+
+  html .sx-grid,
+  html .st-grid {
+    gap: 0.9rem 0.35rem;
+  }
+
+  html
+    .hs-card.hs-card
+    .hs-card__media
+    :is(.hs-card__img, .product-card__img--main) {
+    transform: scale(1.18);
+  }
+}
+
+/* The video row scrolls freely (no snapping, which fought the endless wrap
+   and the phone's momentum). */
+html .st-community .st-tiktok__rail {
+  scroll-snap-type: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+html .st-community .st-tiktok__video {
+  scroll-snap-align: none;
+}
+
+/* ── Reviews, laid out like a review-platform block ──
+   Grey band, green score line, big uppercase title; white rounded cards:
+   stars, headline, text, then the customer (initial, name, "verified
+   purchase" only when real, date) and the product they bought. */
+html .rhome .reviews,
+html .rpdp .reviews {
+  background: #f3f3f1;
+  padding: 3.5rem 0 3rem;
+}
+
+html .reviews__score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.85rem;
+  color: #333;
+}
+
+html .reviews__score .stars__tile-fill,
+html .hero-rating .stars__tile-fill {
+  fill: #00b67a;
+}
+
+html .rhome .reviews__title,
+html .rpdp .reviews__title {
+  text-transform: uppercase;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+html .rhome .reviews-row__item,
+html .rpdp .reviews-row__item {
+  flex: 0 0 min(82vw, 340px);
+}
+
+html .rhome .review-card--rich,
+html .rpdp .review-card--rich {
+  min-height: 12.5rem;
+  gap: 0.55rem;
+  padding: 1.25rem 1.3rem 1.1rem;
+  background: #fff;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+html .review-card--rich .review-card__title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+html .review-card--rich .review-card__text {
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: #333;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+html .review-card--rich .review-card__footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+}
+
+html .review-card--rich .review-card__author {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+html .review-card--rich .review-card__avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: #111;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+html .review-card--rich .review-card__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: normal;
+}
+
+html .review-card--rich .review-card__verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #00a36c;
+}
+
+html .review-card--rich .review-card__meta {
+  margin: 0.1rem 0 0;
+  padding: 0;
+  font-size: 0.72rem;
+  color: #777;
+}
+
+html .review-card--rich .review-card__product {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem;
+  border-radius: 10px;
+  background: #f5f5f3;
+}
+
+html .review-card--rich .review-card__product img {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #e8e8e6;
+}
+
+html .review-card--rich .review-card__product-label {
+  font-size: 0.66rem;
+  color: #777;
+}
+
+html .review-card--rich .review-card__product-title {
+  font-size: 0.76rem;
+  line-height: 1.3;
+}
+
+/* The shop's own score on the banner, bottom left above "new collection":
+   green squares, a serif score, the source, the brand line. No card. */
+html .rhome .hero__rating {
+  margin-bottom: 1.1rem;
+}
+
+html .hero-proof {
+  --proof-square: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  max-width: 100%;
+  color: #fff;
+  text-align: left;
+  text-decoration: none;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.25);
+}
+
+html .hero-proof__stars .stars__icons {
+  display: flex;
+  gap: 3px;
+}
+
+html .hero-proof__stars svg {
+  width: var(--proof-square);
+  height: var(--proof-square);
+}
+
+html .hero-proof .stars__tile-fill,
+html .reviews__score .stars__tile-fill {
+  fill: #00b67a;
+}
+
+html .hero-proof .stars__tile {
+  fill: rgba(255, 255, 255, 0.35);
+}
+
+html .hero-proof__score {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.15rem, 0.8rem + 1.4vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+html .hero-proof__source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: clamp(1rem, 0.85rem + 0.6vw, 1.3rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+html .hero-proof__source svg {
+  width: 1.35em;
+  height: 1.35em;
+  fill: currentColor;
+}
+
+html .hero-proof__brand {
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+/* Every text of the hero bottom left, aligned on one edge. */
+html .rhome .hero--top > :last-child {
+  top: auto;
+  bottom: 9%;
+  left: 4.5%;
+  transform: none;
+  width: auto;
+  max-width: min(36rem, 91%);
+  align-items: flex-start;
+  text-align: left;
+}
+
+html .rhome .hero--top > :last-child > div {
+  justify-content: flex-start;
+}
+
+/* Product page, phone: the rows are swiped, as on the homepage — no arrows
+   under each row. */
+@media (max-width: 47.99em) {
+  html .rpdp .reviews .rail-arrow {
+    display: none;
+  }
+}
+
+/* Hero, phone: the portrait photo has both faces in its upper half, so the
+   title, buttons and score sit at the bottom, over a soft dark fade, which
+   also runs up a little higher to carry the score. */
+@media (max-width: 47.99em) {
+  html .rhome .hero--top .hero__scrim {
+    display: block;
+    background: linear-gradient(
+      to top,
+      rgba(8, 14, 32, 0.82) 0%,
+      rgba(8, 14, 32, 0.45) 45%,
+      rgba(8, 14, 32, 0) 70%
+    );
+  }
+
+  html .rhome .hero--top > :last-child {
+    bottom: 5%;
+    left: 1.1rem;
+    max-width: calc(100% - 2.2rem);
+  }
+
+  /* A taller banner on the phone: the portrait photo fills it, trimmed
+     only at the sides, so the faces stay above the text block. */
+  html .rhome.home .hero.hero--top {
+    aspect-ratio: auto;
+    height: min(88svh, 660px);
+  }
+
+  html .rhome .hero--top .hero__media,
+  html .rhome .hero--top .hero__img--mobile {
+    height: 100%;
+  }
+
+  html .rhome .hero--top .hero__img--mobile {
+    width: 100%;
+    object-fit: cover;
+    object-position: 50% 0%;
+  }
+
+  html .hero-proof {
+    --proof-square: 18px;
+    gap: 0.3rem;
+  }
+
+  html .rhome .hero__rating {
+    margin-bottom: 0.7rem;
+  }
+
+  html .hero-proof__brand {
+    font-size: 0.56rem;
+    letter-spacing: 0.2em;
+  }
+}
+
+/* ── The 07 sets: homepage tiles (under "our collections") and /sets ── */
+.hs-sets {
+  padding: 2.5rem 1rem 1rem;
+}
+
+.hs-sets-page {
+  padding-top: 5.5rem;
+  min-height: 60vh;
+}
+
+.hs-sets__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+html .hs-sets__title {
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.hs-sets__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hs-sets__arrow {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid #d6d6d6;
+  border-radius: 50%;
+  background: #fff;
+  color: #111;
+  cursor: pointer;
+}
+
+.hs-sets__arrow:hover {
+  border-color: #111;
+}
+
+.hs-sets__arrow + .hs-sets__all {
+  margin-left: 0.6rem;
+}
+
+.hs-sets__all {
+  font-size: 0.74rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: inherit;
+}
+
+.hs-sets__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 0.5rem;
+}
+
+.hs-sets__tile {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.hs-sets__media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  background: #eee;
+}
+
+.hs-sets__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hs-sets__tile:hover .hs-sets__media img {
+  transform: scale(1.04);
+}
+
+.hs-sets__badge {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  padding: 0.25rem 0.5rem;
+  background: #fff;
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.hs-sets__name {
+  margin-top: 0.75rem;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.hs-sets__price {
+  margin-top: 0.3rem;
+  font-size: 0.8rem;
+}
+
+@media (min-width: 48em) {
+  .hs-sets {
+    padding: 3.5rem 2rem 1.5rem;
+  }
+
+  .hs-sets__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem 0.75rem;
+  }
+}
+
+@media (min-width: 64em) {
+  .hs-sets__grid {
+    grid-template-columns: repeat(var(--sets-cols, 4), minmax(0, 1fr));
+  }
+}
+
+/* ── Set page buy column ── */
+.hs-set-buy {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.hs-set-buy__eyebrow,
+.hs-set-buy__label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+html .hs-set-buy__title {
+  margin-top: -0.6rem;
+  font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+
+.hs-set-buy__price {
+  font-size: 1.2rem;
+}
+
+.hs-set-buy__deal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  background: #111;
+  color: #fff;
+  font-weight: 700;
+}
+
+.hs-set-buy__deal-tag {
+  padding: 0.2rem 0.5rem;
+  border: 1px solid #fff;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.hs-set-buy__welcome,
+.hs-set-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.95rem 1.1rem;
+  border: 2px solid #111;
+  border-radius: 10px;
+  background: #fff;
+  color: #111;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hs-set-buy__welcome > span:first-child,
+.hs-set-link > span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.hs-set-buy__welcome strong,
+.hs-set-link strong {
+  font-size: 1.02rem;
+}
+
+.hs-set-buy__welcome-sub,
+.hs-set-link > span:first-child > span {
+  font-size: 0.82rem;
+  color: #555;
+}
+
+.hs-set-link {
+  margin-top: 1rem;
+}
+
+.hs-set-buy__sizes {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.hs-set-buy__sizes legend {
+  margin-bottom: 0.6rem;
+}
+
+.hs-set-buy__size-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr));
+  gap: 0.4rem;
+}
+
+.hs-set-buy__size {
+  height: 2.9rem;
+  border: 1px solid #d6d6d6;
+  background: #fff;
+  color: #111;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.hs-set-buy__size:hover:not(:disabled) {
+  border-color: #111;
+}
+
+.hs-set-buy__size.is-selected {
+  background: #111;
+  border-color: #111;
+  color: #fff;
+}
+
+.hs-set-buy__size:disabled {
+  color: #b5b5b5;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.hs-set-buy__fit {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+html .hs-set-buy .hs-set-buy__add {
+  min-height: 3.4rem;
+  background: #111;
+  border-color: #111;
+  color: #fff;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+html .hs-set-buy .hs-set-buy__add:disabled {
+  opacity: 0.55;
+}
+
+.hs-set-buy__colors,
+.hs-set-buy__separately {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin-top: 0.4rem;
+}
+
+.hs-set-buy__swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr));
+  gap: 0.45rem;
+}
+
+.hs-set-buy__swatch {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #ddd;
+  background: #f4f4f2;
+  color: #111;
+  text-decoration: none;
+}
+
+.hs-set-buy__swatch.is-current {
+  border: 2px solid #111;
+}
+
+.hs-set-buy__swatch img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.hs-set-buy__swatch span {
+  padding: 0.5rem 0.25rem;
+  background: #fff;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.hs-set-buy__pieces {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.hs-set-buy__piece {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.5rem;
+  border: 1px solid #ddd;
+  color: #111;
+  text-decoration: none;
+}
+
+.hs-set-buy__piece img {
+  width: 3.4rem;
+  height: 3.4rem;
+  flex: none;
+  object-fit: contain;
+  background: #f4f4f2;
+}
+
+.hs-set-buy__piece > span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+}
+
+.hs-set-buy__piece:hover {
+  border-color: #111;
+}
+
+/* Homepage: the sets as a slider, each tile a little larger than a product
+   card of the grid above (2 per row on phone, 4 on desktop). */
+.hs-sets--rail .hs-sets__grid {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  margin-inline: -1rem;
+  padding-inline: 1rem;
+  scroll-padding-inline: 1rem;
+}
+
+.hs-sets--rail .hs-sets__grid::-webkit-scrollbar {
+  display: none;
+}
+
+.hs-sets--rail .hs-sets__tile {
+  flex: 0 0 54%;
+  scroll-snap-align: start;
+}
+
+@media (min-width: 48em) {
+  .hs-sets--rail .hs-sets__grid {
+    gap: 0.75rem;
+    margin-inline: -2rem;
+    padding-inline: 2rem;
+    scroll-padding-inline: 2rem;
+  }
+
+  .hs-sets--rail .hs-sets__tile {
+    flex-basis: 34%;
+  }
+}
+
+@media (min-width: 64em) {
+  .hs-sets--rail .hs-sets__tile {
+    flex-basis: 26%;
+  }
+}
+
+@media (max-width: 47.99em) {
+  .hs-sets__arrow {
+    display: none;
+  }
+}
+
+/* ── "Match your person": two photos of the sets worn + a grey panel ── */
+.hs-match {
+  display: grid;
+  grid-template-columns: 1fr;
+  margin: 2.5rem 0 1rem;
+}
+
+.hs-match__photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.hs-match__photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  background: #ddd;
+}
+
+.hs-match__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hs-match__photo:hover img {
+  transform: scale(1.03);
+}
+
+.hs-match__label {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.35rem 0.55rem;
+  background: rgba(17, 17, 17, 0.82);
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.hs-match__panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2.5rem 1.25rem;
+  background: #e9edf1;
+}
+
+.hs-match__eyebrow {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+html .hs-match__title {
+  margin: 0;
+  font-size: clamp(2.6rem, 1.6rem + 4vw, 5.2rem);
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+}
+
+.hs-match__text {
+  max-width: 26rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #222;
+}
+
+.hs-match__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+
+.hs-match__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0 1.6rem;
+  border: 1px solid #111;
+  background: #111;
+  color: #fff;
+  font-size: 0.74rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.hs-match__btn:hover {
+  background: #fff;
+  color: #111;
+}
+
+.hs-match__btn--ghost {
+  background: transparent;
+  color: #111;
+}
+
+.hs-match__btn--ghost:hover {
+  background: #111;
+  color: #fff;
+}
+
+@media (min-width: 64em) {
+  .hs-match {
+    grid-template-columns: 2fr 1fr;
+    margin: 3.5rem 0 1.5rem;
+  }
+
+  .hs-match__photo {
+    aspect-ratio: auto;
+    height: min(46rem, 62vw);
+  }
+
+  .hs-match__label {
+    left: 1.5rem;
+    bottom: 1.5rem;
+  }
+
+  .hs-match__panel {
+    padding: 3rem 3.5rem;
+  }
+}
+
+/* Videos without controls (follow us, ambient videos): never show the
+   browser's own play triangle over them. Safari draws one when it refuses
+   to auto-play (Low Power Mode, its auto-play setting); the poster stays
+   instead, and the video starts at the visitor's first touch.
+   One rule per selector: a browser that does not know one of them would
+   otherwise drop the whole list. */
+video:not([controls])::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
+
+video:not([controls])::-webkit-media-controls-overlay-play-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
+
+video:not([controls])::-webkit-media-controls-panel {
+  display: none !important;
+  -webkit-appearance: none;
+}
+
+video:not([controls])::-webkit-media-controls {
+  display: none !important;
+  -webkit-appearance: none;
+}
+
+/* ── Community block, lighter to animate ──
+   The sliding track gets its own compositor layer; each section keeps its
+   paint to itself; on phones the floating photos carry a smaller shadow
+   (a 40px blur on a dozen moving layers is what made scrolling lag). */
+.st-community__track {
+  will-change: transform;
+}
+
+.st-community .st-community__photos,
+html .st-community .st-tiktok__rail {
+  contain: paint;
+}
+
+@media (max-width: 47.99em) {
+  .st-community .st-community__photos img,
+  .st-community .st-community__photos img:nth-child(n) {
+    border-width: 3px;
+    box-shadow: 0 8px 16px rgb(0 0 0 / 0.3);
+  }
+}
+
+/* ── "become part of the community": the looks carousel ──
+   The card in the middle full size, its neighbours smaller (--look-scale,
+   set from the scroll position) and tucked behind it. Native scrolling with
+   centre snapping: swipe on a phone, drag or arrows on a computer. */
+.hs-look {
+  --look-w: min(62vw, 420px);
+  position: relative;
+  z-index: 1;
+  margin: 1.5rem calc(var(--sx-gutter, 24px) * -1) 2.5rem;
+}
+
+.hs-look__rail {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 1.5rem calc(50% - var(--look-w) / 2);
+  -webkit-overflow-scrolling: touch;
+  cursor: grab;
+}
+
+.hs-look__rail::-webkit-scrollbar {
+  display: none;
+}
+
+.hs-look__rail.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+
+.hs-look__card {
+  --look-scale: 1;
+  position: relative;
+  flex: 0 0 var(--look-w);
+  margin-inline: calc(var(--look-w) * -0.11);
+  aspect-ratio: 3 / 5;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #222;
+  color: #fff;
+  text-decoration: none;
+  scroll-snap-align: center;
+  transform: scale(var(--look-scale));
+  transition: transform 0.12s linear;
+  will-change: transform;
+  box-shadow: 0 14px 36px rgb(0 0 0 / 0.35);
+}
+
+.hs-look__card:first-child {
+  margin-left: 0;
+}
+
+.hs-look__card:last-child {
+  margin-right: 0;
+}
+
+.hs-look__card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.hs-look__info {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 3.5rem 1.1rem 1.1rem;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0));
+  text-align: left;
+}
+
+.hs-look__name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.hs-look__cta {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+.hs-look__arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #111;
+  cursor: pointer;
+  transform: translateY(-50%);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
+}
+
+.hs-look__arrow svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.hs-look__arrow--prev {
+  left: 1rem;
+}
+
+.hs-look__arrow--next {
+  right: 1rem;
+}
+
+@media (max-width: 47.99em) {
+  .hs-look {
+    --look-w: 66vw;
+    margin-block: 1rem 2rem;
+  }
+
+  .hs-look__card {
+    box-shadow: 0 8px 18px rgb(0 0 0 / 0.3);
+  }
+
+  .hs-look__info {
+    padding: 2.5rem 0.85rem 0.85rem;
+  }
+
+  .hs-look__name {
+    font-size: 0.85rem;
+  }
+
+  /* Swiped with the finger on a phone. */
+  .hs-look__arrow {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-look__card {
+    transition: none;
+  }
+}
+
+/* Review card, Reda's structure: stars and name on one line, the words,
+   then the place and date small at the bottom. Overrides the card above. */
+html .rhome .review-card--rich,
+html .rpdp .review-card--rich {
+  min-height: 0;
+  gap: 0.7rem;
+  padding: 1.1rem 1.15rem 1rem;
+  background: #fff;
+  border: 1px solid #e6e6e4;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+html .review-card--rich .review-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+html .review-card--rich .review-card__stars .stars__tile-fill {
+  fill: #00b67a;
+}
+
+html .review-card--rich .review-card__name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+html .review-card--rich .review-card__text {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #111;
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+
+html .review-card--rich .review-card__title {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+html .review-card--rich .review-card__footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-top: 0.5rem;
+}
+
+html .review-card--rich .review-card__meta {
+  margin: 0;
+  padding: 0;
+  font-size: 0.7rem;
+  color: #777;
+}
+
+html .review-card--rich .review-card__verified {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #00a36c;
+}
+
+/* Follow-us videos are decoration: they take no touch of their own, so a
+   swipe over them scrolls the row and never opens the phone's own video
+   player on top of the page. */
+html .st-community .st-tiktok__video {
+  pointer-events: none;
+}
+
+/* ── Bigger product photos in "You might also like" ── */
+html .pdp__related .related-rail__item {
+  flex-basis: 60%;
+}
+
+@media (min-width: 40em) {
+  html .pdp__related .related-rail__item {
+    flex-basis: 34%;
+  }
+}
+
+@media (min-width: 64em) {
+  html .pdp__related .related-rail__item {
+    flex-basis: 26%;
+  }
+}
+
+/* ── Collections: each product photo shown whole, in more room ──
+   The phone crop (cover + zoom) and the desktop zoom cut the garment off;
+   here the whole photo sits inside its square, with air around it. */
+html .sx-grid {
+  gap: 0.6rem 0.45rem;
+  margin-inline: 0.5rem;
+}
+
+html
+  .sx-grid
+  .hs-card.hs-card
+  .hs-card__media
+  :is(.hs-card__img, .product-card__img--main, .product-card__img--alt) {
+  object-fit: contain;
+  padding: 4%;
+  transform: none;
+}
+
+html .sx-grid .hs-card .hs-card__media {
+  background: #fff;
+}
+
+@media (min-width: 64em) {
+  html .sx-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem 0.75rem;
+  }
+}
+
+/* Product cards in the grids (collections, search, "you might also like"):
+   the photo is the whole picture, centred in its square. Shopify crops a
+   photo to a square on request, which cut the garment off; the square is
+   now drawn here instead, so the image keeps its own shape. */
+html .hs-card .hs-card__media {
+  aspect-ratio: 1 / 1;
+  background: #fff;
+}
+
+html .hs-card .hs-card__media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 4%;
+}
+
+html
+  .hs-card.hs-card
+  .hs-card__media
+  :is(.hs-card__img, .product-card__img--main, .hs-card__img--alt) {
+  transform: none;
+}
+
+/* Product page accordions ("the details", the FAQ): the panel opens by its
+   max-height (components/reda/Accordion.tsx). An older grid rule from
+   editorial.css collapsed its contents to zero rows, so nothing showed. */
+html .rpdp .accordion__panel {
+  display: block;
+  grid-template-rows: none;
+  transition: max-height 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Wordmark in the header, phone: a little smaller so it clears the search icon. */
+@media (max-width: 47.99em) {
+  .site-header .site-header__wordmark {
+    width: 130px;
+    height: 17px;
+  }
+}
+
+/* Product photos in the collection, search and "you might also like" grids:
+   one size everywhere — a 4 : 5 frame, the whole photo inside it. The
+   homepage grid keeps Reda Studio's own square. */
+html .sx-grid .hs-card .hs-card__media,
+html .pdp__related .hs-card .hs-card__media {
+  aspect-ratio: 4 / 5;
+}
+
+/* ── Our story (app/routes/about.tsx): Reda Studio's layout ── */
+.about-rd {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 7rem 1.25rem 4rem;
+  color: #111;
+}
+
+.about-rd__eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #777;
+}
+
+.about-rd__title {
+  margin: 0.4rem 0 1rem;
+}
+
+.about-rd__title .brand-wordmark {
+  display: block;
+  width: min(420px, 70vw);
+  height: auto;
+  aspect-ratio: 1664 / 211;
+  background-color: #111;
+}
+
+.about-rd__lead {
+  max-width: 34rem;
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.about-rd__photo {
+  margin: 3rem 0;
+}
+
+.about-rd__photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.about-rd__block {
+  max-width: 40rem;
+  margin: 4rem auto;
+  text-align: left;
+}
+
+.about-rd__heading {
+  margin: 0.6rem 0 1rem;
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: lowercase;
+}
+
+.about-rd__text {
+  font-size: 0.98rem;
+  line-height: 1.7;
+  color: #222;
+}
+
+.about-rd__quote {
+  margin: 4.5rem 0;
+  padding: 2.5rem 1rem;
+  border-top: 1px solid #e5e5e5;
+  border-bottom: 1px solid #e5e5e5;
+  text-align: center;
+}
+
+.about-rd__quote p {
+  font-size: clamp(1.3rem, 1rem + 1vw, 1.9rem);
+  line-height: 1.35;
+  font-weight: 500;
+}
+
+.about-rd__pillars {
+  margin: 4rem 0;
+}
+
+.about-rd__columns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.25rem;
+  margin-top: 1.5rem;
+}
+
+.about-rd__column h3 {
+  margin-bottom: 0.6rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-transform: lowercase;
+}
+
+.about-rd__column p {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #333;
+}
+
+.about-rd__cta {
+  margin-top: 4rem;
+  padding: 3rem 1.5rem;
+  background: #f3f3f1;
+  text-align: center;
+}
+
+.about-rd__cta h2 {
+  font-size: 1.6rem;
+  font-weight: 600;
+  text-transform: lowercase;
+}
+
+.about-rd__cta p {
+  max-width: 28rem;
+  margin: 0.6rem auto 1.5rem;
+  color: #444;
+  line-height: 1.6;
+}
+
+.about-rd__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.about-rd__btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border: 1px solid #111;
+  color: #111;
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.about-rd__btn--dark {
+  background: #111;
+  color: #fff;
+}
+
+@media (min-width: 48em) {
+  .about-rd {
+    padding-top: 9rem;
+  }
+
+  .about-rd__columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem;
+  }
+}
+
+/* ── Customer reviews on the homepage (components/reviews/ReviewCarousel) ── */
+.review-carousel {
+  padding: 4rem 0 3.5rem;
+  background: #fafaf8;
+  text-align: center;
+}
+
+.review-carousel__head {
+  padding: 0 1.25rem;
+}
+
+.review-carousel__title {
+  font-size: clamp(1.7rem, 1.2rem + 2vw, 2.6rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: lowercase;
+}
+
+.review-carousel__subtitle {
+  margin-top: 0.5rem;
+  font-size: 0.92rem;
+  color: #777;
+}
+
+.review-carousel__viewport {
+  position: relative;
+  margin-top: 2.25rem;
+}
+
+.review-carousel__track {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 0.5rem calc(50% - 150px);
+  overscroll-behavior-x: contain;
+}
+
+.review-carousel__track::-webkit-scrollbar {
+  display: none;
+}
+
+.review-carousel__slide {
+  flex: 0 0 300px;
+  scroll-snap-align: center;
+  opacity: 0.45;
+  transform: scale(0.94);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+
+.review-carousel__slide[data-active='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+.review-carousel__card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  background: #fff;
+  border: 1px solid #e4e4e0;
+  border-radius: 14px;
+  text-align: left;
+}
+
+.review-carousel__slide[data-active='true'] .review-carousel__card {
+  border-color: #111;
+}
+
+.review-carousel__who {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.review-carousel__avatar {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: #111;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.review-carousel__name {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.review-carousel__rating {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.review-carousel__stars .stars__tile-fill {
+  fill: #00b67a;
+}
+
+.review-carousel__score {
+  font-size: 0.85rem;
+  color: #777;
+}
+
+.review-carousel__headline {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.review-carousel__text {
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: #222;
+}
+
+.review-carousel__meta {
+  margin-top: auto;
+  font-size: 0.75rem;
+  color: #888;
+}
+
+.review-carousel .rail-arrow {
+  top: 50%;
+}
+
+@media (min-width: 48em) {
+  .review-carousel__track {
+    padding: 0.5rem calc(50% - 170px);
+  }
+
+  .review-carousel__slide {
+    flex-basis: 340px;
+  }
+}
+
+/* Homepage: the header is never see-through over the banner — a frosted
+   white bar, so the logo and icons stay readable on the photo. */
+body:has(.rhome) .site-header.site-header--transparent {
+  background: transparent;
+  color: #fff;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+body:has(.rhome) .site-header.site-header--transparent .site-header__logo,
+body:has(.rhome) .site-header.site-header--transparent .site-header__icon-btn,
+body:has(.rhome) .site-header.site-header--transparent .site-header__wordmark {
+  /* White over the banner; the header turns white with a black logo once
+     the banner has scrolled away (it drops --transparent then). */
+  color: #fff;
+}
+
+/* Average and spread of the reviews, above the carousel. */
+.review-carousel__summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+  padding: 0 1.25rem;
+}
+
+.review-carousel__average {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.25rem 0.6rem;
+}
+
+.review-carousel__big {
+  font-size: 3rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.review-carousel__of {
+  font-size: 1rem;
+  color: #777;
+}
+
+.review-carousel__avg-stars {
+  align-self: center;
+}
+
+.review-carousel__avg-stars .stars__tile-fill {
+  fill: #00b67a;
+}
+
+.review-carousel__count {
+  width: 100%;
+  font-size: 0.8rem;
+  color: #777;
+}
+
+.review-carousel__spread {
+  display: grid;
+  gap: 0.35rem;
+  width: min(360px, 100%);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  color: #555;
+}
+
+.review-carousel__spread li {
+  display: grid;
+  grid-template-columns: 1rem 1fr 2rem;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.review-carousel__bar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: #e4e4e0;
+  overflow: hidden;
+}
+
+.review-carousel__bar > span {
+  display: block;
+  height: 100%;
+  background: #00b67a;
+  transition: width 0.6s ease;
+}
+
+.review-carousel__n {
+  text-align: right;
+}
+
+/* Homepage: the "follow us" videos are larger. */
+html .rhome .st-community .st-tiktok__video {
+  width: 230px;
+}
+
+@media (min-width: 48em) {
+  html .rhome .st-community .st-tiktok__video {
+    width: 300px;
+  }
+}
+
+/* Top banner: above the header, which moves down to make room. */
+.site-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 1rem;
+  background: #111;
+  color: #fff;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.site-banner p {
+  margin: 0;
+}
+
+body:has(.site-banner) .site-header {
+  top: 36px;
+}
+
+body:has(.site-banner) .main--with-header-space {
+  padding-top: 36px;
+}
+
+/* Black Friday offer: the size of the second piece, picked by the customer. */
+.bundle__sizes {
+  margin: 1rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.bundle__size-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+.bundle__size {
+  min-width: 3rem;
+  height: 2.6rem;
+  padding: 0 0.7rem;
+  border: 1px solid #d6d6d6;
+  background: #fff;
+  color: #111;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.bundle__size:hover {
+  border-color: #111;
+}
+
+.bundle__size[aria-pressed='true'] {
+  background: #111;
+  border-color: #111;
+  color: #fff;
+}
+
+/* Our story: text and photo side by side on computers, alternating sides. */
+.about-rd__split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: center;
+  margin: 4rem 0;
+}
+
+.about-rd__split-photo {
+  margin: 0;
+}
+
+.about-rd__split-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 48em) {
+  .about-rd__split {
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    margin: 5rem 0;
+  }
+
+  .about-rd__split[data-side='text-left'] .about-rd__block {
+    order: 1;
+  }
+
+  .about-rd__split[data-side='text-left'] .about-rd__split-photo {
+    order: 2;
+  }
+
+  .about-rd__split .about-rd__block {
+    margin: 0;
+  }
+}
+
+/* Our story: its sections are always visible. The reveal-on-scroll rule of
+   app.css (opacity 0 until the observer fires) kept some blocks hidden on
+   this page; the page now shows its content at once. */
+html body .about-rd .reveal,
+html body .about-rd .reveal:not(.reveal--visible),
+html body .about-rd .reveal:not(.reveal--instant) {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+/* Our story: the opening text and its photo side by side on computers. */
+@media (min-width: 48em) {
+  .about-rd__hero {
+    align-items: start;
+  }
+
+  .about-rd__hero .about-rd__intro {
+    padding-top: 2rem;
+  }
+}
+
+/* ── Product cards, laid out like the reference: name in bold capitals on
+   the left, price on the right (old price struck above), the sizes below,
+   a sold-out size struck through. Collection grids get thin lines between
+   the cards. ── */
+html .hs-card .hs-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.85rem 0.9rem 1rem;
+  text-align: left;
+}
+
+html .hs-card .st-card__line {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+html .hs-card .st-card__title {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+html .hs-card .st-card__price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: none;
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: right;
+}
+
+html .hs-card .st-card__price s {
+  color: #8a8a8a;
+  font-weight: 500;
+}
+
+html .hs-card .st-card__sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  color: #222;
+}
+
+html .hs-card .st-card__sizes li[data-out='true'] {
+  color: #999;
+  text-decoration: line-through;
+}
+
+html .sx-grid {
+  gap: 0;
+  margin-inline: 0;
+  border-top: 1px solid #e6e6e3;
+}
+
+html .sx-grid > * {
+  border-bottom: 1px solid #e6e6e3;
+}
+
+html .sx-grid > *:nth-child(odd) {
+  border-right: 1px solid #e6e6e3;
+}
+
+@media (min-width: 64em) {
+  html .sx-grid > *:nth-child(odd) {
+    border-right: 0;
+  }
+
+  html .sx-grid > *:not(:nth-child(3n)) {
+    border-right: 1px solid #e6e6e3;
+  }
+
+  html .hs-card .st-card__title,
+  html .hs-card .st-card__price {
+    font-size: 0.92rem;
+  }
+}
+
+/* ── Footer, laid out like the reference: "join the community" over the
+   e-mail field, then Socials / Legal / Support that open with "+" on a
+   phone; always open on a computer. ── */
+html .sx-footer__news-title {
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+html .sx-footer__fold h3 {
+  margin: 0;
+}
+
+html .sx-footer__fold-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+html .sx-footer__fold-icon {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+html .sx-footer__fold-icon::before,
+html .sx-footer__fold-icon::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 16px;
+  height: 1.5px;
+  background: currentColor;
+  transform: translateY(-50%);
+  transition: transform 0.25s ease;
+}
+
+html .sx-footer__fold-icon::after {
+  transform: translateY(-50%) rotate(90deg);
+}
+
+html .sx-footer__fold.is-open .sx-footer__fold-icon::after {
+  transform: translateY(-50%) rotate(0deg);
+}
+
+@media (max-width: 47.99em) {
+  html .sx-footer__fold {
+    padding: 1.1rem 0;
+    border-bottom: 1px solid currentColor;
+    border-bottom-color: rgb(128 128 128 / 0.25);
+  }
+
+  html .sx-footer__fold-btn {
+    font-size: 1.1rem;
+  }
+
+  html .sx-footer__fold > ul {
+    display: none;
+    margin-top: 0.9rem;
+  }
+
+  html .sx-footer__fold.is-open > ul {
+    display: block;
+  }
+}
+
+@media (min-width: 48em) {
+  html .sx-footer__fold-btn {
+    cursor: default;
+    pointer-events: none;
+  }
+
+  html .sx-footer__fold-icon {
+    display: none;
+  }
+}
+
+/* Footer, closer to the reference: capitalised group titles, groups packed
+   tight on a phone, and an e-mail field drawn as a single underline. */
+html .sx-footer__fold-btn > span:first-child {
+  text-transform: capitalize;
+}
+
+html .st-footer .sx-news {
+  max-width: 28rem;
+}
+
+html .st-footer .sx-news input {
+  padding: 0.8rem 2.5rem 0.8rem 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  font-size: 1rem;
+}
+
+html .st-footer .sx-news button {
+  right: 0;
+}
+
+@media (max-width: 47.99em) {
+  html .sx-footer__top {
+    gap: 0;
+  }
+
+  html .sx-footer__news {
+    margin-bottom: 1.5rem;
+  }
+}
+
+/* Reviews carousel: the cards beside the centred one fade back further. */
+.review-carousel__slide {
+  opacity: 0.22;
+  filter: blur(1.5px);
+  transform: scale(0.9);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease,
+    filter 0.35s ease;
+}
+
+.review-carousel__slide[data-active='true'] {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+/* ══ Product and collection pages, laid out like the reference ══ */
+
+/* Breadcrumb: Home / Collections / CURRENT */
+.crumbs {
+  padding: 1rem var(--sx-gutter, 1.25rem) 0.9rem;
+  border-bottom: 1px solid #e6e6e3;
+}
+
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.crumbs li + li::before {
+  content: '/';
+  margin-right: 0.5rem;
+  color: #999;
+}
+
+.crumbs a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.crumbs li[aria-current='page'] {
+  color: #111;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rpdp .crumbs {
+  margin: 0 -1rem 1rem;
+}
+
+@media (min-width: 64em) {
+  .rpdp .crumbs {
+    margin: 0 -1.5rem 1.5rem;
+  }
+}
+
+/* Collection: "filter & sort" in capitals on the left. */
+html .sx-collection__tools .sx-tool {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Product page: title left, price right (old price struck), "incl. VAT". */
+html .rpdp .buybox__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+html .rpdp .buybox__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+html .rpdp .buybox__head-price {
+  flex: none;
+  text-align: right;
+}
+
+html .rpdp .buybox__head-price .buybox__price {
+  justify-content: flex-end;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+html .rpdp .buybox__vat {
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #444;
+}
+
+/* "Select size" on the left, "Size guide" underlined on the right, round
+   size buttons; a sold-out size struck through. */
+html .rpdp .buybox__sizes {
+  position: relative;
+  margin-bottom: 1.25rem;
+}
+
+html .rpdp .buybox__sizes .pdp__option-label {
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+html .rpdp .buybox__sizes .size-guide {
+  position: static;
+}
+
+html .rpdp .buybox__sizes .size-guide__toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #111;
+  font-size: 1rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+html .rpdp .buybox__sizes .size-guide__chevron {
+  display: none;
+}
+
+html .rpdp .buybox__sizes .option-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+html .rpdp .buybox__sizes .option-btn {
+  min-width: 3.1rem;
+  height: 3.1rem;
+  padding: 0 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 1rem;
+}
+
+html .rpdp .buybox__sizes .option-btn[data-selected='true'] {
+  border-color: #111;
+  background: transparent;
+  color: #111;
+}
+
+html .rpdp .buybox__sizes .option-btn[data-unavailable='true'] {
+  color: #9a9a9a;
+  text-decoration: line-through;
+}
+
+/* "How it fits" */
+.fit-scale {
+  margin: 0.5rem 0 1.5rem;
+  padding: 1.25rem 1.4rem 1.5rem;
+  background: #efefee;
+}
+
+.fit-scale__title {
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.fit-scale__labels {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.8rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.fit-scale__track {
+  position: relative;
+  height: 2px;
+  background: #cfcfcc;
+}
+
+.fit-scale__dot {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #111;
+  transform: translate(-50%, -50%);
+}
+
+/* Stock and shipping lines, each with a coloured dot. */
+html .rpdp .buybox__signals {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 0 0 1.5rem;
+  padding: 1.25rem 0 0;
+  border-top: 1px solid #e6e6e3;
+  list-style: none;
+  font-size: 0.95rem;
+}
+
+html .rpdp .buybox__signals li {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+html .rpdp .buybox__signals .buybox__stock-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #2f8f3a;
+}
+
+html .rpdp .buybox__stock--low .buybox__stock-dot {
+  background: #f08a24;
+}
+
+html .rpdp .buybox__stock--out .buybox__stock-dot {
+  background: #c0392b;
+}
+
+/* Quantity: one wide bordered row, − on the left, + on the right. */
+html .rpdp .quantity {
+  margin-bottom: 1.25rem;
+}
+
+html .rpdp .quantity__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+html .rpdp .quantity__control {
+  display: grid;
+  grid-template-columns: 3.8rem 1fr 3.8rem;
+  width: 100%;
+  height: 3.6rem;
+  border: 1px solid #d6d6d3;
+  border-radius: 0;
+}
+
+html .rpdp .quantity__btn {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 1.3rem;
+}
+
+html .rpdp .quantity__btn:first-child {
+  border-right: 1px solid #d6d6d3;
+}
+
+html .rpdp .quantity__btn:last-child {
+  border-left: 1px solid #d6d6d3;
+}
+
+html .rpdp .quantity__value {
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+}
+
+/* Add to cart: full black; "buy now" under it. */
+html .rpdp .buybox__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+html .rpdp .buybox__actions .btn,
+html .rpdp .buybox__actions button {
+  min-height: 3.6rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+html .rpdp .buybox__actions .btn--outline {
+  background: #111;
+  border-color: #111;
+  color: #fff;
+}
+
+/* Perks as one centred line: a · b · c */
+html .rpdp .buybox__perks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.5rem;
+  margin-top: 1rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.78rem;
+  color: #333;
+}
+
+html .rpdp .buybox__perks li::before {
+  content: none;
+}
+
+html .rpdp .buybox__perks li + li::before {
+  content: '·';
+  margin-right: 0.5rem;
+}
+
+/* Bundle offer: a square box with a black tag, like "complete the fit". */
+html .rpdp .bundle__heading {
+  margin: 2.5rem 0 1rem;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+html .rpdp .bundle__box {
+  border: 1px solid #d6d6d3;
+  border-radius: 0;
+  padding: 1.5rem 1.4rem;
+}
+
+html .rpdp .bundle__ribbon {
+  position: static;
+  display: inline-block;
+  margin-bottom: 1rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 0;
+  background: #111;
+  color: #fff;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+html .rpdp .bundle__cta {
+  border-radius: 0;
+  background: #222;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Accordions: big capitals with a +. */
+html .rpdp .accordion__trigger {
+  padding: 1.4rem 0;
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* Product page retouches: old price left of the current one, no red "−x%";
+   blurb in plain weight; stock and shipping lines the same size; perks on
+   one line; "Size guide" capitalised. */
+html .rpdp .buybox__head-price .product-price-on-sale {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+html .rpdp .buybox__head-price .product-price-on-sale s {
+  color: #8a8a8a;
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+html .rpdp .buybox__head .buybox__discount {
+  display: none;
+}
+
+html .rpdp .buybox__blurb {
+  margin-bottom: 1.25rem;
+  font-weight: 400;
+  color: #333;
+}
+
+html .rpdp .buybox__signals li,
+html .rpdp .buybox__signals .buybox__stock {
+  font-size: 0.95rem;
+  font-weight: 400;
+  text-transform: none;
+}
+
+html .rpdp ul.buybox__perks {
+  display: flex !important;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+}
+
+html .rpdp ul.buybox__perks li {
+  display: inline;
+  padding: 0;
+}
+
+html .rpdp .buybox__sizes .size-guide__toggle::first-letter {
+  text-transform: uppercase;
+}
+
+/* Collection toolbar on a phone: count, "filter & sort" and sort on one
+   line, without wrapping. */
+@media (max-width: 47.99em) {
+  html .sx-collection__count,
+  html .sx-collection__tools .sx-tool {
+    white-space: nowrap;
+  }
+}
+
+/* Community block: no black fill any more — white throughout, the brand's
+   flower on top, black text, outlined story button. */
+html .st-community--plain .st-community__bg {
+  display: none;
+}
+
+html .st-community--plain,
+html .st-community--plain .st-community__title,
+html .st-community--plain .st-tiktok {
+  background: #fff;
+  color: var(--on-ink);
+}
+
+html .st-community--plain .st-tiktok {
+  border-top-color: var(--on-line);
+}
+
+html .st-community--plain .st-community__story {
+  border-color: var(--on-ink);
+  color: var(--on-ink);
+}
+
+html .st-community--plain .st-community__story:hover {
+  background: var(--on-ink);
+  color: #fff;
+}
+
+.st-community__flower {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto;
+  border-radius: 999px;
+}
+
+/* Product page: three reassurances under the sizes (replaces "how it fits"). */
+html .rpdp .buybox__trust {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 1rem 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+html .rpdp .buybox__trust li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.9rem 0.4rem;
+  border-radius: 6px;
+  background: #f3f3f3;
+  color: var(--on-ink);
+  font: 600 0.74rem/1.25 var(--st-font);
+  text-align: center;
+}
+
+/* "Match your person": the two videos fill their frame like the photos did. */
+.hs-match__photo video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* "Match your person": no play triangle or control of any kind over the two
+   always-on videos, in any browser. */
+.hs-match__photo video::-webkit-media-controls {
+  display: none !important;
+}
+
+.hs-match__photo video::-webkit-media-controls-enclosure {
+  display: none !important;
+}
+
+.hs-match__photo video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+  opacity: 0 !important;
+}
+
+.hs-match__photo video::-webkit-media-controls-overlay-play-button {
+  display: none !important;
+  -webkit-appearance: none;
+  opacity: 0 !important;
+}
+
+/* Welcome pop-up, as on Reda Studio: small bold sans title in sentence case,
+   soft translucent fields, and above the cookie bar while it is open. */
+html .popup-overlay {
+  z-index: 1000;
+}
+
+html .popup__body h2 {
+  margin: 0;
+  font: 700 1.15rem/1.3 var(--st-font, inherit);
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+html .popup__text {
+  font-size: 0.8rem;
+  line-height: 1.7;
+  color: rgb(255 255 255 / 0.7);
+}
+
+html .popup__form {
+  gap: 0.75rem;
+}
+
+html .popup__form input {
+  height: auto;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+  font: 400 16px/1.3 var(--st-font, inherit);
+}
+
+html .popup__form input::placeholder {
+  color: rgb(255 255 255 / 0.45);
+  font-weight: 400;
+}
+
+html .popup__form .btn {
+  border-radius: 2px;
+}
+
+html .popup__fineprint {
+  font-size: 0.7rem;
+  color: rgb(255 255 255 / 0.45);
+}
+
+/* Product page, "our collection": one slider at every width, the photos
+   edge to edge with no gap between them; arrows inside the frame. */
+html .showcase__wrap {
+  position: relative;
+}
+
+html .showcase .showcase__rail {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  cursor: grab;
+}
+
+html .showcase .showcase__tile {
+  flex: 0 0 72%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  aspect-ratio: 3 / 4;
+  scroll-snap-align: start;
+}
+
+@media (min-width: 48em) {
+  html .showcase .showcase__tile {
+    flex-basis: 40%;
+  }
+}
+
+@media (min-width: 64em) {
+  html .showcase .showcase__rail {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  html .showcase .showcase__tile {
+    flex: 0 0 25%;
+    aspect-ratio: 3 / 4.4;
+  }
+
+  html .showcase__wrap .rail-arrow--prev {
+    left: 1.25rem;
+  }
+
+  html .showcase__wrap .rail-arrow--next {
+    right: 1.25rem;
+  }
+}
+
+/* The slider sits right on the footer: no space between them. */
+html .pdp.rpdp:has(> .showcase:last-of-type) {
+  padding-bottom: 0;
+}
+
+html body:has(.rpdp .showcase) .sx-footer {
+  margin-top: 0;
+}

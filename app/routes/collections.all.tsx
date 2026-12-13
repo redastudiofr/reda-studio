@@ -3,13 +3,19 @@ import {useLoaderData} from 'react-router';
 import {getPaginationVariables} from '@shopify/hydrogen';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {ProductItem} from '~/components/ProductItem';
-import {TierNote} from '~/components/TierNote';
+import {CollectionShell} from '~/components/shop/CollectionShell';
+import {catalogQuery, filtersFromRequest} from '~/lib/shopFilters';
+import {catalogSortKey, sortFromRequest} from '~/lib/sort';
+import {seoMeta, originFromMatches} from '~/lib/seo';
 import {useT} from '~/lib/i18n';
 import type {CollectionItemFragment} from 'storefrontapi.generated';
 
-export const meta: Route.MetaFunction = () => {
-  return [{title: 'reda studio | shop'}];
-};
+export const meta: Route.MetaFunction = ({matches}) =>
+  seoMeta({
+    title: 'shop',
+    path: '/collections/all',
+    origin: originFromMatches(matches),
+  });
 
 export async function loader(args: Route.LoaderArgs) {
   const criticalData = await loadCriticalData(args);
@@ -19,30 +25,43 @@ export async function loader(args: Route.LoaderArgs) {
 async function loadCriticalData({context, request}: Route.LoaderArgs) {
   const {storefront} = context;
   const paginationVariables = getPaginationVariables(request, {
-    pageBy: 12,
+    pageBy: 48,
   });
 
+  const sort = sortFromRequest(request);
+  const filters = filtersFromRequest(request);
   const [{products}] = await Promise.all([
     storefront.query(CATALOG_QUERY, {
-      variables: {...paginationVariables},
+      variables: {
+        ...paginationVariables,
+        ...catalogSortKey(sort),
+        query: catalogQuery(filters),
+      },
     }),
   ]);
-  return {products};
+  return {products, sort, filters};
 }
 
 export default function Catalog() {
   const t = useT();
-  const {products} = useLoaderData<typeof loader>();
+  const {products, sort, filters} = useLoaderData<typeof loader>();
 
   return (
-    <div className="collection-page">
-      <div className="collection-head">
-        <h1>{t('shop.title')}</h1>
-        <TierNote className="tier-note--collection" />
-      </div>
+    <CollectionShell
+      title={t('shop.all')}
+      activeHandle={null}
+      count={products.nodes.length}
+      more={products.pageInfo.hasNextPage}
+      sort={sort}
+      sortExclude={['featured']}
+      filters={filters}
+    >
+      {!products.nodes.length && (
+        <p className="sx-empty">{t('collection.empty')}</p>
+      )}
       <PaginatedResourceSection<CollectionItemFragment>
         connection={products}
-        resourcesClassName="product-grid"
+        resourcesClassName="sx-grid"
       >
         {({node: product, index}) => (
           <ProductItem
@@ -52,7 +71,7 @@ export default function Catalog() {
           />
         )}
       </PaginatedResourceSection>
-    </div>
+    </CollectionShell>
   );
 }
 
@@ -66,6 +85,12 @@ const COLLECTION_ITEM_FRAGMENT = `#graphql
     handle
     title
     availableForSale
+    rating: metafield(namespace: "reviews", key: "rating") {
+      value
+    }
+    ratingCount: metafield(namespace: "reviews", key: "rating_count") {
+      value
+    }
     featuredImage {
       id
       altText
@@ -128,8 +153,19 @@ const CATALOG_QUERY = `#graphql
     $last: Int
     $startCursor: String
     $endCursor: String
+    $sortKey: ProductSortKeys
+    $reverse: Boolean
+    $query: String
   ) @inContext(country: $country, language: $language) {
-    products(first: $first, last: $last, before: $startCursor, after: $endCursor) {
+    products(
+      first: $first
+      last: $last
+      before: $startCursor
+      after: $endCursor
+      sortKey: $sortKey
+      reverse: $reverse
+      query: $query
+    ) {
       nodes {
         ...CollectionItem
       }

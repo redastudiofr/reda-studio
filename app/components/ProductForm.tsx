@@ -1,4 +1,5 @@
 import {Link, useNavigate} from 'react-router';
+import {useT} from '~/lib/i18n';
 import {type MappedProductOptions} from '@shopify/hydrogen';
 import type {
   Maybe,
@@ -12,6 +13,7 @@ export function ProductForm({
   productOptions: MappedProductOptions[];
 }) {
   const navigate = useNavigate();
+  const t = useT();
 
   return (
     <div className="product-form">
@@ -20,7 +22,11 @@ export function ProductForm({
 
         return (
           <div className="product-option" key={option.name}>
-            <p className="pdp__option-label">{option.name.toLowerCase()}</p>
+            <p className="pdp__option-label">
+              {/^(size|taille|pointure)$/i.test(option.name.trim())
+                ? t('product.selectSize')
+                : option.name.toLowerCase()}
+            </p>
             <div className="option-grid">
               {option.optionValues.map((value) => {
                 const {

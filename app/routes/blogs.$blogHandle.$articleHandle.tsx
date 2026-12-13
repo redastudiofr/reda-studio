@@ -2,10 +2,16 @@ import {useLoaderData} from 'react-router';
 import type {Route} from './+types/blogs.$blogHandle.$articleHandle';
 import {Image} from '@shopify/hydrogen';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import {seoMeta, originFromMatches} from '~/lib/seo';
 
-export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Hydrogen | ${data?.article.title ?? ''} article`}];
-};
+export const meta: Route.MetaFunction = ({data, matches}) =>
+  seoMeta({
+    title: data?.article.seo?.title || data?.article.title,
+    description: data?.article.seo?.description,
+    image: data?.article.image?.url,
+    type: 'article',
+    origin: originFromMatches(matches),
+  });
 
 export async function loader(args: Route.LoaderArgs) {
   // Start fetching non-critical data without blocking time to first byte

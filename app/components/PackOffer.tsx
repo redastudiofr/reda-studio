@@ -19,7 +19,9 @@ export function PackOffer({pack}: {pack: Promise<PackData | null>}) {
   return (
     <Suspense fallback={null}>
       <Await resolve={pack} errorElement={null}>
-        {(data) => (isPackSellable(data) ? <PackOfferSection pack={data} /> : null)}
+        {(data) =>
+          isPackSellable(data) ? <PackOfferSection pack={data} /> : null
+        }
       </Await>
     </Suspense>
   );

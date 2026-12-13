@@ -1,8 +1,16 @@
 import {createContext, useContext, useMemo, type ReactNode} from 'react';
 import {DICTIONARIES, type TranslationKey} from './dictionary';
 import {DEFAULT_LOCALE, type Locale} from './locale';
+import {BRAND} from '~/config/brand';
 
-export {DEFAULT_LOCALE, LOCALES, isLocale, localeCookie, localeFromRequest, shopifyLanguage} from './locale';
+export {
+  DEFAULT_LOCALE,
+  LOCALES,
+  isLocale,
+  localeCookie,
+  localeFromRequest,
+  shopifyLanguage,
+} from './locale';
 export type {Locale} from './locale';
 export type {TranslationKey} from './dictionary';
 
@@ -25,9 +33,10 @@ const I18nContext = createContext<I18nValue | null>(null);
  * escapes it anyway.
  */
 function format(template: string, values?: TranslationValues): string {
-  if (!values) return template;
+  // `{brand}` is always available, so no string has to hardcode the name.
+  const all: TranslationValues = {brand: BRAND.name, ...values};
   return template.replace(/\{(\w+)\}/g, (match, name: string) =>
-    name in values ? String(values[name]) : match,
+    name in all ? String(all[name]) : match,
   );
 }
 

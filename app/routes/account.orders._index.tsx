@@ -6,11 +6,7 @@ import {
 } from 'react-router';
 import type {Route} from './+types/account.orders._index';
 import {useRef} from 'react';
-import {
-  Money,
-  getPaginationVariables,
-  flattenConnection,
-} from '@shopify/hydrogen';
+import {getPaginationVariables, flattenConnection} from '@shopify/hydrogen';
 import {
   buildOrderSearchQuery,
   parseOrderFilters,
@@ -24,15 +20,16 @@ import type {
 } from 'customer-accountapi.generated';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {useT} from '~/lib/i18n';
+import {seoMeta} from '~/lib/seo';
+import {Price} from '~/components/Price';
 
 type OrdersLoaderData = {
   customer: CustomerOrdersFragment;
   filters: OrderFilterParams;
 };
 
-export const meta: Route.MetaFunction = () => {
-  return [{title: 'Orders'}];
-};
+export const meta: Route.MetaFunction = () =>
+  seoMeta({title: 'orders', noindex: true});
 
 export async function loader({request, context}: Route.LoaderArgs) {
   const {customerAccount} = context;
@@ -159,7 +156,9 @@ function OrderSearchForm({
       aria-label={t('account.searchOrders')}
     >
       <fieldset className="order-search-fieldset">
-        <legend className="order-search-legend">{t('account.filterOrders')}</legend>
+        <legend className="order-search-legend">
+          {t('account.filterOrders')}
+        </legend>
 
         <div className="order-search-inputs">
           <input
@@ -219,7 +218,7 @@ function OrderItem({order}: {order: OrderItemFragment}) {
         )}
         <p>{order.financialStatus}</p>
         {fulfillmentStatus && <p>{fulfillmentStatus}</p>}
-        <Money data={order.totalPrice} />
+        <Price data={order.totalPrice} />
         <Link to={`/account/orders/${btoa(order.id)}`}>
           {t('account.viewOrder')}
         </Link>

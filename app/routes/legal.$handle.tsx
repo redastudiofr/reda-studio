@@ -6,19 +6,28 @@ import {
   type LegalSection,
 } from '~/data/legal';
 import {useT} from '~/lib/i18n';
-import {localeFromRequest} from '~/lib/i18n/locale';
+import {
+  HAS_LANGUAGE_CHOICE,
+  isLocale,
+  localeFromRequest,
+} from '~/lib/i18n/locale';
+import {originFromMatches, seoMeta} from '~/lib/seo';
 
-export const meta: Route.MetaFunction = ({data}) => {
-  return [
-    {title: `reda studio | ${data?.document.title ?? 'legal'}`},
-    {name: 'description', content: data?.document.intro ?? ''},
-  ];
-};
+export const meta: Route.MetaFunction = ({data, matches}) =>
+  seoMeta({
+    title: data?.document.title ?? 'legal',
+    description: data?.document.intro,
+    path: data ? `/legal/${data.document.handle}` : undefined,
+    origin: originFromMatches(matches),
+  });
 
 export async function loader({params, request}: Route.LoaderArgs) {
   // The documents exist in both languages under the same handles, so the page
   // follows the language the visitor chose — see app/data/legal.fr.ts.
-  const locale = localeFromRequest(request);
+  // ?lang=fr|en picks the document language explicitly: the site may run in
+  // English only, but consumer terms must also exist in French.
+  const lang = new URL(request.url).searchParams.get('lang');
+  const locale = isLocale(lang) ? lang : localeFromRequest(request);
   const document = findLegalDocument(locale, params.handle);
 
   if (!document) {
@@ -27,6 +36,9 @@ export async function loader({params, request}: Route.LoaderArgs) {
 
   return {
     document,
+    locale,
+    // With one site language, the other version of the text is a link away.
+    alternate: HAS_LANGUAGE_CHOICE ? null : locale === 'fr' ? 'en' : 'fr',
     // The other documents, for the sidebar — every legal page links to all
     // the others, which is what people actually do on these pages.
     others: LEGAL_DOCUMENTS[locale].map(({handle, navLabel}) => ({
@@ -37,7 +49,9 @@ export async function loader({params, request}: Route.LoaderArgs) {
 }
 
 export default function LegalPage() {
-  const {document, others} = useLoaderData<typeof loader>();
+  const {document, others, locale, alternate} =
+    useLoaderData<typeof loader>();
+  const query = alternate && locale !== 'en' ? `?lang=${locale}` : '';
   const t = useT();
 
   return (
@@ -49,6 +63,17 @@ export default function LegalPage() {
         <p className="legal__updated">
           {t('legal.updated')} {document.updated}
         </p>
+        {alternate && (
+          <p className="legal__alternate">
+            <Link
+              to={`/legal/${document.handle}?lang=${alternate}`}
+              hrefLang={alternate}
+              lang={alternate}
+            >
+              {alternate === 'fr' ? 'Version française' : 'English version'}
+            </Link>
+          </p>
+        )}
       </header>
 
       <div className="legal__layout">
@@ -59,7 +84,7 @@ export default function LegalPage() {
             {others.map((entry) => (
               <li key={entry.handle}>
                 <Link
-                  to={`/legal/${entry.handle}`}
+                  to={`/legal/${entry.handle}${query}`}
                   aria-current={
                     entry.handle === document.handle ? 'page' : undefined
                   }
@@ -88,40 +113,43 @@ export default function LegalPage() {
   );
 }
 
-/** A value still to be filled in reads as "[à compléter]" — see app/data/legal.ts. */
-const PLACEHOLDER_PATTERN = /^\[.*\]$/;
+/**
+ * A value still to be filled in reads as "[à compléter]" (app/config/legal.ts).
+ * It is never shown: its field, paragraph or list line is left off the page.
+ */
+const PLACEHOLDER = /\[à compléter\]/;
+const isFilled = (text: string) => !PLACEHOLDER.test(text);
 
 function Section({section}: {section: LegalSection}) {
+  const list = section.list?.filter(isFilled) ?? [];
+  const fields = section.fields?.filter((field) => isFilled(field.value)) ?? [];
   return (
     <section className="legal__section">
       <h2>{section.heading}</h2>
-      {section.body.map((paragraph) => (
+      {section.body.filter(isFilled).map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
       ))}
-      {section.list && (
+      {list.length > 0 && (
         <ul className="legal__list">
-          {section.list.map((entry) => (
+          {list.map((entry) => (
             <li key={entry}>{entry}</li>
           ))}
         </ul>
       )}
-      {section.fields && (
+      {fields.length > 0 && (
         <dl className="legal__fields">
-          {section.fields.map((field) => {
-            const isPlaceholder = PLACEHOLDER_PATTERN.test(field.value);
-            return (
-              <div className="legal__field" key={field.label}>
-                <dt>{field.label}</dt>
-                <dd data-placeholder={isPlaceholder ? 'true' : undefined}>
-                  {field.href && !isPlaceholder ? (
-                    <a href={field.href}>{field.value}</a>
-                  ) : (
-                    field.value
-                  )}
-                </dd>
-              </div>
-            );
-          })}
+          {fields.map((field) => (
+            <div className="legal__field" key={field.label}>
+              <dt>{field.label}</dt>
+              <dd>
+                {field.href ? (
+                  <a href={field.href}>{field.value}</a>
+                ) : (
+                  field.value
+                )}
+              </dd>
+            </div>
+          ))}
         </dl>
       )}
       {section.cta && (

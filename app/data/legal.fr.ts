@@ -1,4 +1,13 @@
 import type {LegalDocument} from './legal';
+import {BRAND} from '~/config/brand';
+import {LEGAL, LEGAL_PLACEHOLDER} from '~/config/legal';
+
+/** Brand name, contact and company details — all from app/config. */
+const B = BRAND.name;
+const C = LEGAL.company;
+const EMAIL = C.email || BRAND.email || LEGAL_PLACEHOLDER;
+const MAILTO = EMAIL.startsWith('[') ? undefined : `mailto:${EMAIL}`;
+const RETURN_DAYS = LEGAL.returnDays;
 
 /**
  * The French versions of the store's legal and service documents.
@@ -20,13 +29,13 @@ export const LEGAL_DOCUMENTS_FR: LegalDocument[] = [
     title: 'conditions générales de vente',
     navLabel: 'conditions générales',
     intro:
-      'Les conditions dans lesquelles reda studio vous vend ses pièces, et les règles d’utilisation de ce site.',
-    updated: 'août 2026',
+      `Les conditions dans lesquelles ${B} vous vend ses pièces, et les règles d’utilisation de ce site.`,
+    updated: LEGAL.updated.fr,
     sections: [
       {
         heading: '1. qui nous sommes',
         body: [
-          `Dans les présentes conditions, « nous » et « reda studio » désignent la société qui exploite cette boutique, et « vous » désigne la personne qui passe commande ou consulte le site.`,
+          `Dans les présentes conditions, « nous » et « ${B} » désignent la société qui exploite cette boutique, et « vous » désigne la personne qui passe commande ou consulte le site.`,
           `Ces conditions s’appliquent à toute commande passée sur cette boutique. Passer commande vaut acceptation : merci de les lire avant d’acheter. Nous pouvons les modifier à tout moment ; la version applicable à votre commande est celle publiée au moment où vous la passez.`,
         ],
       },
@@ -69,7 +78,7 @@ export const LEGAL_DOCUMENTS_FR: LegalDocument[] = [
       {
         heading: '7. droit de rétractation et retours',
         body: [
-          `Si vous êtes consommateur dans l’Union européenne, vous disposez d’un droit légal de rétractation de quatorze jours à compter de la réception, sans avoir à motiver votre décision. Nous le portons commercialement à trente jours.`,
+          `Si vous êtes consommateur dans l’Union européenne, vous disposez d’un droit légal de rétractation de quatorze jours à compter de la réception, sans avoir à motiver votre décision. Nous le portons commercialement à ${RETURN_DAYS} jours.`,
           `Les modalités d’exercice et le déroulement du remboursement figurent dans notre politique de retours et remboursements, qui fait partie intégrante des présentes conditions. Rien dans cette politique ne réduit vos droits légaux.`,
         ],
       },
@@ -83,7 +92,7 @@ export const LEGAL_DOCUMENTS_FR: LegalDocument[] = [
       {
         heading: '9. propriété intellectuelle',
         body: [
-          `L’ensemble des éléments de ce site — le nom, le logo, les photographies, les créations, les textes et le code — appartient à reda studio ou est utilisé avec autorisation. Vous ne pouvez ni les copier, ni les reproduire, ni les exploiter commercialement sans notre accord écrit.`,
+          `L’ensemble des éléments de ce site — le nom, le logo, les photographies, les créations, les textes et le code — appartient à ${B} ou est utilisé avec autorisation. Vous ne pouvez ni les copier, ni les reproduire, ni les exploiter commercialement sans notre accord écrit.`,
           `Acheter un vêtement vous donne le vêtement. Cela ne vous accorde aucune licence pour en reproduire la création.`,
         ],
       },
@@ -104,7 +113,7 @@ export const LEGAL_DOCUMENTS_FR: LegalDocument[] = [
         heading: '12. réclamations et litiges',
         body: [
           `Écrivez-nous d’abord depuis la page contact de ce site. La plupart des situations se règlent ainsi.`,
-          `À défaut d’accord, vous pouvez recourir à la plateforme européenne de résolution des litiges en ligne (ec.europa.eu/consumers/odr) ou saisir gratuitement un médiateur de la consommation.`,
+          `À défaut d’accord, vous pouvez saisir gratuitement un médiateur de la consommation.`,
           `Les présentes conditions sont soumises au droit français. Si vous êtes consommateur, vous conservez le bénéfice des dispositions impératives du pays où vous résidez.`,
         ],
       },
@@ -116,30 +125,29 @@ export const LEGAL_DOCUMENTS_FR: LegalDocument[] = [
     title: 'politique de livraison',
     navLabel: 'livraison',
     intro: 'Comment et quand votre commande vous parvient.',
-    updated: 'août 2026',
+    updated: LEGAL.updated.fr,
     sections: [
       {
         heading: 'préparation',
         body: [
-          `Nous préparons et expédions toutes les commandes sous un à trois jours ouvrés. Les commandes passées le week-end ou un jour férié sont préparées le jour ouvré suivant.`,
+          `Nous préparons et expédions toutes les commandes sous ${LEGAL.shipping.preparation.fr}. Les commandes passées le week-end ou un jour férié sont préparées le jour ouvré suivant.`,
           `Pendant les drops et les périodes de soldes, la préparation peut prendre un peu plus de temps. Le cas échéant, nous l’indiquons sur le site plutôt que de vous laisser le découvrir devant un suivi qui n’avance pas.`,
         ],
       },
       {
         heading: 'délais de livraison',
         body: [`Une fois le colis parti, comptez :`],
-        list: [
-          'France — 48 heures, avec suivi',
-          'Belgique, Luxembourg, Allemagne, Espagne, Italie, Pays-Bas — 3 à 5 jours ouvrés',
-          'Reste de l’Union européenne — 4 à 7 jours ouvrés',
-          'Reste du monde — 7 à 14 jours ouvrés',
-        ],
+        list: LEGAL.shipping.zones.fr,
       },
       {
         heading: 'frais de livraison',
         body: [
           `Les frais sont calculés au moment du paiement, selon la destination et le poids du colis, et affichés intégralement avant le règlement.`,
-          `La livraison est offerte à partir de 150 € d’achat pour les commandes livrées en France.`,
+          ...(BRAND.freeShippingThreshold
+            ? [
+                `La livraison est offerte à partir de ${BRAND.freeShippingThreshold} € d’achat pour les commandes livrées en France.`,
+              ]
+            : []),
         ],
       },
       {
@@ -176,13 +184,13 @@ export const LEGAL_DOCUMENTS_FR: LegalDocument[] = [
     handle: 'returns',
     title: 'retours et remboursements',
     navLabel: 'retours et remboursements',
-    intro: 'Trente jours pour changer d’avis, et ce qui se passe ensuite.',
-    updated: 'août 2026',
+    intro: `${RETURN_DAYS} jours pour changer d’avis, et ce qui se passe ensuite.`,
+    updated: LEGAL.updated.fr,
     sections: [
       {
         heading: 'le délai',
         body: [
-          `Vous disposez de trente jours à compter de la réception de votre commande pour la retourner. C’est plus que les quatorze jours prévus par le droit européen, et cela ne remplace pas vos droits légaux : cela s’y ajoute.`,
+          `Vous disposez de ${RETURN_DAYS} jours à compter de la réception de votre commande pour la retourner. C’est plus que les quatorze jours prévus par le droit européen, et cela ne remplace pas vos droits légaux : cela s’y ajoute.`,
         ],
       },
       {
@@ -236,7 +244,7 @@ export const LEGAL_DOCUMENTS_FR: LegalDocument[] = [
     navLabel: 'confidentialité',
     intro:
       'Ce que nous collectons, pourquoi, et ce que vous pouvez nous demander à ce sujet.',
-    updated: 'août 2026',
+    updated: LEGAL.updated.fr,
     sections: [
       {
         heading: 'qui est responsable',
@@ -306,66 +314,52 @@ export const LEGAL_DOCUMENTS_FR: LegalDocument[] = [
     navLabel: 'mentions légales',
     intro:
       "L'éditeur du site, l'hébergement, le paiement, la propriété intellectuelle et les données personnelles.",
-    updated: 'août 2026',
+    updated: LEGAL.updated.fr,
     sections: [
       {
         heading: 'éditeur du site',
         body: [`Le présent site est édité par :`],
         fields: [
-          {label: 'Nom / raison sociale', value: 'Reda Studio'},
-          {label: 'Nom commercial', value: 'Reda Studio'},
-          {label: 'Forme juridique', value: 'Micro-entreprise'},
-          {label: 'Siège social', value: '52 Rue Rémy Dumoncel'},
-          {label: 'SIREN', value: '583 741 926'},
-          {label: 'SIRET', value: '583 741 926 00047'},
-          {
-            label: 'Numéro de TVA intracommunautaire',
-            value: 'FR 74 583741926',
-          },
-          {
-            label: 'Représentants légaux',
-            value: 'Alex Salvatico et Antoine Dubosque',
-          },
-          {
-            label: 'Contact',
-            value: 'redastudio.fr@gmail.com',
-            href: 'mailto:redastudio.fr@gmail.com',
-          },
-          {
-            label: 'Téléphone',
-            value: '06 50 39 83 10',
-            href: 'tel:+33650398310',
-          },
+          {label: 'Nom / raison sociale', value: C.name},
+          {label: 'Nom commercial', value: B},
+          {label: 'Forme juridique', value: C.form},
+          {label: 'Siège social', value: C.address},
+          {label: 'SIREN', value: C.siren},
+          {label: 'SIRET', value: C.siret},
+          {label: 'Numéro de TVA intracommunautaire', value: C.vat},
+          {label: 'Représentants légaux', value: C.representatives},
+          {label: 'Contact', value: EMAIL, href: MAILTO},
+          {label: 'Téléphone', value: C.phone},
         ],
       },
       {
         heading: 'hébergement',
         body: [
-          `Ce site est hébergé sur Shopify Oxygen, l'infrastructure d'hébergement fournie par Shopify International Limited, Victoria Buildings, 1–2 Haddington Road, Dublin 4, D04 XN32, Irlande.`,
+          `Ce site est hébergé par ${LEGAL.host.name}, ${LEGAL.host.address} (${LEGAL.host.website}).`,
           `La plateforme de commerce en ligne — prise de commande, paiement et gestion des expéditions — est fournie par Shopify Inc. et ses filiales.`,
         ],
       },
       {
         heading: 'paiement',
         body: [
-          `Les paiements effectués sur ce site sont traités de manière sécurisée par Shopify Payments. Reda Studio ne stocke ni ne traite directement les données de carte bancaire : elles sont transmises directement à ce prestataire de paiement.`,
+          `Les paiements effectués sur ce site sont traités de manière sécurisée par Shopify Payments. ${B} ne stocke ni ne traite directement les données de carte bancaire : elles sont transmises directement à ce prestataire de paiement.`,
         ],
       },
       {
         heading: 'propriété intellectuelle',
         body: [
-          `L'ensemble des éléments présents sur le site Reda Studio, notamment les textes, photographies, images, logos, graphismes, icônes, éléments visuels, produits et mise en page, est protégé par les dispositions applicables en matière de propriété intellectuelle.`,
+          `L'ensemble des éléments présents sur le site ${B}, notamment les textes, photographies, images, logos, graphismes, icônes, éléments visuels, produits et mise en page, est protégé par les dispositions applicables en matière de propriété intellectuelle.`,
           `Toute reproduction, représentation, modification, adaptation ou exploitation, totale ou partielle, de ces éléments sans autorisation préalable est interdite, sauf dans les cas prévus par la loi.`,
         ],
       },
       {
         heading: 'données personnelles',
         body: [
-          `Dans le cadre du fonctionnement du site, Reda Studio est amené à collecter et traiter certaines données personnelles, uniquement dans les cas suivants :`,
+          `Dans le cadre du fonctionnement du site, ${B} est amené à collecter et traiter certaines données personnelles, uniquement dans les cas suivants :`,
         ],
         list: [
           'commandes et livraison — nom, adresse, e-mail et téléphone, transmis à notre transporteur pour l’expédition',
-          'paiement — traité directement par Shopify Payments ; Reda Studio n’accède à aucune donnée bancaire',
+          `paiement — traité directement par Shopify Payments ; ${B} n’accède à aucune donnée bancaire`,
           'service client et avis clients — informations transmises via la page contact ou le formulaire d’avis, pour répondre à une demande ou publier un retour d’expérience',
           'newsletter et offres — e-mail ou numéro de téléphone laissés volontairement, pour l’envoi d’offres commerciales, uniquement avec le consentement de la personne concernée',
           'sécurité — données techniques nécessaires au bon fonctionnement du site et à la prévention des abus',
@@ -375,7 +369,7 @@ export const LEGAL_DOCUMENTS_FR: LegalDocument[] = [
         heading: 'données personnelles — vos droits',
         body: [
           `Ces données sont conservées le temps nécessaire à ces finalités, dans le respect du Règlement Général sur la Protection des Données (RGPD). Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation, d'opposition et de portabilité de vos données, ainsi que du droit de retirer à tout moment votre consentement aux communications marketing.`,
-          `Le détail complet — ce qui est collecté, pourquoi, combien de temps et avec qui c'est partagé — figure dans notre Politique de confidentialité. Pour exercer ces droits, écrivez-nous à redastudio.fr@gmail.com ou depuis la page contact.`,
+          `Le détail complet — ce qui est collecté, pourquoi, combien de temps et avec qui c'est partagé — figure dans notre Politique de confidentialité. Pour exercer ces droits, écrivez-nous à ${EMAIL} ou depuis la page contact.`,
         ],
       },
       {
@@ -389,31 +383,23 @@ export const LEGAL_DOCUMENTS_FR: LegalDocument[] = [
       {
         heading: 'responsabilité',
         body: [
-          `Reda Studio s'efforce de maintenir les informations présentes sur ce site aussi exactes et à jour que possible. Ces informations — notamment les produits, les prix et les délais — peuvent néanmoins évoluer sans préavis.`,
-          `Reda Studio ne saurait être tenu responsable des interruptions temporaires du site liées à la maintenance, à des causes techniques ou à des événements indépendants de sa volonté.`,
+          `${B} s'efforce de maintenir les informations présentes sur ce site aussi exactes et à jour que possible. Ces informations — notamment les produits, les prix et les délais — peuvent néanmoins évoluer sans préavis.`,
+          `${B} ne saurait être tenu responsable des interruptions temporaires du site liées à la maintenance, à des causes techniques ou à des événements indépendants de sa volonté.`,
         ],
       },
       {
-        heading: 'médiation et résolution des litiges en ligne',
+        heading: 'médiation',
         body: [
-          `Conformément à l'article L.612-1 du Code de la consommation, vous pouvez recourir gratuitement à un médiateur de la consommation en cas de litige. La Commission européenne met également à disposition une plateforme de résolution des litiges en ligne, accessible à l'adresse ec.europa.eu/consumers/odr.`,
+          `Conformément à l'article L.612-1 du Code de la consommation, vous pouvez recourir gratuitement à un médiateur de la consommation en cas de litige.`,
         ],
       },
       {
         heading: 'nous contacter',
         body: [`Une question sur ces mentions, une commande ou vos données ?`],
         fields: [
-          {
-            label: 'Email',
-            value: 'redastudio.fr@gmail.com',
-            href: 'mailto:redastudio.fr@gmail.com',
-          },
-          {
-            label: 'Téléphone',
-            value: '06 50 39 83 10',
-            href: 'tel:+33650398310',
-          },
-          {label: 'Adresse', value: '52 Rue Rémy Dumoncel'},
+          {label: 'Email', value: EMAIL, href: MAILTO},
+          {label: 'Téléphone', value: C.phone},
+          {label: 'Adresse', value: C.address},
         ],
         cta: {label: 'écrire depuis la page contact', to: '/contact'},
       },

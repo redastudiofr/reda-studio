@@ -18,6 +18,7 @@ import {
   CREATE_ADDRESS_MUTATION,
 } from '~/graphql/customer-account/CustomerAddressMutations';
 import {useT} from '~/lib/i18n';
+import {seoMeta} from '~/lib/seo';
 
 export type ActionResponse = {
   addressId?: string | null;
@@ -28,9 +29,8 @@ export type ActionResponse = {
   updatedAddress?: AddressFragment;
 };
 
-export const meta: Route.MetaFunction = () => {
-  return [{title: 'Addresses'}];
-};
+export const meta: Route.MetaFunction = () =>
+  seoMeta({title: 'addresses', noindex: true});
 
 export async function loader({context}: Route.LoaderArgs) {
   await context.customerAccount.handleAuthStatus();
@@ -258,6 +258,7 @@ export async function action({request, context}: Route.ActionArgs) {
 }
 
 export default function Addresses() {
+  const t = useT();
   const {customer} = useOutletContext<{customer: CustomerFragment}>();
   const {defaultAddress, addresses} = customer;
 
@@ -315,7 +316,9 @@ function NewAddressForm() {
             formMethod="POST"
             type="submit"
           >
-            {stateForMethod('POST') !== 'idle' ? t('account.creating') : t('account.create')}
+            {stateForMethod('POST') !== 'idle'
+              ? t('account.creating')
+              : t('account.create')}
           </button>
         </div>
       )}
@@ -345,14 +348,18 @@ function ExistingAddresses({
                 formMethod="PUT"
                 type="submit"
               >
-                {stateForMethod('PUT') !== 'idle' ? t('account.saving') : t('account.save')}
+                {stateForMethod('PUT') !== 'idle'
+                  ? t('account.saving')
+                  : t('account.save')}
               </button>
               <button
                 disabled={stateForMethod('DELETE') !== 'idle'}
                 formMethod="DELETE"
                 type="submit"
               >
-                {stateForMethod('DELETE') !== 'idle' ? t('account.deleting') : t('account.delete')}
+                {stateForMethod('DELETE') !== 'idle'
+                  ? t('account.deleting')
+                  : t('account.delete')}
               </button>
             </div>
           )}

@@ -1,11 +1,17 @@
-import {Form, Link, useActionData, useNavigation, useSearchParams} from 'react-router';
+import {
+  Form,
+  Link,
+  useActionData,
+  useNavigation,
+  useSearchParams,
+} from 'react-router';
 import type {Route} from './+types/reviews';
 import {sendNotificationEmail} from '~/lib/email';
 import {useT} from '~/lib/i18n';
+import {seoMeta} from '~/lib/seo';
 
-export const meta: Route.MetaFunction = () => {
-  return [{title: 'reda studio | write a review'}];
-};
+export const meta: Route.MetaFunction = () =>
+  seoMeta({title: 'write a review', path: '/reviews'});
 
 type ActionData = {
   ok: boolean;
@@ -21,7 +27,10 @@ const RATINGS = [5, 4, 3, 2, 1] as const;
  * only ever forwards the review by e-mail (see docs/store-notifications.md),
  * for a human to read and act on.
  */
-export async function action({request, context}: Route.ActionArgs): Promise<ActionData> {
+export async function action({
+  request,
+  context,
+}: Route.ActionArgs): Promise<ActionData> {
   const formData = await request.formData();
   const name = String(formData.get('name') || '').trim();
   const email = String(formData.get('email') || '').trim();
@@ -47,7 +56,11 @@ export async function action({request, context}: Route.ActionArgs): Promise<Acti
     .filter(Boolean)
     .join('\n');
 
-  const sent = await sendNotificationEmail({env: context.env, subject, text: body});
+  const sent = await sendNotificationEmail({
+    env: context.env,
+    subject,
+    text: body,
+  });
   return sent ? {ok: true} : {ok: false, error: 'unavailable'};
 }
 
@@ -71,10 +84,22 @@ export default function WriteAReview() {
       ) : (
         <Form method="post" className="contact-form" replace>
           <label htmlFor="review-name">{t('reviewForm.name')}</label>
-          <input id="review-name" name="name" type="text" required autoComplete="name" />
+          <input
+            id="review-name"
+            name="name"
+            type="text"
+            required
+            autoComplete="name"
+          />
 
           <label htmlFor="review-email">{t('reviewForm.email')}</label>
-          <input id="review-email" name="email" type="email" required autoComplete="email" />
+          <input
+            id="review-email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+          />
 
           <label htmlFor="review-rating">{t('reviewForm.rating')}</label>
           <select id="review-rating" name="rating" defaultValue="5" required>

@@ -19,14 +19,22 @@
  * codebase, not assumed. What could **not** be verified this way — the
  * registered company name, its legal form, its address, its SIREN/SIRET, its
  * VAT number, its phone number, who its legal representative is — is left as
- * a bracketed placeholder (`[à compléter]`) rather than guessed. The
- * renderer below gives placeholders a visibly different style specifically so
- * one can never be mistaken for real data. See docs/legal-pages.md for the
+ * a bracketed placeholder (`[à compléter]`) rather than guessed. The page
+ * never shows a placeholder: the line holding it is left off. See docs/legal-pages.md for the
  * complete list and what replaces each one.
  */
 
+import {BRAND} from '~/config/brand';
+import {LEGAL, LEGAL_PLACEHOLDER} from '~/config/legal';
 import type {Locale} from '~/lib/i18n';
 import {LEGAL_DOCUMENTS_FR} from './legal.fr';
+
+/** Brand name, contact and company details — all from app/config. */
+const B = BRAND.name;
+const C = LEGAL.company;
+const EMAIL = C.email || BRAND.email || LEGAL_PLACEHOLDER;
+const MAILTO = EMAIL.startsWith('[') ? undefined : `mailto:${EMAIL}`;
+const RETURN_DAYS = LEGAL.returnDays;
 
 export type LegalField = {
   label: string;
@@ -70,13 +78,13 @@ const LEGAL_DOCUMENTS_EN: LegalDocument[] = [
     title: 'terms & conditions',
     navLabel: 'terms & conditions',
     intro:
-      'The terms on which reda studio sells to you, and the rules for using this site.',
-    updated: 'August 2026',
+      `The terms on which ${B} sells to you, and the rules for using this site.`,
+    updated: LEGAL.updated.en,
     sections: [
       {
         heading: '1. who we are',
         body: [
-          `Throughout these terms, "we", "us" and "reda studio" refer to the company operating this store, and "you" refers to the person placing an order or browsing the site.`,
+          `Throughout these terms, "we", "us" and "${B}" refer to the company operating this store, and "you" refers to the person placing an order or browsing the site.`,
           `These terms apply to every order placed through this store. Placing an order means you accept them, so please read them before you buy. We may change them at any time; the version that governs your order is the one published when you place it.`,
         ],
       },
@@ -119,7 +127,7 @@ const LEGAL_DOCUMENTS_EN: LegalDocument[] = [
       {
         heading: '7. right of withdrawal and returns',
         body: [
-          `If you are a consumer in the European Union, you have a statutory right to withdraw from your purchase within fourteen days of receiving it, without giving a reason. We extend this to thirty days as a commercial gesture.`,
+          `If you are a consumer in the European Union, you have a statutory right to withdraw from your purchase within fourteen days of receiving it, without giving a reason. We extend this to ${RETURN_DAYS} days as a commercial gesture.`,
           `How to exercise it, and what happens to your refund, are set out in our Return & Refund Policy, which forms part of these terms. Nothing in that policy reduces your statutory rights.`,
         ],
       },
@@ -133,7 +141,7 @@ const LEGAL_DOCUMENTS_EN: LegalDocument[] = [
       {
         heading: '9. intellectual property',
         body: [
-          `Everything on this site — the name, the logo, the photographs, the garment designs, the texts and the code — belongs to reda studio or is used with permission. You may not copy, reproduce or reuse it commercially without our written agreement.`,
+          `Everything on this site — the name, the logo, the photographs, the garment designs, the texts and the code — belongs to ${B} or is used with permission. You may not copy, reproduce or reuse it commercially without our written agreement.`,
           `Buying a garment gives you the garment. It does not give you a licence to reproduce its design.`,
         ],
       },
@@ -154,7 +162,7 @@ const LEGAL_DOCUMENTS_EN: LegalDocument[] = [
         heading: '12. complaints and disputes',
         body: [
           `Write to us first, from the contact page on this site. Most things are settled that way.`,
-          `If we cannot agree, you may use the European Commission's online dispute resolution platform at ec.europa.eu/consumers/odr, or refer the matter to a consumer mediator, free of charge to you.`,
+          `If we cannot agree, you may refer the matter to a consumer mediator, free of charge to you.`,
           `These terms are governed by French law. If you are a consumer, you keep the protection of the mandatory rules of the country where you live.`,
         ],
       },
@@ -166,12 +174,12 @@ const LEGAL_DOCUMENTS_EN: LegalDocument[] = [
     title: 'shipping policy',
     navLabel: 'shipping',
     intro: 'How and when your order reaches you.',
-    updated: 'August 2026',
+    updated: LEGAL.updated.en,
     sections: [
       {
         heading: 'processing',
         body: [
-          `We process and ship all orders within one to three business days. Orders placed at the weekend or on a public holiday are prepared on the next business day.`,
+          `We process and ship all orders within ${LEGAL.shipping.preparation.en}. Orders placed at the weekend or on a public holiday are prepared on the next business day.`,
           `During drops and sale periods, preparation can take slightly longer. If it does, we say so on the site rather than letting you find out from a tracking page that has not moved.`,
         ],
       },
@@ -180,18 +188,17 @@ const LEGAL_DOCUMENTS_EN: LegalDocument[] = [
         body: [
           `Once your parcel leaves us, expect:`,
         ],
-        list: [
-          'France — 48 hours, tracked',
-          'Belgium, Luxembourg, Germany, Spain, Italy, Netherlands — 3 to 5 business days',
-          'Rest of the European Union — 4 to 7 business days',
-          'Rest of the world — 7 to 14 business days',
-        ],
+        list: LEGAL.shipping.zones.en,
       },
       {
         heading: 'shipping costs',
         body: [
           `Shipping is calculated at checkout from the destination and the weight of the parcel, and shown in full before you pay.`,
-          `Shipping is free on orders over €150 delivered within France.`,
+          ...(BRAND.freeShippingThreshold
+            ? [
+                `Shipping is free on orders over €${BRAND.freeShippingThreshold} delivered within France.`,
+              ]
+            : []),
         ],
       },
       {
@@ -228,13 +235,13 @@ const LEGAL_DOCUMENTS_EN: LegalDocument[] = [
     handle: 'returns',
     title: 'return & refund policy',
     navLabel: 'returns & refunds',
-    intro: 'Thirty days to change your mind, and what happens next.',
-    updated: 'August 2026',
+    intro: `${RETURN_DAYS} days to change your mind, and what happens next.`,
+    updated: LEGAL.updated.en,
     sections: [
       {
         heading: 'the window',
         body: [
-          `You have thirty days from the day you receive your order to return it. That is longer than the fourteen days EU law requires, and it does not replace your statutory rights — it adds to them.`,
+          `You have ${RETURN_DAYS} days from the day you receive your order to return it. That is longer than the fourteen days EU law requires, and it does not replace your statutory rights — it adds to them.`,
         ],
       },
       {
@@ -287,7 +294,7 @@ const LEGAL_DOCUMENTS_EN: LegalDocument[] = [
     title: 'privacy policy',
     navLabel: 'privacy',
     intro: 'What we collect, why, and what you can ask us to do about it.',
-    updated: 'August 2026',
+    updated: LEGAL.updated.en,
     sections: [
       {
         heading: 'who is responsible',
@@ -355,7 +362,7 @@ const LEGAL_DOCUMENTS_EN: LegalDocument[] = [
     navLabel: 'legal notice',
     intro:
       'Who publishes this site, where it is hosted, how payment works, and what happens to your data.',
-    updated: 'August 2026',
+    updated: LEGAL.updated.en,
     sections: [
       {
         heading: 'about this translation',
@@ -367,57 +374,46 @@ const LEGAL_DOCUMENTS_EN: LegalDocument[] = [
         heading: 'site publisher',
         body: [`This site is published by:`],
         fields: [
-          {label: 'Company name', value: 'Reda Studio'},
-          {label: 'Trading name', value: 'Reda Studio'},
-          {label: 'Legal form', value: 'Micro-entreprise (French sole trader)'},
-          {label: 'Registered office', value: '52 Rue Rémy Dumoncel'},
-          {label: 'SIREN', value: '583 741 926'},
-          {label: 'SIRET', value: '583 741 926 00047'},
-          {label: 'Intra-EU VAT number', value: 'FR 74 583741926'},
-          {
-            label: 'Legal representatives',
-            value: 'Alex Salvatico and Antoine Dubosque',
-          },
-          {
-            label: 'Contact',
-            value: 'redastudio.fr@gmail.com',
-            href: 'mailto:redastudio.fr@gmail.com',
-          },
-          {
-            label: 'Phone',
-            value: '06 50 39 83 10',
-            href: 'tel:+33650398310',
-          },
+          {label: 'Company name', value: C.name},
+          {label: 'Trading name', value: B},
+          {label: 'Legal form', value: C.form},
+          {label: 'Registered office', value: C.address},
+          {label: 'SIREN', value: C.siren},
+          {label: 'SIRET', value: C.siret},
+          {label: 'Intra-EU VAT number', value: C.vat},
+          {label: 'Legal representatives', value: C.representatives},
+          {label: 'Contact', value: EMAIL, href: MAILTO},
+          {label: 'Phone', value: C.phone},
         ],
       },
       {
         heading: 'hosting',
         body: [
-          `This site is hosted on Shopify Oxygen, the hosting infrastructure provided by Shopify International Limited, Victoria Buildings, 1–2 Haddington Road, Dublin 4, D04 XN32, Ireland.`,
+          `This site is hosted by ${LEGAL.host.name}, ${LEGAL.host.address} (${LEGAL.host.website}).`,
           `The commerce platform behind it — orders, payment and shipping management — is provided by Shopify Inc. and its subsidiaries.`,
         ],
       },
       {
         heading: 'payment',
         body: [
-          `Payments made on this site are processed securely by Shopify Payments. Reda Studio neither stores nor directly handles card details: they go straight to that payment provider.`,
+          `Payments made on this site are processed securely by Shopify Payments. ${B} neither stores nor directly handles card details: they go straight to that payment provider.`,
         ],
       },
       {
         heading: 'intellectual property',
         body: [
-          `Everything on the Reda Studio site — texts, photographs, images, logos, graphics, icons, visual elements, products and layout — is protected by applicable intellectual property law.`,
+          `Everything on the ${B} site — texts, photographs, images, logos, graphics, icons, visual elements, products and layout — is protected by applicable intellectual property law.`,
           `Reproducing, representing, modifying, adapting or exploiting any of it, in whole or in part, without prior authorisation is prohibited, except where the law allows.`,
         ],
       },
       {
         heading: 'personal data',
         body: [
-          `Running this site means Reda Studio collects and processes some personal data, in these cases only:`,
+          `Running this site means ${B} collects and processes some personal data, in these cases only:`,
         ],
         list: [
           'orders and delivery — name, address, email and phone, passed to our carrier for shipping',
-          'payment — handled directly by Shopify Payments; Reda Studio never sees any banking data',
+          `payment — handled directly by Shopify Payments; ${B} never sees any banking data`,
           'customer service and reviews — what you send through the contact page or the review form, to answer you or publish your feedback',
           'newsletter and offers — the email address or phone number you chose to leave, to send commercial offers, with your consent only',
           'security — technical data needed to keep the site working and prevent abuse',
@@ -427,7 +423,7 @@ const LEGAL_DOCUMENTS_EN: LegalDocument[] = [
         heading: 'personal data — your rights',
         body: [
           `This data is kept for as long as those purposes require, in line with the General Data Protection Regulation (GDPR). You have the right to access, correct, erase, restrict, object to and port your data, and to withdraw your consent to marketing at any time.`,
-          `The full detail — what is collected, why, for how long and with whom it is shared — is in our Privacy Policy. To exercise these rights, write to redastudio.fr@gmail.com or use the contact page.`,
+          `The full detail — what is collected, why, for how long and with whom it is shared — is in our Privacy Policy. To exercise these rights, write to ${EMAIL} or use the contact page.`,
         ],
       },
       {
@@ -441,31 +437,23 @@ const LEGAL_DOCUMENTS_EN: LegalDocument[] = [
       {
         heading: 'liability',
         body: [
-          `Reda Studio works to keep the information on this site as accurate and current as possible. That information — products, prices and lead times in particular — may nonetheless change without notice.`,
-          `Reda Studio cannot be held liable for temporary interruptions of the site caused by maintenance, technical issues or events beyond its control.`,
+          `${B} works to keep the information on this site as accurate and current as possible. That information — products, prices and lead times in particular — may nonetheless change without notice.`,
+          `${B} cannot be held liable for temporary interruptions of the site caused by maintenance, technical issues or events beyond its control.`,
         ],
       },
       {
-        heading: 'mediation and online dispute resolution',
+        heading: 'mediation',
         body: [
-          `Under article L.612-1 of the French Consumer Code, you may refer a dispute to a consumer mediator free of charge. The European Commission also provides an online dispute resolution platform at ec.europa.eu/consumers/odr.`,
+          `Under article L.612-1 of the French Consumer Code, you may refer a dispute to a consumer mediator free of charge.`,
         ],
       },
       {
         heading: 'contact us',
         body: [`A question about this notice, an order or your data?`],
         fields: [
-          {
-            label: 'Email',
-            value: 'redastudio.fr@gmail.com',
-            href: 'mailto:redastudio.fr@gmail.com',
-          },
-          {
-            label: 'Phone',
-            value: '06 50 39 83 10',
-            href: 'tel:+33650398310',
-          },
-          {label: 'Address', value: '52 Rue Rémy Dumoncel'},
+          {label: 'Email', value: EMAIL, href: MAILTO},
+          {label: 'Phone', value: C.phone},
+          {label: 'Address', value: C.address},
         ],
         cta: {label: 'write from the contact page', to: '/contact'},
       },

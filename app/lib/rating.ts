@@ -44,7 +44,8 @@ export function parseRating(
   value = Math.round(Math.max(0, Math.min(5, value)) * 10) / 10;
 
   const rawCount = Number(countField?.value);
-  const count = Number.isFinite(rawCount) && rawCount > 0 ? Math.round(rawCount) : null;
+  const count =
+    Number.isFinite(rawCount) && rawCount > 0 ? Math.round(rawCount) : null;
 
   return {value, count};
 }

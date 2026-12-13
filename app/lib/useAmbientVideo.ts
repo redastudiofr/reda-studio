@@ -63,7 +63,8 @@ export function useAmbientVideo(videoRef: RefObject<HTMLVideoElement | null>) {
         webkitDisplayingFullscreen?: boolean;
       };
       try {
-        if (document.fullscreenElement === video) void document.exitFullscreen();
+        if (document.fullscreenElement === video)
+          void document.exitFullscreen();
         if (player.webkitDisplayingFullscreen) player.webkitExitFullscreen?.();
       } catch {
         // Nothing to do: a browser that refuses to leave full screen is not

@@ -27,7 +27,11 @@ export function PaginatedResourceSection<NodesType>({
         return (
           <div>
             <PreviousLink className="pagination-link">
-              {isLoading ? t('common.loading') : <span>{t('common.previous')}</span>}
+              {isLoading ? (
+                t('common.loading')
+              ) : (
+                <span>{t('common.previous')}</span>
+              )}
             </PreviousLink>
             {resourcesClassName ? (
               <div
@@ -41,7 +45,11 @@ export function PaginatedResourceSection<NodesType>({
               resourcesMarkup
             )}
             <NextLink className="pagination-link">
-              {isLoading ? t('common.loading') : <span>{t('common.loadMore')}</span>}
+              {isLoading ? (
+                t('common.loading')
+              ) : (
+                <span>{t('common.loadMore')}</span>
+              )}
             </NextLink>
           </div>
         );

@@ -12,7 +12,7 @@
  * Refusing is therefore a real option with a real effect, and it is also what
  * a visitor who answers nothing at all gets.
  */
-export const CONSENT_COOKIE = 'reda_cookie_consent';
+export const CONSENT_COOKIE = 'hs_cookie_consent';
 export const CONSENT_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 export type ConsentChoice = 'all' | 'essential';

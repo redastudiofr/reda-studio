@@ -98,94 +98,7 @@
   color: var(--color-paper);
 }
 
-/*
-* Shiny buttons (see ShinyButton.tsx).
-*
-* framer-motion animates `--x` from 100% to -100% on a loop; both layers below
-* are positioned off it, so the highlight sweeps across the surface and along
-* the edge together. `--shine` is the RGB triplet of the highlight: white on
-* the solid black button, ink on the outlined one — and back to white when the
-* outlined button inverts on hover.
-*/
-.btn--shiny {
-  --shine: 255 255 255;
-  --shine-face: 60%;
-  --shine-edge: 80%;
-
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-
-/* On the outlined button the sweep is dark instead of light, and much fainter:
-   at the same strength a black band on white reads as a smudge, not a shine. */
-.btn--outline.btn--shiny {
-  --shine: 17 17 17;
-  --shine-face: 14%;
-  --shine-edge: 26%;
-}
-
-/* …until it inverts on hover, where the light sweep works again. */
-.btn--outline.btn--shiny:hover:not(:disabled) {
-  --shine: 255 255 255;
-  --shine-face: 60%;
-  --shine-edge: 80%;
-}
-
-/* Surface sweep: a diagonal band of light. */
-.btn__shine {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(
-    -75deg,
-    transparent calc(var(--x) + 14%),
-    rgb(var(--shine) / var(--shine-face)) calc(var(--x) + 27%),
-    transparent calc(var(--x) + 40%)
-  );
-}
-
-/*
-* Edge sweep: the same gradient, masked down to the 1px border.
-*
-* The `-webkit-` pair is not decoration. Safari only shipped the unprefixed
-* `mask-composite` in 18.2; without the prefixed fallback, older Safari
-* ignores the exclusion and paints the whole rectangle, washing the button out
-* instead of tracing its edge.
-*/
-.btn__shine--edge {
-  padding: 1px;
-  background: linear-gradient(
-    -75deg,
-    rgb(var(--shine) / 8%) calc(var(--x) + 20%),
-    rgb(var(--shine) / var(--shine-edge)) calc(var(--x) + 25%),
-    rgb(var(--shine) / 8%) calc(var(--x) + 100%)
-  );
-  -webkit-mask:
-    linear-gradient(#000, #000) content-box,
-    linear-gradient(#000, #000);
-  mask:
-    linear-gradient(#000, #000) content-box,
-    linear-gradient(#000, #000);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-}
-
-/* Above both layers, so the label never gets washed out by the sweep. */
-.btn__label {
-  position: relative;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
 /* A button that can't be pressed shouldn't be inviting a press. */
-.btn--shiny:disabled .btn__shine {
-  display: none;
-}
 
 .badge-sale {
   position: absolute;
@@ -222,11 +135,6 @@
   opacity: 0.45;
 }
 
-/*
-* --------------------------------------------------
-* Header
-* --------------------------------------------------
-*/
 /* Three tracks: the side columns share the leftover space equally, so the
    centre column — the wordmark — lands on the true middle of the header. */
 .site-header {
@@ -269,7 +177,7 @@
 }
 
 /* Only ever active on the homepage while the hero is in view (see
-   AnimatedHero's IntersectionObserver) — glass look matching the hero's own
+   the Hero component's IntersectionObserver) — glass look matching the hero's own
    CTA buttons, white text/icons so they stay legible over the photo. */
 .site-header--transparent {
   background: rgba(255, 255, 255, 0.1);
@@ -317,8 +225,8 @@
   width: 9.25rem;
   height: 1.25rem;
   background-color: currentColor;
-  -webkit-mask: url('/images/logo-wordmark.png') center / contain no-repeat;
-  mask: url('/images/logo-wordmark.png') center / contain no-repeat;
+  -webkit-mask: var(--brand-wordmark) center / contain no-repeat;
+  mask: var(--brand-wordmark) center / contain no-repeat;
   transition: opacity 200ms var(--ease-out-soft);
 }
 
@@ -539,11 +447,6 @@
 }
 
 /*
-* --------------------------------------------------
-* Pop-up de bienvenue (offre -10%)
-* --------------------------------------------------
-*/
-/*
 * Reserve the scrollbar's column permanently.
 *
 * This is the first line of defence against the site changing width, and it
@@ -573,312 +476,6 @@ html {
 
 .is-scroll-locked .site-header {
   right: var(--scrollbar-lock, 0px);
-}
-
-.popup-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.25rem;
-  background: rgba(0, 0, 0, 0.6);
-  animation: popup-fade-in 300ms var(--ease-out-soft);
-}
-
-.popup-overlay__close-outside {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  background: transparent;
-  border: none;
-  cursor: default;
-  padding: 0;
-}
-
-@keyframes popup-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.popup {
-  position: relative;
-  z-index: 1;
-  background: var(--color-ink);
-  color: var(--color-paper);
-  width: min(760px, 100%);
-  max-height: 92vh;
-  overflow-y: auto;
-  display: grid;
-  grid-template-columns: 1fr;
-  animation: popup-rise-in 380ms var(--ease-out-soft);
-}
-
-@keyframes popup-rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@media (min-width: 40em) {
-  .popup {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-/* A dialog with no lifestyle image (e.g. PreorderForm) — single column at
-   every width, and narrower, so it reads as a form, not a half-empty
-   two-column card. */
-.popup--compact {
-  width: min(28rem, 100%);
-}
-
-@media (min-width: 40em) {
-  .popup--compact {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* A dark disc, not a light one: the X sits over the photo, and on a bright
-   picture a translucent white circle with a white cross all but vanished. */
-.popup__close {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  z-index: 2;
-  background: rgba(17, 17, 17, 0.72);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 999px;
-  /* 44px: the minimum comfortable touch target. */
-  width: 2.75rem;
-  height: 2.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: var(--color-paper);
-  transition: background 200ms var(--ease-out-soft);
-}
-
-.popup__close:hover {
-  background: rgba(17, 17, 17, 0.9);
-}
-
-.popup__media {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  background: #111;
-  overflow: hidden;
-}
-
-@media (min-width: 40em) {
-  .popup__media {
-    aspect-ratio: auto;
-  }
-}
-
-.popup__media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 20%;
-}
-
-.popup__body {
-  padding: 2rem 1.5rem;
-  display: flex;
-  flex-direction: column;
-  /* Reserves the height of the sign-up form so the dialog doesn't shrink when
-     the promo code replaces it — submitting must not resize anything either.
-     Above 48em the portrait visual already sets the height, so this never
-     comes into play there. */
-  min-height: 22rem;
-  justify-content: center;
-  gap: 0.9rem;
-}
-
-/* Below ~360px the headline and the fine print each take an extra line, so the
-   form state grows past the reserve above. */
-@media (max-width: 22.5em) {
-  .popup__body {
-    min-height: 23.5rem;
-  }
-}
-
-@media (min-width: 48em) {
-  .popup__body {
-    padding: 2.5rem;
-    /* Le visuel portrait dicte la hauteur : on centre le formulaire au lieu
-       de le laisser collé en haut d'une colonne beaucoup plus haute. */
-    justify-content: center;
-  }
-}
-
-.popup__body h2 {
-  font-size: 1.15rem;
-  text-transform: none;
-}
-
-.popup__text {
-  font-size: 0.8rem;
-  line-height: 1.7;
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.popup__form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin-top: 0.25rem;
-}
-
-.popup__form input {
-  /* 16px, not less: iOS Safari zooms the whole page into any field smaller
-     than that when it gets focus. */
-  font-size: 16px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: var(--color-paper);
-  padding: 0.85rem 1rem;
-  border-radius: 4px;
-}
-
-.popup__form input::placeholder {
-  color: rgba(255, 255, 255, 0.45);
-}
-
-/* A labelled field (PreorderForm asks for two) — the newsletter pop-up's
-   single input never needed a visible label, so this builds on top of
-   .popup__form rather than replacing it. */
-.popup__field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.popup__field-label {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: rgba(255, 255, 255, 0.55);
-}
-
-.popup__form .btn {
-  background: var(--color-paper);
-  color: var(--color-ink);
-  border-color: var(--color-paper);
-}
-
-.popup__form .btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.85);
-  color: var(--color-ink);
-}
-
-.popup__fineprint {
-  font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.45);
-}
-
-.popup__code {
-  margin-top: 0.5rem;
-  padding: 1.5rem;
-  text-align: center;
-  border: 1px dashed rgba(255, 255, 255, 0.35);
-  border-radius: 6px;
-  animation: popup-code-reveal 480ms var(--ease-out-soft);
-}
-
-@keyframes popup-code-reveal {
-  from {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.popup__code-label {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: rgba(255, 255, 255, 0.55);
-}
-
-.popup__code-value {
-  margin-top: 0.5rem;
-  font-size: 1.6rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-
-.popup__code-hint {
-  margin-top: 0.5rem;
-  font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.5);
-}
-
-.popup__code-value {
-  user-select: all;
-  -webkit-user-select: all;
-}
-
-.popup__code-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  margin-top: 1.1rem;
-}
-
-.popup__copy {
-  min-width: 10rem;
-  padding: 0.75rem 1.2rem;
-  border: 1px solid var(--color-paper);
-  border-radius: 2px;
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  cursor: pointer;
-  transition: background 200ms var(--ease-out-soft);
-}
-
-.popup__copy:hover {
-  background: rgba(255, 255, 255, 0.85);
-}
-
-.popup__copy:focus-visible,
-.popup__apply:focus-visible {
-  outline: 2px solid var(--color-paper);
-  outline-offset: 3px;
-}
-
-.popup__apply {
-  padding: 0.75rem 0.25rem;
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--color-paper);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 /*
@@ -959,13 +556,6 @@ html {
   background: var(--color-paper);
 }
 
-/*
-* --------------------------------------------------
-* Révélation au scroll
-* --------------------------------------------------
-*/
-/* Shorter and shallower than it was (650ms / 14px): sections should settle
-   into place, not travel. */
 /* Hidden only while JavaScript is actually running: the `js` class is set
    by an inline script in root.tsx before the page paints. A script that never
    ran, or hydration that failed, used to leave these sections — whole rows of
@@ -992,19 +582,6 @@ html {
   transition: none;
 }
 
-/*
- * Opening animation — mobile only.
- *
- * The page settles in instead of appearing all at once: the header first,
- * then the content just behind it, while the hero runs its own staggered
- * entrance (see AnimatedHero). It is CSS on elements that are in the HTML
- * already, so nothing is delayed waiting for JavaScript and the load itself
- * is no slower; sections further down keep fading in as they are scrolled
- * to, exactly as before.
- *
- * Deliberately short and shallow — 8px of travel — so it reads as the page
- * arriving, not as an effect.
- */
 /*
  * Movement only, never opacity.
  *
@@ -1078,18 +655,6 @@ html {
   height: 100%;
 }
 
-/* The mobile shot is a 3:4 portrait and the hero is taller than that, so
-   `cover` trims the sides rather than the top and bottom. The subject stands
-   just left of centre, hence 45% rather than 50%: it keeps him in frame on
-   the narrowest phones, where the trim is deepest.
-
-   There is exactly one of these in the document — the shop asked for this
-   photo only, so there is no second shot to swap in and nothing to fade. */
-.hero__img--mobile {
-  object-fit: cover;
-  object-position: 45% 50%;
-}
-
 /*
  * The scrim that keeps the hero caption readable.
  *
@@ -1112,42 +677,6 @@ html {
   );
 }
 
-.hero__img--desktop {
-  display: none;
-}
-
-/* Note Trustpilot au-dessus de « nouvelle collection » : en petit, l'image
-   (fond transparent) porte son propre texte blanc. Les deux fichiers sont
-   rognés au plus près, la largeur suffit à fixer la taille. */
-.hero__badge {
-  display: block;
-  margin-bottom: 0.875rem;
-}
-.hero__badge img {
-  display: block;
-  width: 18rem;
-  height: auto;
-}
-@media (min-width: 48em) {
-  .hero__badge img {
-    width: 32rem;
-  }
-}
-
-@media (min-width: 48em) {
-  .hero__img--mobile {
-    display: none;
-  }
-  .hero__img--desktop {
-    display: block;
-    object-fit: cover;
-    /* Recadré par le bas plutôt qu'au centre : sur la photo de Milan, les
-       pieds touchent le bord inférieur, et le haut passe de toute façon sous
-       l'en-tête. */
-    object-position: 50% 80%;
-  }
-}
-
 /* Hero CTA text ("découvrir" / "notre histoire").
    These are <a> elements, so Tailwind's `text-white` can't be relied on:
    that utility lives in `@layer utilities`, while reset.css's
@@ -1162,83 +691,17 @@ html {
   text-decoration: none;
 }
 
-/* Entrance for the hero image + caption is now driven by framer-motion in
-   AnimatedHero.tsx (staggered fade/slide), not CSS keyframes — kept the
-   plain hero/hero__media/hero__img layout rules above since AnimatedHero
-   still uses them for image sizing and object-fit/position. */
-
 /*
 * --------------------------------------------------
 * Rangée / grille produits
 * --------------------------------------------------
 */
-.product-row {
-  padding: 1.25rem 1rem 0;
-}
-
-@media (min-width: 48em) {
-  .product-row {
-    padding: 1.5rem 1.5rem 0;
-  }
-}
-
-.product-row__track {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 72%;
-  gap: 1rem;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  padding-bottom: 0.5rem;
-}
-
-.product-row__track::-webkit-scrollbar {
-  display: none;
-}
-
-.product-row__track > * {
-  scroll-snap-align: start;
-}
-
-@media (min-width: 48em) {
-  .product-row__track {
-    grid-auto-columns: 30%;
-  }
-}
-
-@media (min-width: 64em) {
-  .product-row__track {
-    grid-auto-columns: 23.5%;
-  }
-}
 
 .product-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 0.5rem 0.4rem;
   padding: 0.75rem;
-}
-
-/* The homepage catalogue only, and only on mobile: the first sixteen cards
-   show up front and the rest wait behind "view more".
-   .product-grid--capped is what limits it to that one grid — the same
-   .product-grid class dresses every collection page, where there is no
-   "view more" button, so an unscoped rule left every product past the
-   sixteenth invisible there with no way to reach it.
-   Keep the 17 in step with MOBILE_INITIAL_PRODUCT_COUNT in
-   app/routes/_index.tsx; nth-child can't read a custom property, so this is
-   the one number that lives in two files. A card re-entering via
-   .product-grid--expanded restarts its animation — see @keyframes
-   product-reveal. */
-@media (max-width: 47.99em) {
-  .product-grid--capped:not(.product-grid--expanded) > *:nth-child(n + 17) {
-    display: none;
-  }
-
-  .product-grid--capped.product-grid--expanded > *:nth-child(n + 17) {
-    animation: product-reveal 480ms var(--ease-out-soft) both;
-  }
 }
 
 /* Movement only — same reason as @keyframes app-enter: these keyframes carry
@@ -1250,86 +713,6 @@ html {
   }
   to {
     transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .product-grid--capped.product-grid--expanded > *:nth-child(n + 13) {
-    animation: none;
-  }
-}
-
-.view-more-mobile {
-  display: block;
-  width: calc(100% - 1.5rem);
-  margin: 0.75rem auto 0;
-  padding: 0.95rem 1.5rem;
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  text-align: center;
-  background: var(--color-paper);
-  color: var(--color-ink);
-  border: 1px solid var(--color-ink);
-  border-radius: 2px;
-  cursor: pointer;
-  transition:
-    background-color 260ms var(--ease-out-soft),
-    color 260ms var(--ease-out-soft),
-    box-shadow 260ms var(--ease-out-soft);
-}
-
-/*
- * The fill arrives as a wipe from the left rather than a colour swap — a
- * gradient twice the button's width, slid into place. It reads as a
- * deliberate movement while staying a single 320ms transition on one
- * property, which is as light as this can be.
- */
-.view-more-mobile {
-  background-image: linear-gradient(
-    to right,
-    var(--color-ink) 0 50%,
-    var(--color-paper) 50% 100%
-  );
-  background-size: 200% 100%;
-  background-position: 100% 0;
-  transition:
-    background-position 320ms var(--ease-out-soft),
-    color 260ms var(--ease-out-soft),
-    box-shadow 260ms var(--ease-out-soft),
-    transform 200ms var(--ease-out-soft);
-}
-
-.view-more-mobile:hover {
-  background-position: 0 0;
-  color: var(--color-paper);
-  box-shadow: var(--shadow-sm);
-}
-
-/* Presses in rather than just losing its shadow, so a tap on a phone —
-   where there is no hover to see — still answers. */
-.view-more-mobile:active {
-  background-position: 0 0;
-  color: var(--color-paper);
-  transform: scale(0.985);
-  box-shadow: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .view-more-mobile {
-    transition: none;
-  }
-}
-
-.view-more-mobile:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
-}
-
-@media (min-width: 48em) {
-  .view-more-mobile {
-    display: none;
   }
 }
 
@@ -1585,47 +968,26 @@ html {
 }
 
 /*
-* Nom de la collection : dans une pastille noire, texte blanc. Posé à même la
-* photo, le nom se perdait sur les images claires comme sur les sombres ; la
-* pastille le rend lisible sur n'importe laquelle, et reprend l'étiquette des
-* collections qui ferment la fiche produit. Elle s'inverse au survol de la
-* tuile, comme les boutons du site.
+* Nom de la collection : encre noire posée directement sur la photo, sans
+* pastille. Le halo clair est un text-shadow, pas un fond : il décolle les
+* lettres des zones sombres de l'image sans ajouter de bloc opaque.
 */
 .collections-slider__label {
   position: absolute;
-  left: 0.75rem;
-  bottom: 0.75rem;
-  max-width: calc(100% - 1.5rem);
-  padding: 0.55rem 0.9rem;
-  font-size: 0.68rem;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-paper);
-  background: var(--color-ink);
-  border-radius: 4px;
+  left: 0.9rem;
+  bottom: 0.9rem;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 0.8rem;
+  text-transform: lowercase;
+  letter-spacing: 0.03em;
+  text-shadow:
+    0 0 6px rgba(255, 255, 255, 0.85),
+    0 0 2px rgba(255, 255, 255, 0.95);
+  max-width: calc(100% - 1.8rem);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition:
-    background 200ms var(--ease-out-soft),
-    color 200ms var(--ease-out-soft);
-}
-
-.collections-slider__tile:hover .collections-slider__label,
-.collections-slider__tile:focus-visible .collections-slider__label {
-  color: var(--color-ink);
-  background: var(--color-paper);
-}
-
-@media (min-width: 48em) {
-  .collections-slider__label {
-    left: 1rem;
-    bottom: 1rem;
-    padding: 0.65rem 1.05rem;
-    font-size: 0.72rem;
-  }
 }
 
 /*
@@ -1725,7 +1087,9 @@ html {
   justify-content: center;
   background: rgba(255, 255, 255, 0.08);
   color: var(--color-paper);
-  transition: background 250ms var(--ease-out-soft), transform 250ms var(--ease-out-soft);
+  transition:
+    background 250ms var(--ease-out-soft),
+    transform 250ms var(--ease-out-soft);
 }
 
 .big-faq__item--open .big-faq__icon {
@@ -1809,189 +1173,6 @@ html {
 }
 
 /*
-* --------------------------------------------------
-* Avis clients (ReviewsSection) — trois rangées défilées à la main
-* --------------------------------------------------
-*
-* Plus de défilement automatique : chaque rangée est un simple conteneur à
-* débordement horizontal, avec l'accrochage et le glisser-déposer partagés
-* par tous les rails du site (useHorizontalRail). Sur téléphone, le geste est
-* celui du navigateur — inertie, verrouillage d'axe — donc il n'entre jamais
-* en conflit avec le défilement vertical de la page.
-*/
-.reviews {
-  padding: 3.5rem 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-}
-
-.reviews__head {
-  text-align: center;
-  max-width: 46rem;
-  margin: 0 auto;
-  padding: 0 1rem;
-}
-
-.reviews__title {
-  font-size: var(--section-title-size);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-  text-transform: lowercase;
-}
-
-.reviews__subtitle {
-  margin-top: 0.9rem;
-  font-size: 0.88rem;
-  line-height: 1.65;
-  color: var(--color-muted);
-}
-
-.reviews__rows {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.reviews-row {
-  display: flex;
-  gap: 0.6rem;
-  overflow-x: auto;
-  /* Le doigt ne fait que du gauche-droite ici : pan-x interdit au geste
-     vertical de partir en défilement, donc les cartes ne bougent jamais de
-     haut en bas. Hors de cette bande, la page défile normalement. */
-  touch-action: pan-x;
-  /* Le geste s'arrête au bord de la rangée : il ne déclenche pas le retour
-     arrière du navigateur et ne fait pas défiler la page. */
-  overscroll-behavior-x: contain;
-  /* Aucune aimantation : la rangée avance en continu, un point d'ancrage la
-     rappellerait en arrière à chaque pas. */
-  scroll-snap-type: none;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  /* Marge intérieure plutôt que débord négatif : la rangée ne peut pas
-     dépasser du viewport, donc la page ne défile jamais horizontalement. */
-  padding-inline: 1.25rem;
-  cursor: grab;
-}
-
-.reviews-row:active {
-  cursor: grabbing;
-}
-
-.reviews-row::-webkit-scrollbar {
-  display: none;
-}
-
-/* Le conteneur porte la largeur, la carte le remplit : la boucle rend trois
-   copies de la rangée, et seules les copies changent, pas la carte. */
-.reviews-row__item {
-  flex: 0 0 88%;
-  min-width: 0;
-  display: flex;
-}
-
-/*
-* Net au centre, estompé sur les côtés.
-*
-* `--soft` va de 0 à 1 et vient de useCenterFocus, image par image : 0 pour
-* l'avis le plus au centre — toujours, quelle que soit la position de la
-* rangée — et d'autant plus près de 1 que la carte est loin derrière lui.
-*
-* Le flou reste faible et l'opacité ne descend qu'à 0,8 : les avis voisins
-* doivent rester reconnaissables comme des avis, avec leurs étoiles et un nom
-* lisibles du coin de l'œil. Les effacer ferait croire que la rangée s'arrête
-* là.
-*
-* L'attribut n'existe que sur les cartes estompées : la carte centrale ne
-* porte aucun filtre du tout, donc aucun calque, donc un texte rendu
-* exactement comme le reste de la page. Pas de transition non plus — la valeur
-* change déjà en continu, une transition ne ferait que la faire trainer
-* derrière le mouvement.
-*/
-.reviews-row__item[data-soft] {
-  filter: blur(calc(var(--soft, 0) * 1.6px));
-  opacity: calc(1 - var(--soft, 0) * 0.2);
-}
-
-.review-card {
-  flex: 1;
-  min-width: 0;
-  /* Des cartes plus grandes, pas un texte plus gros : c'est la carte qui
-     grandit — sa largeur, son intérieur et sa hauteur minimale — pendant que
-     les tailles de texte ne bougent pas d'un pixel. */
-  min-height: 12rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  padding: 1.35rem 1.45rem;
-  background: var(--color-paper);
-  border: 1px solid var(--color-line);
-  border-radius: 4px;
-}
-
-/* Les étoiles et le nom sur la même ligne, en tête de carte. */
-.review-card__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.review-card__stars {
-  color: var(--color-ink);
-}
-
-.review-card__text {
-  font-size: 0.85rem;
-  line-height: 1.6;
-}
-
-.review-card__name {
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.review-card__meta {
-  margin-top: auto;
-  padding-top: 0.35rem;
-  font-size: 0.66rem;
-  color: var(--color-muted);
-}
-
-/* Les flèches restent à l'intérieur : posées à -1.25rem par défaut, elles
-   dépasseraient de cette section pleine largeur et donneraient 20px de
-   défilement horizontal à toute la page. */
-.reviews .rail-arrow--prev {
-  left: 0.25rem;
-}
-
-.reviews .rail-arrow--next {
-  right: 0.25rem;
-}
-
-/* Sous les rangées, pas au-dessus : inviter à en écrire un se lit mieux
-   après avoir vu ceux qui existent. */
-.reviews__cta {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.9rem;
-  text-align: center;
-  padding: 0 1rem;
-}
-
-.reviews__cta p {
-  font-size: 0.85rem;
-  color: var(--color-muted);
-}
-
-/*
 * Apparition : les cartes arrivent légèrement floues et se précisent.
 *
 * Le flou est porté par les cartes, pas par la rangée, et la rangée elle-même
@@ -2004,98 +1185,6 @@ html {
 .js .rail-wrap.reveal:not(.reveal--visible) {
   opacity: 1;
   transform: none;
-}
-
-.js .rail-wrap.reveal:not(.reveal--visible) .review-card {
-  opacity: 0;
-  filter: blur(10px);
-}
-
-/* Sur téléphone comme sur grand écran : le flou n'est pas conditionné à la
-   taille d'écran, seulement au réglage « moins d'animations ». */
-
-.rail-wrap.reveal .review-card {
-  transition:
-    opacity 520ms var(--ease-out-soft),
-    filter 520ms var(--ease-out-soft);
-}
-
-/* Les premières cartes se précisent l'une après l'autre ; au-delà de la
-   quatrième elles partagent le même retard, personne ne les voit arriver. */
-.rail-wrap.reveal .reviews-row__item:nth-child(2) .review-card {
-  transition-delay: 70ms;
-}
-
-.rail-wrap.reveal .reviews-row__item:nth-child(3) .review-card {
-  transition-delay: 140ms;
-}
-
-.rail-wrap.reveal .reviews-row__item:nth-child(4) .review-card {
-  transition-delay: 210ms;
-}
-
-.rail-wrap.reveal .reviews-row__item:nth-child(n + 5) .review-card {
-  transition-delay: 260ms;
-}
-
-/* Filet de sécurité de Reveal : affichage immédiat, sans flou ni transition. */
-.rail-wrap.reveal--instant .review-card {
-  transition: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .js .rail-wrap.reveal:not(.reveal--visible) .review-card {
-    opacity: 1;
-    filter: none;
-  }
-
-  .reviews-row__item[data-soft] {
-    filter: none;
-    opacity: 1;
-  }
-
-  .rail-wrap.reveal .review-card {
-    transition: none;
-  }
-}
-
-@media (min-width: 40em) {
-  .reviews-row__item {
-    flex-basis: 55%;
-  }
-
-  .review-card {
-    min-height: 12.5rem;
-  }
-}
-
-@media (min-width: 64em) {
-  .reviews {
-    padding: 5rem 0;
-    gap: 2.5rem;
-  }
-
-  .reviews__rows {
-    gap: 0.85rem;
-  }
-
-  .reviews-row {
-    gap: 0.85rem;
-    padding-inline: 1.5rem;
-  }
-
-  .reviews-row__item {
-    flex-basis: 34%;
-  }
-
-  .review-card {
-    min-height: 13.5rem;
-    padding: 1.65rem 1.75rem;
-  }
-
-  .reviews__subtitle {
-    font-size: 0.95rem;
-  }
 }
 
 /*
@@ -2357,26 +1446,6 @@ html {
   }
 }
 
-
-/* Cap offer, stated in the cart summary. */
-.cap-offer {
-  margin: 0.25rem 0 0.75rem;
-  padding: 0.7rem 0.85rem;
-  border: 1px dashed var(--color-line);
-  border-radius: 0.5rem;
-  font-size: 0.76rem;
-  line-height: 1.5;
-  text-align: center;
-  color: var(--color-muted);
-}
-
-/* Once Shopify confirms the code, the note reads as a fact, not an offer. */
-.cap-offer--active {
-  border-style: solid;
-  border-color: var(--color-certified);
-  color: var(--color-certified);
-}
-
 /*
 * --------------------------------------------------
 * Newsletter
@@ -2542,12 +1611,6 @@ html {
     padding: 1.25rem 1.5rem;
   }
 }
-
-/*
-* --------------------------------------------------
-* Page produit
-* --------------------------------------------------
-*/
 
 /* Page shell: a single vertical stack. Every long section below the buy box
    is a direct child here so it spans the full page width. */
@@ -2864,10 +1927,7 @@ html {
   text-underline-offset: 3px;
 }
 
-.buybox__blurb {
-  font-size: 0.82rem;
-  line-height: 1.6;
-  overflow-wrap: break-word;
+.buybox__description {
   margin-top: 0.85rem;
 }
 
@@ -3134,167 +2194,6 @@ html {
 }
 
 /*
-* Bundle offer ("offre limitée")
-*/
-.bundle {
-  margin-top: 1.75rem;
-}
-
-/* Lowercase, like every other heading here: the offer is permanent, and a
-   capitalised banner announcing it would be the one thing on this page that
-   reads as a discount store. */
-.bundle__heading {
-  font-size: 0.78rem;
-  text-transform: lowercase;
-  letter-spacing: 0.14em;
-  text-align: center;
-  margin-bottom: 0.9rem;
-}
-
-.bundle__box {
-  position: relative;
-  border: 1px solid var(--color-ink);
-  border-radius: 4px;
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-}
-
-.bundle__ribbon {
-  position: absolute;
-  top: 0;
-  right: 0;
-  transform: translateY(-50%);
-  background: var(--color-ink);
-  color: var(--color-paper);
-  font-size: 0.65rem;
-  text-transform: capitalize;
-  letter-spacing: 0.04em;
-  padding: 0.3rem 0.7rem;
-  border-radius: 2px;
-}
-
-.bundle__top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.bundle__set-title {
-  font-size: 0.95rem;
-}
-
-.bundle__set-sub {
-  font-size: 0.75rem;
-  font-weight: 400;
-  font-style: italic;
-  color: var(--color-muted);
-  margin-top: 0.15rem;
-}
-
-.bundle__totals {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.1rem;
-  white-space: nowrap;
-}
-
-.bundle__total {
-  font-size: 1rem;
-}
-
-.bundle__strike {
-  font-size: 0.75rem;
-  color: var(--color-muted);
-}
-
-.bundle__row {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.bundle__thumb {
-  flex-shrink: 0;
-  width: 3rem;
-  height: 3rem;
-  border: 1px solid var(--color-line);
-  border-radius: 3px;
-  overflow: hidden;
-  background: var(--color-paper);
-}
-
-.bundle__thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  padding: 6%;
-}
-
-.bundle__item-name {
-  flex: 1;
-  min-width: 0;
-  font-size: 0.82rem;
-  overflow-wrap: break-word;
-}
-
-.bundle__item-price {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.82rem;
-  white-space: nowrap;
-}
-
-.bundle__gift-badge {
-  background: var(--color-ink);
-  color: var(--color-paper);
-  font-size: 0.68rem;
-  text-transform: lowercase;
-  padding: 0.2rem 0.55rem;
-  border-radius: 2px;
-}
-
-/* The "+" joining the two items, sitting on a hairline. */
-.bundle__plus {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 1px;
-  background: var(--color-line);
-  margin: 0.35rem 0;
-}
-
-.bundle__plus span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 50%;
-  background: var(--color-ink);
-  color: var(--color-paper);
-  font-size: 0.9rem;
-  line-height: 1;
-}
-
-.bundle__cta {
-  margin-top: 0.35rem;
-}
-
-.bundle__note {
-  margin-top: 0.65rem;
-  font-size: 0.7rem;
-  line-height: 1.6;
-  text-align: center;
-  color: var(--color-muted);
-}
-
-/*
 * Description / characteristics / FAQ — inside the right column, under the
 * payment buttons.
 */
@@ -3454,80 +2353,6 @@ html {
 }
 
 /*
-* Star ratings
-*/
-.stars {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-/*
-* Des carrés pleins, une étoile blanche évidée au milieu, serrés les uns contre
-* les autres. La taille vient du composant (--star-size) et grandit un peu sur
-* grand écran, où la même taille en pixels paraît plus petite.
-*/
-.stars__icons {
-  --star-scale: 1;
-  --star-box: calc(var(--star-size, 14px) * var(--star-scale));
-
-  display: inline-flex;
-  gap: calc(var(--star-box) * 0.14);
-  line-height: 0;
-}
-
-.stars__star {
-  display: block;
-  width: var(--star-box);
-  height: var(--star-box);
-}
-
-.stars__tile {
-  fill: #d6d6d2;
-}
-
-.stars__tile-fill {
-  fill: var(--color-star);
-}
-
-.stars__glyph {
-  fill: var(--color-paper);
-}
-
-@media (min-width: 48em) {
-  .stars__icons {
-    --star-scale: 1.12;
-  }
-}
-
-.stars__value {
-  font-size: 0.72rem;
-}
-
-.stars__count {
-  font-size: 0.72rem;
-  color: var(--color-muted);
-}
-
-/* Rating summary above the product title. */
-.rating-summary {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  margin-bottom: 0.6rem;
-}
-
-.rating-summary__text {
-  font-size: 0.75rem;
-  color: var(--color-muted);
-}
-
-.rating-summary__text strong {
-  color: var(--color-ink);
-}
-
-/*
 * Recommendations
 *
 * A real carousel at every breakpoint now — touch swipe/scroll-snap on
@@ -3582,14 +2407,6 @@ html {
   .related-rail__item {
     flex-basis: 22%;
   }
-}
-
-.product-card__rating {
-  margin-top: 0.15rem;
-}
-
-.pdp__related h2 {
-  padding: 0;
 }
 
 /* Shared by .related-rail and .worn-rail: the rail plus its two edge
@@ -3653,182 +2470,14 @@ html {
   }
 }
 
-/*
-* "Your Product Worn" — same rail mechanics as the recommendations row just
-* above, plus a seamless infinite loop (see useHorizontalRail's `loop`
-* option): swipe or drag past the last clip and the first one follows
-* straight on, and the same going backwards past the first.
-*/
-.pdp__worn h2 {
-  padding: 0;
-}
-
-.worn-rail {
-  display: flex;
-  gap: 0.75rem;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  margin-inline: -1rem;
-  padding-inline: 1rem;
-  cursor: grab;
-}
-
-.worn-rail:active {
-  cursor: grabbing;
-}
-
-.worn-rail::-webkit-scrollbar {
-  display: none;
-}
-
-.worn-rail__item {
-  flex: 0 0 62%;
-  scroll-snap-align: start;
-  min-width: 0;
-}
-
-@media (min-width: 40em) {
-  .worn-rail__item {
-    flex-basis: 38%;
-  }
-}
-
-@media (min-width: 64em) {
-  .worn-rail {
-    margin-inline: -1.5rem;
-    padding-inline: 1.5rem;
-  }
-
-  .worn-rail__item {
-    flex-basis: 23%;
-  }
-}
-
-/* object-fit crops rather than stretches, so a source that isn't exactly
-   9:16 is never distorted — just cropped to fit, the same trade-off the
-   product gallery already makes. */
-.worn-rail__video {
-  display: block;
-  width: 100%;
-  aspect-ratio: 9 / 16;
-  object-fit: cover;
-  border-radius: 0.75rem;
-  background: var(--color-tile);
-}
-
-/*
-* "notre communauté" — a row of customer photos under the products.
-*
-* Native overflow-x scrolling with scroll-snap, no negative margin: the rail
-* insets itself with padding instead, so it can never push past the viewport
-* and give the page a horizontal scrollbar. Vertical page scrolling is
-* untouched — the browser arbitrates the gesture itself.
-*/
-.community {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  margin-block: 3.5rem;
-}
-
-@media (min-width: 48em) {
-  .community {
-    margin-block: 5.5rem;
-  }
-}
-
-.community .section-title {
-  padding-bottom: 0;
-}
-
-.community__rail {
-  display: flex;
-  gap: 0.6rem;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  /* Proximity, not mandatory: the row follows the finger and the mouse
-     freely and settles near a photo, instead of being pulled back onto the
-     nearest one at every step — which is what made it feel stuck. */
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  padding-inline: 1.25rem;
-  cursor: grab;
-}
-
-.community__rail:active {
-  cursor: grabbing;
-}
-
-.community__rail::-webkit-scrollbar {
-  display: none;
-}
-
 /* Large enough to actually read the photo — a tile and a half on a phone,
    so the row still visibly continues past the edge and invites the swipe. */
-.community__item {
-  flex: 0 0 62%;
-  scroll-snap-align: start;
-  min-width: 0;
-  display: block;
-}
-
-@media (min-width: 40em) {
-  .community__item {
-    flex-basis: 34%;
-  }
-}
 
 @media (min-width: 64em) {
-  .community__rail {
-    padding-inline: 1.5rem;
-    gap: 0.75rem;
-  }
-
   /* The cap matters on a wide monitor: 22% of 1600px would make a portrait
      tile over 600px tall and turn the row into a wall. */
-  .community__item {
-    flex-basis: 22%;
-    max-width: 280px;
-  }
 }
 
-/* 9:16, centre-cropped — the shape a phone shoots, and the shape these
-   photos were taken in. Whatever is uploaded, every tile in the row comes
-   out identical. */
-.community__img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 9 / 16;
-  object-fit: cover;
-  border-radius: 6px;
-  background: var(--color-tile);
-  box-shadow: var(--shadow-xs);
-  transition:
-    transform 400ms var(--ease-out-soft),
-    box-shadow 260ms var(--ease-out-soft);
-}
-
-.community__item:hover .community__img {
-  transform: scale(1.02);
-  box-shadow: var(--shadow-sm);
-}
-
-.community__item:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 3px;
-  border-radius: 6px;
-}
-
-/*
- * The photos rise in one after another when the section first scrolls into
- * view. Driven off .reveal--visible, which the Reveal wrapper already sets —
- * no second observer, and the delay only ever applies to the tiles you can
- * see at that moment, so nothing off screen is animating to itself.
- */
 /* Movement only — see @keyframes app-enter. These are photographs: a frozen
    fade from opacity 0 would simply look like an empty row. */
 @keyframes community-tile-in {
@@ -3838,82 +2487,6 @@ html {
   to {
     transform: none;
   }
-}
-
-.community.reveal--visible .community__item {
-  animation: community-tile-in 520ms var(--ease-out-soft) both;
-}
-
-.community.reveal--visible .community__item:nth-child(2) {
-  animation-delay: 70ms;
-}
-
-.community.reveal--visible .community__item:nth-child(3) {
-  animation-delay: 140ms;
-}
-
-.community.reveal--visible .community__item:nth-child(4) {
-  animation-delay: 210ms;
-}
-
-.community.reveal--visible .community__item:nth-child(n + 5) {
-  animation-delay: 280ms;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .community.reveal--visible .community__item {
-    animation: none;
-  }
-
-  .community__img {
-    transition: none;
-  }
-}
-
-.community__socials {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.9rem;
-  align-self: center;
-  padding: 0.7rem 1.25rem;
-  border: 1px solid var(--color-ink);
-  border-radius: 2px;
-  transition:
-    box-shadow 260ms var(--ease-out-soft),
-    transform 260ms var(--ease-out-soft);
-}
-
-.community__socials:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-sm);
-}
-
-.community__socials-label {
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-}
-
-.community__socials-links {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.community__socials-links a {
-  display: inline-flex;
-  color: var(--color-ink);
-  transition: opacity 200ms var(--ease-out-soft);
-}
-
-.community__socials-links a:hover {
-  opacity: 0.55;
-}
-
-.community__socials-links a:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 3px;
 }
 
 /*
@@ -3939,10 +2512,6 @@ html {
   }
 }
 
-/* Each frame is shaped close to the crop it shows (see the <picture> in
-   CollectionProductShowcase): portrait 3:4 for the 1017x1547 mobile shot,
-   wide 21:9 for the 2000x782 desktop one — so `cover` only ever trims a
-   sliver instead of cutting the subjects out of the frame. */
 /* Each collection sets its own frame to match the crop of its own
    photographs — see CollectionProductShowcase's ratio props. The defaults
    here are Automne Drop's. Shaping the frame to the photo rather than the
@@ -4040,10 +2609,6 @@ html {
   }
 }
 
-/* Same glass button as the homepage hero (see AnimatedHero's
-   glassButtonClassName) — border + translucent fill + blur, copied rather
-   than shared across components since the hero's version is built from
-   Tailwind utility classes local to that file. */
 /*
  * The banner's call to action. Glass over the photograph, like the hero's
  * buttons, but with the hover doing the work: the fill warms up, the border
@@ -4099,163 +2664,22 @@ html {
   }
 }
 
-.collection-feature__rail {
-  display: flex;
-  gap: 0.75rem;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  /* No ambient page padding to cancel out here (unlike .related-rail inside
-     .pdp) — .collection-feature itself is edge-to-edge, so the rail insets
-     itself directly rather than bleeding past a parent that isn't there. */
-  padding-inline: 1.25rem;
-  cursor: grab;
-}
-
-.collection-feature__rail:active {
-  cursor: grabbing;
-}
-
-.collection-feature__rail::-webkit-scrollbar {
-  display: none;
-}
-
 /* .rail-arrow sits *outside* its wrapper by default (-1.25rem), which works
    on the product page because .pdp's own padding absorbs it. This section is
    edge-to-edge, so out there the right-hand arrow hangs past the viewport and
    gives the whole page 20px of horizontal scroll — keep both inside instead.
    The community slider is edge-to-edge too, and had the same 20px. */
-.collection-feature .rail-arrow--prev,
-.community .rail-arrow--prev {
+.collection-feature .rail-arrow--prev {
   left: 0.25rem;
 }
 
-.collection-feature .rail-arrow--next,
-.community .rail-arrow--next {
+.collection-feature .rail-arrow--next {
   right: 0.25rem;
 }
 
-.collection-feature__item {
-  flex: 0 0 44%;
-  scroll-snap-align: start;
-  min-width: 0;
-}
-
-
-@media (min-width: 40em) {
-  .collection-feature__item {
-    flex-basis: 30%;
-  }
-}
-
 @media (min-width: 64em) {
-  .collection-feature__rail {
-    padding-inline: 1.5rem;
-  }
-
   /* Wider than the 22% it started at — same reasoning as the grid above:
      fewer, larger product photos on a big screen. */
-  .collection-feature__item {
-    flex-basis: 26%;
-  }
-}
-
-/*
-* "La vision Reda Studio"
-*
-* Editorial statement blocks: five aligned columns on desktop, a horizontal
-* carousel on mobile. The brand speaking for itself — no third-party marks.
-*/
-.vision {
-  border-top: 1px solid var(--color-line);
-  padding-top: 2.5rem;
-}
-
-.vision__head {
-  max-width: 46rem;
-  margin: 0 auto 2.25rem;
-  text-align: center;
-}
-
-.vision__title {
-  font-size: 1.1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  line-height: 1.3;
-}
-
-.vision__intro {
-  margin-top: 1rem;
-  font-size: 0.82rem;
-  line-height: 1.75;
-  color: var(--color-muted);
-  font-weight: 400;
-}
-
-.vision__rail {
-  display: flex;
-  gap: 1rem;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  /* Bleeds to the screen edges; the negative margin exactly cancels .pdp's
-     padding, so the page itself never scrolls sideways. */
-  margin-inline: -1rem;
-  padding-inline: 1rem;
-}
-
-.vision__rail::-webkit-scrollbar {
-  display: none;
-}
-
-.vision__card {
-  flex: 0 0 72%;
-  scroll-snap-align: center;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 0.9rem;
-  padding: 2rem 1.25rem;
-  border: 1px solid var(--color-line);
-  background: var(--color-paper);
-}
-
-/* A numbered index replaces the former icon: editorial, and nothing to
-   mistake for a third-party badge. */
-.vision__index {
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
-  color: var(--color-muted);
-  padding-bottom: 0.25rem;
-  border-bottom: 1px solid var(--color-line);
-  min-width: 2.25rem;
-  text-align: center;
-}
-
-.vision__cta {
-  display: flex;
-  justify-content: center;
-  margin-top: 2.25rem;
-}
-
-.vision__card-title {
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-}
-
-.vision__card-body {
-  font-size: 0.8rem;
-  line-height: 1.7;
-  font-weight: 400;
-  color: var(--color-muted);
-  overflow-wrap: break-word;
 }
 
 /*
@@ -4266,52 +2690,10 @@ html {
 @media (max-width: 47.99em) {
   /* `.js` here only to outweigh `.js .reveal:not(.reveal--visible)`, which
      would otherwise re-hide this section until it scrolled into view. */
-  .js .vision .reveal,
-  .vision .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
-
-@media (min-width: 40em) {
-  .vision__card {
-    flex-basis: 44%;
-  }
 }
 
 @media (min-width: 64em) {
-  .vision {
-    padding-top: 3.5rem;
-  }
-
-  .vision__head {
-    margin-bottom: 3rem;
-  }
-
-  .vision__title {
-    font-size: 1.35rem;
-  }
-
-  .vision__intro {
-    font-size: 0.88rem;
-  }
-
   /* Five aligned blocks, no carousel. */
-  .vision__rail {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 1.25rem;
-    overflow: visible;
-    scroll-snap-type: none;
-    margin-inline: 0;
-    padding-inline: 0;
-  }
-
-  .vision__card {
-    flex: none;
-    padding: 2.25rem 1.25rem;
-  }
 }
 
 /*
@@ -4468,17 +2850,6 @@ html {
   .showcase__media img,
   .showcase__label {
     transition: none;
-  }
-}
-
-/* Cancels .pdp's padding so the scrolling review rows run edge to edge. */
-.pdp__reviews {
-  margin-inline: -1rem;
-}
-
-@media (min-width: 64em) {
-  .pdp__reviews {
-    margin-inline: -1.5rem;
   }
 }
 
@@ -4731,44 +3102,7 @@ html {
   line-height: 1.7;
 }
 
-/*
-* Un visuel ferme chaque bloc de texte. Les photos sont des portraits : on
-* garde un cadre vertical plutôt qu'un recadrage paysage, qui coupait les
-* tenues. La largeur suit celle du bloc, donc l'image s'aligne sur le texte.
-*/
-.about__block-media {
-  margin: 2rem 0 0;
-  /* Plafond de largeur : quatre portraits pleine largeur transformeraient la
-     page en défilement d'images. */
-  max-width: 26rem;
-}
-
-.about__block-media img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
-  border: 1px solid var(--color-line);
-  background: var(--color-tile);
-}
-
-.about__block {
-  margin: 3rem 0;
-  max-width: 60ch;
-}
-
-.about__block h2 {
-  font-size: 1.1rem;
-  margin-bottom: 1rem;
-}
-
 /* Le sur-titre garde sa propre taille : il n'est pas du corps de texte. */
-.about__block p:not(.about__eyebrow) {
-  margin-bottom: 1rem;
-  font-size: 0.85rem;
-  line-height: 1.75;
-}
 
 .about__manifesto {
   margin: 3.5rem 0;
@@ -4791,33 +3125,6 @@ html {
   }
 }
 
-.about__values {
-  display: grid;
-  gap: 1.5rem;
-  grid-template-columns: 1fr;
-  margin: 3rem 0;
-  padding-top: 2rem;
-  border-top: 1px solid var(--color-line);
-}
-
-@media (min-width: 48em) {
-  .about__values {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 2rem;
-  }
-}
-
-.about__value h3 {
-  font-size: 0.85rem;
-  margin-bottom: 0.5rem;
-}
-
-.about__value p {
-  font-size: 0.78rem;
-  color: var(--color-muted);
-  line-height: 1.7;
-}
-
 .about__cta {
   margin-top: 3rem;
   padding: 2.5rem 1.5rem;
@@ -4833,6 +3140,46 @@ html {
   margin-bottom: 1.5rem;
   font-size: 0.82rem;
   color: var(--color-muted);
+}
+
+/* The Nantes store: who we are in person. Address and hours appear only
+   once they are filled in (BRAND.store). */
+.about__store {
+  margin-top: 3rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.about__store h2 {
+  margin: 0.5rem 0 0.75rem;
+}
+
+.about__store p {
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.about__store-info {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  font-size: 0.88rem;
+}
+
+.about__store-info dt {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+}
+
+.about__store-info dd {
+  margin: 0.2rem 0 0;
+}
+
+.about__store-info a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /*
@@ -4866,56 +3213,12 @@ html {
     line-height: 1.75;
   }
 
-  /* Colonne centrée : texte et visuel partagent exactement la même largeur,
-     au lieu d'une colonne étroite plaquée à gauche d'un cadre plus large. */
-  .about__intro,
-  .about__block {
-    max-width: 62ch;
-    margin-inline: auto;
-  }
-
-  .about__block {
-    margin-block: 5rem;
-  }
-
-  .about__block h2 {
-    font-size: 1.5rem;
-    margin-bottom: 1.25rem;
-  }
-
-  .about__block p:not(.about__eyebrow) {
-    margin-bottom: 1.25rem;
-    font-size: 0.98rem;
-    line-height: 1.85;
-  }
-
-  .about__block-media {
-    margin-top: 2.75rem;
-    max-width: none;
-  }
-
   /* Cadre un peu moins haut que le 3/4 mobile : quatre portraits pleine
      colonne resteraient sinon interminables au scroll. */
-  .about__block-media img {
-    aspect-ratio: 4 / 5;
-  }
 
   .about__manifesto {
     margin: 5rem 0;
     padding: 3rem 0;
-  }
-
-  .about__values {
-    margin-top: 5rem;
-    gap: 2.5rem;
-  }
-
-  .about__value h3 {
-    font-size: 1.05rem;
-  }
-
-  .about__value p {
-    font-size: 0.88rem;
   }
 
   .about__cta {
@@ -4926,29 +3229,6 @@ html {
   .about__cta p {
     font-size: 0.9rem;
   }
-}
-
-.lookbook-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.75rem;
-}
-
-@media (min-width: 48em) {
-  .lookbook-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.lookbook-grid__tile {
-  aspect-ratio: 4/5;
-  background: var(--color-paper);
-  display: flex;
-  align-items: flex-end;
-  padding: 0.75rem;
-  font-size: 0.72rem;
-  color: var(--color-muted);
-  text-transform: lowercase;
 }
 
 .contact-form {
@@ -4985,11 +3265,6 @@ html {
   padding: 2rem 1rem;
 }
 
-.route-error {
-  padding: 4rem 1rem;
-  text-align: center;
-}
-
 /*
 * --------------------------------------------------
 * Divers héritage scaffold (comptes, blog) — styles minimaux
@@ -4997,13 +3272,6 @@ html {
 */
 .account-logout {
   display: inline-block;
-}
-
-.mock-shop-notice {
-  border: 1px solid var(--color-ink);
-  border-left-width: 0.5rem;
-  margin: 1rem;
-  padding: 1rem;
 }
 
 /*
@@ -5193,19 +3461,6 @@ html {
   font-size: 0.88rem;
   color: var(--color-ink);
   text-align: right;
-}
-
-/*
- * A value still to be filled in — never mistaken for real data. Dashed
- * rather than solid, lower contrast than the rest of the page: it should
- * read as unfinished at a glance, the way a form field does before anyone
- * has typed into it.
- */
-.legal__field dd[data-placeholder='true'] {
-  color: var(--color-muted);
-  font-style: italic;
-  border-bottom: 1px dashed var(--color-muted);
-  padding-bottom: 0.1rem;
 }
 
 .legal__cta {
@@ -5714,12 +3969,6 @@ html {
   }
 }
 
-/*
-* --------------------------------------------------
-* Menu arborescent — deux groupes au lieu d'une liste plate
-* --------------------------------------------------
-*/
-
 /* Desktop: the group name in the bar, its collections in a panel below. */
 .nav-group {
   position: relative;
@@ -5974,19 +4223,6 @@ html {
   cursor: wait;
 }
 
-/* On the full cart page there is room to breathe. */
-@media (min-width: 48em) {
-  .cart-suggest--page {
-    padding-top: 2rem;
-    margin-top: 2rem;
-  }
-
-  .cart-suggest--page .cart-suggest__list {
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-    gap: 1.5rem;
-  }
-}
-
 /*
 * --------------------------------------------------
 * Paramètres : langue & devise (menu + footer)
@@ -6031,7 +4267,6 @@ html {
   background: var(--color-ink);
   color: var(--color-paper);
 }
-
 
 @media (max-width: 47.99em) {
   .lang-switch__option {
@@ -6082,101 +4317,6 @@ html {
   border-top: 1px solid var(--color-line);
 }
 
-
-/*
-* --------------------------------------------------
-* Offre : choix de la deuxième pièce
-* --------------------------------------------------
-*/
-.bundle__choices {
-  border: none;
-  margin: 1.25rem 0 0;
-  padding: 1rem 0 0;
-  border-top: 1px solid var(--color-line);
-}
-
-.bundle__choices-label {
-  padding: 0;
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-muted);
-  margin-bottom: 0.85rem;
-}
-
-.bundle__choices-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr));
-  gap: 0.6rem;
-}
-
-.bundle__choice {
-  display: block;
-  cursor: pointer;
-  text-align: center;
-  border: 1px solid var(--color-line);
-  border-radius: 0.5rem;
-  padding: 0.4rem;
-  transition:
-    border-color 200ms var(--ease-out-soft),
-    background 200ms var(--ease-out-soft);
-}
-
-.bundle__choice:hover {
-  border-color: var(--color-muted);
-}
-
-.bundle__choice[data-selected='true'] {
-  border-color: var(--color-ink);
-  background: var(--color-tile);
-}
-
-/* The radio stays in the accessibility tree and keeps keyboard control; it is
-   the tile around it that is visible. */
-.bundle__choice input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.bundle__choice:focus-within {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
-}
-
-.bundle__choice-thumb {
-  display: block;
-  overflow: hidden;
-  border-radius: 0.35rem;
-  background: var(--color-paper);
-  aspect-ratio: 1 / 1;
-}
-
-.bundle__choice-thumb img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.bundle__choice-name {
-  display: block;
-  margin-top: 0.4rem;
-  font-size: 0.62rem;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--color-ink);
-  /* Two lines at most: a long product name must not make one tile taller than
-     its neighbours and break the grid. */
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
 /*
 * --------------------------------------------------
 * Arrivée : langue et cookies (LanguagePrompt)
@@ -6216,10 +4356,6 @@ html {
   border-radius: 2px;
   box-shadow: var(--shadow-md);
 }
-
-/* Même cadre que l'ancien pop-up newsletter : un 4/3 généreux sur téléphone,
-   cadré haut (20%) parce que le sujet est dans le tiers supérieur de la
-   photo. Sur grand écran, l'image prend toute la hauteur de la carte. */
 .lang-prompt__media {
   aspect-ratio: 4 / 3;
   overflow: hidden;
@@ -6403,690 +4539,12 @@ html {
   }
 }
 
-/*
-* --------------------------------------------------
-* Offre par paliers et pack signature
-* --------------------------------------------------
-*
-* Une ligne de texte sous le prix, pas une bannière : l'offre vaut pour tout
-* le catalogue en permanence, donc la crier sur chaque page serait du bruit,
-* et un bandeau coloré serait la seule chose du site à ressembler à un
-* discounter.
-*/
-.tier-note {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-  margin-top: 0.5rem;
-  font-size: 0.7rem;
-  letter-spacing: 0.06em;
-  color: var(--color-muted);
-}
-
-.tier-note__sep {
-  opacity: 0.45;
-}
-
-.tier-note--collection {
-  justify-content: center;
-  margin-top: 0.4rem;
-}
-
-.tier-note--pack {
-  margin-top: 1rem;
-}
-
-.pack {
-  display: flex;
-  flex-direction: column;
-  gap: 2.5rem;
-  /* Plus large que le reste du site : les vêtements sont le propos de cette
-     page, et quatre d'entre eux sur une ligne ont besoin de place. */
-  max-width: 76rem;
-  margin: 0 auto;
-  padding: 2rem 1.25rem 4rem;
-}
-
-.pack__hero {
-  display: grid;
-  gap: 1.5rem;
-}
-
-.pack__hero-image {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  border-radius: 4px;
-  background: var(--color-tile);
-}
-
-.pack__eyebrow {
-  font-size: 0.65rem;
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
-  color: var(--color-muted);
-}
-
-.pack__title {
-  margin-top: 0.6rem;
-  font-size: var(--section-title-size);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-  text-transform: lowercase;
-}
-
-.pack__intro {
-  margin-top: 0.9rem;
-  font-size: 0.9rem;
-  line-height: 1.65;
-  color: var(--color-muted);
-}
-
-/* La pièce offerte : une ligne de texte. Pas de prix barré — il n'y a pas de
-   prix à barrer, la remise est appliquée par Shopify au paiement — et pas de
-   pastille criarde, qui serait la seule du site. */
-.pack__free {
-  margin-top: 1rem;
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-/*
-* --------------------------------------------------
-* Le pack, composé sur place (accueil et /pack)
-* --------------------------------------------------
-*
-* L'offre écrite comme une équation — pièce + pièce + pièce = tshirt offert —
-* et composée là où elle est annoncée, sans page intermédiaire.
-*
-* Deux mises en page, pas une réduite : sur téléphone chaque pièce est une
-* ligne (photo à gauche, choix à droite) et les signes tombent entre les
-* photos, dans la colonne des vêtements ; à partir de 64em les quatre pièces
-* se rangent sur une ligne et les signes passent dans les gouttières, à
-* hauteur des photos.
-*/
-.pack-offer {
-  max-width: 76rem;
-  margin: 3.5rem auto;
-  padding: 3rem 1rem 3.5rem;
-  border-top: 1px solid var(--color-line);
-  border-bottom: 1px solid var(--color-line);
-}
-
-.pack-offer--page {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.pack-offer__head {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.8rem;
-  max-width: 40rem;
-  margin: 0 auto 2.75rem;
-  text-align: center;
-}
-
-.pack-offer__eyebrow {
-  font-size: 0.62rem;
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
-  color: var(--color-muted);
-}
-
-.pack-offer__title {
-  font-size: clamp(1.55rem, 6.4vw, 2.9rem);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.015em;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-
-.pack-offer__intro {
-  max-width: 34rem;
-  font-size: 0.88rem;
-  line-height: 1.65;
-  color: var(--color-muted);
-  text-wrap: pretty;
-}
-
-.pack-builder {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  max-width: 36rem;
-  margin: 0 auto;
-}
-
-/* « glissez pour choisir » : dit une fois, au-dessus des sliders, et
-   seulement là où l'on glisse. */
-.pack-builder__hint {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  margin-bottom: -0.75rem;
-  font-size: 0.62rem;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  color: var(--color-muted);
-}
-
-.pack-builder__hint::before,
-.pack-builder__hint::after {
-  content: '';
-  width: 1.5rem;
-  height: 1px;
-  background: currentColor;
-}
-
-.pack-builder__equation {
-  /* L'écart entre deux pièces porte le signe « + » ou « = ». */
-  --pack-gap: 3.5rem;
-  /* Retrait du cadre de la pièce offerte, rattrapé par une marge négative :
-     son contenu s'aligne ainsi sur celui des trois autres. */
-  --pack-free-pad: 0.75rem;
-  /* Largeur d'un vêtement dans son slider : assez pour le voir en entier,
-     assez peu pour que ses voisins dépassent et invitent à glisser. */
-  --pack-slide: 0.6;
-  /* De combien le slider déborde de la colonne pour aller jusqu'aux bords
-     de l'écran — la marge latérale de la section. */
-  --pack-bleed: 1rem;
-
-  display: grid;
-  gap: var(--pack-gap);
-}
-
-.pack-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  min-width: 0;
-}
-
-/*
-* Le « + » et le « = ». Des pseudo-éléments : de la ponctuation visuelle, que
-* chaque carte nomme déjà pour un lecteur d'écran (« pièce 2 — bas »). Sur
-* téléphone ils tombent entre deux pièces, au milieu ; sur grand écran ils
-* passent dans la gouttière, à hauteur des photos (voir plus bas).
-*/
-.pack-card[data-sign]::before {
-  content: attr(data-sign);
-  position: absolute;
-  top: calc(var(--pack-gap) / -2);
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 2rem;
-  font-weight: 400;
-  line-height: 1;
-  color: var(--color-ink);
-}
-
-.pack-card__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.pack-card__slot {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  font-size: 0.66rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  color: var(--color-muted);
-}
-
-.pack-card__index {
-  font-weight: 700;
-  color: var(--color-ink);
-}
-
-.pack-card__count {
-  font-size: 0.66rem;
-  letter-spacing: 0.12em;
-  color: var(--color-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-/*
-* Le slider d'un créneau.
-*
-* Le défilement est celui du navigateur, aimanté (scroll-snap) : l'inertie et
-* le rebond natifs d'iPhone et d'Android, sans bibliothèque. Le rail déborde
-* de la colonne jusqu'aux bords de l'écran — c'est le seul élément de la page
-* qui défile de côté, et il ne dépasse jamais de la largeur de l'écran.
-*
-* Les marges intérieures valent la moitié de ce qui reste autour d'un
-* vêtement : le premier et le dernier peuvent ainsi venir au centre.
-*/
-.pack-card__stage {
-  position: relative;
-  min-width: 0;
-  /* Les tailles du rail se calculent sur la largeur de ce cadre (cqw) : un
-     pourcentage, lui, se rapporterait tantôt au rail, tantôt à son contenu,
-     et le dernier vêtement n'arriverait plus au centre. */
-  container-type: inline-size;
-}
-
-.pack-card__track {
-  --pack-track-w: calc(100cqw + var(--pack-bleed) * 2);
-  --pack-slide-w: calc(var(--pack-track-w) * var(--pack-slide));
-
-  display: flex;
-  gap: 0.75rem;
-  margin-inline: calc(var(--pack-bleed) * -1);
-  padding-inline: calc((var(--pack-track-w) - var(--pack-slide-w)) / 2);
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.pack-card__track::-webkit-scrollbar {
-  display: none;
-}
-
-.pack-card__slide {
-  position: relative;
-  flex: 0 0 var(--pack-slide-w);
-  aspect-ratio: 1 / 1;
-  padding: 0;
-  cursor: pointer;
-  background: none;
-  border: 0;
-  scroll-snap-align: center;
-  /* Les voisins reculent un peu : on voit qu'ils sont là, et lequel est
-     choisi. Transform et une opacité partielle seulement — un vêtement
-     n'est jamais masqué, quoi que fasse l'animation. */
-  transform: scale(0.88);
-  opacity: 0.55;
-  transition:
-    transform 450ms cubic-bezier(0.22, 0.61, 0.36, 1),
-    opacity 450ms cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-
-.pack-card__slide[data-active='true'] {
-  transform: none;
-  opacity: 1;
-  cursor: default;
-}
-
-.pack-card__slide:focus-visible {
-  outline: 1px solid var(--color-ink);
-  outline-offset: 4px;
-}
-
-/* Une seule pièce dans le créneau : rien à faire défiler. */
-.pack-card__track[data-single='true'] {
-  overflow-x: visible;
-  scroll-snap-type: none;
-}
-
-.pack-card__slide img,
-.pack-card__solo img {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.pack-card__dots {
-  display: flex;
-  justify-content: center;
-  gap: 0.4rem;
-  margin-top: 0.9rem;
-}
-
-.pack-card__dot {
-  width: 0.35rem;
-  height: 0.35rem;
-  border-radius: 999px;
-  background: var(--color-line);
-  transition:
-    width 300ms cubic-bezier(0.22, 0.61, 0.36, 1),
-    background 300ms cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-
-.pack-card__dot[data-active='true'] {
-  width: 1.1rem;
-  background: var(--color-ink);
-}
-
-/* La pièce offerte : une photo, pas de slider, à la taille du vêtement
-   choisi dans les autres. */
-.pack-card__solo {
-  position: relative;
-  width: calc(var(--pack-slide) * 100%);
-  aspect-ratio: 1 / 1;
-  margin: 0 auto;
-}
-
-/* Un filet noir autour, le seul de la section — assez pour qu'on la
-   reconnaisse, sans couleur ni fond qui la feraient crier. */
-.pack-card--free {
-  margin-inline: calc(var(--pack-free-pad) * -1);
-  padding: var(--pack-free-pad);
-  border: 1px solid var(--color-ink);
-  border-radius: 8px;
-}
-
-.pack-card__badge {
-  position: absolute;
-  top: 0.4rem;
-  left: 0.4rem;
-  padding: 0.35rem 0.6rem;
-  font-size: 0.6rem;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--color-paper);
-  background: var(--color-ink);
-  border-radius: 2px;
-}
-
-.pack-card__body {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.45rem;
-  min-width: 0;
-  text-align: center;
-}
-
-.pack-card__name {
-  font-size: 0.95rem;
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--color-ink);
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-a.pack-card__name:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.pack-card__price {
-  font-size: 0.85rem;
-}
-
-.pack-card__price--free {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-/* Les vignettes des modèles : sur grand écran seulement, où il n'y a pas de
-   voisins à faire glisser. */
-.pack-card__models {
-  display: none;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-  margin-top: 0.2rem;
-}
-
-.pack-card__model {
-  width: 2.4rem;
-  aspect-ratio: 1 / 1;
-  padding: 0;
-  overflow: hidden;
-  cursor: pointer;
-  background: var(--color-paper);
-  border: 1px solid var(--color-line);
-  border-radius: 4px;
-  transition: border-color 150ms var(--ease-out-soft);
-}
-
-.pack-card__model:hover {
-  border-color: var(--color-muted);
-}
-
-.pack-card__model[aria-checked='true'] {
-  border-color: var(--color-ink);
-  box-shadow: inset 0 0 0 1px var(--color-ink);
-}
-
-.pack-card__model img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-/* Les tailles : les mêmes boutons que la fiche produit. */
-.pack-card__sizes {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.4rem;
-  margin-top: 0.35rem;
-}
-
-.pack-card__size.option-btn {
-  min-width: 2.9rem;
-  min-height: 42px;
-  padding: 0 0.6rem;
-  font-size: 0.72rem;
-}
-
-.pack-builder__checkout {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  width: 100%;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--color-line);
-}
-
-.pack-builder__total {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  font-size: 0.9rem;
-}
-
-.pack-builder__total strong {
-  font-weight: 700;
-}
-
-.pack-builder__total--free {
-  font-size: 0.78rem;
-  color: var(--color-muted);
-}
-
-.pack-builder__total--free span:last-child {
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-ink);
-}
-
-.pack-builder__add {
-  margin-top: 0.6rem;
-  min-height: 54px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.pack-builder__points {
-  display: grid;
-  gap: 0.6rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.75rem;
-  line-height: 1.55;
-  color: var(--color-muted);
-}
-
-.pack-builder__points li {
-  display: flex;
-  gap: 0.75rem;
-}
-
-/* Un trait court en guise de puce : de quoi aligner trois phrases, rien de
-   plus. */
-.pack-builder__points li::before {
-  content: '';
-  flex: none;
-  width: 0.9rem;
-  height: 1px;
-  margin-top: 0.75em;
-  background: var(--color-ink);
-}
-
-@media (min-width: 48em) {
-  .pack-offer {
-    margin: 4.5rem auto;
-    padding: 4rem 1.5rem 4.5rem;
-  }
-
-  .pack-offer--page {
-    margin: 0;
-    padding: 0;
-  }
-}
-
-@media (min-width: 48em) {
-  .pack-builder__equation {
-    --pack-slide: 0.56;
-    --pack-bleed: 1.5rem;
-  }
-}
-
 /* Les quatre pièces sur une ligne. Le slider devient une photo, pilotée par
    les vignettes ; les signes quittent le haut des cartes pour les
    gouttières, à hauteur des photos. En dessous de cette largeur, les
    pièces restent l'une sous l'autre : quatre colonnes sur une tablette ne
    montreraient plus les vêtements. */
 @media (min-width: 64em) {
-  .pack-builder {
-    max-width: 72rem;
-    gap: 3rem;
-  }
-
-  .pack-builder__hint {
-    display: none;
-  }
-
-  .pack-builder__equation {
-    --pack-gap: 4rem;
-    --pack-free-pad: 0.9rem;
-    --pack-slide: 1;
-    --pack-bleed: 0px;
-
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .pack-card {
-    gap: 1rem;
-  }
-
   /* Son cadre remonte d'autant qu'il est épais : les quatre photos partent
      ainsi de la même ligne. */
-  .pack-card--free {
-    margin-top: calc(var(--pack-free-pad) * -1);
-  }
-
-  .pack-card[data-sign]::before {
-    content: none;
-  }
-
-  .pack-card__stage[data-sign]::before {
-    content: attr(data-sign);
-    position: absolute;
-    top: 50%;
-    left: calc(var(--pack-gap) / -2);
-    transform: translate(-50%, -50%);
-    font-size: 2.4rem;
-    font-weight: 400;
-    line-height: 1;
-    color: var(--color-ink);
-  }
-
-  .pack-card__track {
-    padding-inline: 0;
-  }
-
-  .pack-card__slide {
-    transform: none;
-    opacity: 1;
-  }
-
-  .pack-card__dots {
-    display: none;
-  }
-
-  .pack-card__body,
-  .pack-card__sizes {
-    align-items: flex-start;
-    justify-content: flex-start;
-    text-align: left;
-  }
-
-  .pack-card__models {
-    display: flex;
-  }
-
-  .pack-card__size.option-btn {
-    min-width: 2.6rem;
-    min-height: 40px;
-  }
-
-  .pack-builder__checkout {
-    max-width: 30rem;
-    margin: 0 auto;
-  }
-
-  .pack-builder__points {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2rem;
-    max-width: 60rem;
-    margin: 0 auto;
-    text-align: left;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pack-card__slide,
-  .pack-card__dot {
-    transition: none;
-  }
-}
-
-@media (min-width: 56em) {
-  .pack {
-    padding: 3rem 1.5rem 5rem;
-    gap: 3rem;
-  }
-
-  .pack__hero {
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    gap: 2.5rem;
-  }
-
-  .pack__hero-image {
-    aspect-ratio: 3 / 4;
-  }
 }

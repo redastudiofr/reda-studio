@@ -3,13 +3,10 @@ import {Reveal} from '~/components/Reveal';
 import {BigFaqAccordion} from '~/components/BigFaqAccordion';
 import {getGeneralFaq, getProductFaq} from '~/data/faq';
 import {useT} from '~/lib/i18n';
+import {seoMeta, originFromMatches} from '~/lib/seo';
 
-export const meta: Route.MetaFunction = () => {
-  return [
-    {title: 'reda studio | faq'},
-    {name: 'description', content: 'frequently asked questions — reda studio.'},
-  ];
-};
+export const meta: Route.MetaFunction = ({matches}) =>
+  seoMeta({title: 'faq', path: '/faq', origin: originFromMatches(matches)});
 
 export default function Faq() {
   const t = useT();

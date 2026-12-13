@@ -1,0 +1,420 @@
+/*
+ * hs-product-card — motion and actions of the product cards (collection
+ * grids, homepage, rails), the header cart-count bump and the toasts.
+ * Components: app/components/hs/HsCardActions.tsx, HsToast.tsx; the cards
+ * are app/components/ProductItem.tsx (st-card) and
+ * app/components/reda/ProductItem.tsx (product-card). Loaded last.
+ *
+ * Only transform, opacity and clip-path move. Colours and fonts are the
+ * site's own; the accent appears only in the "added" state and the toast.
+ */
+:root {
+  --hs-accent: #d7ff3b;
+  --hs-ink: #0d0d0d;
+  --hs-cream: #f2f0eb;
+  --hs-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --hs-ease-inout: cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+/* ── Structure: the card is no longer one link ───────────────────────── */
+.hs-card .hs-card__media {
+  position: relative;
+  overflow: hidden;
+}
+
+.hs-card .hs-card__media-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Reda cards: the photos are absolutely placed in a square frame. */
+.product-card.hs-card .hs-card__media-link {
+  position: absolute;
+  inset: 0;
+}
+
+.hs-card .hs-card__info {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Grid cards: the text keeps the card's own spacing. */
+.st-card.hs-card > .hs-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
+
+
+/* ── Photo: slow zoom, fade to the second photo ──────────────────────── */
+.hs-card.hs-card .hs-card__media :is(.hs-card__img, .product-card__img--main) {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 1.2s var(--hs-ease-out),
+    opacity 0.6s var(--hs-ease-out);
+}
+
+.hs-card.hs-card
+  .hs-card__media
+  :is(.hs-card__img--alt, .product-card__img--alt) {
+  opacity: 0;
+  transform: none;
+  transition:
+    transform 1.2s var(--hs-ease-out),
+    opacity 0.6s var(--hs-ease-out);
+}
+
+@media (hover: hover) {
+  .hs-card.hs-card
+    .hs-card__media:hover
+    :is(
+      .hs-card__img,
+      .product-card__img--main,
+      .hs-card__img--alt,
+      .product-card__img--alt
+    ) {
+    transform: scale(1.045);
+  }
+
+  .hs-card.hs-card
+    .hs-card__media:hover
+    :is(.hs-card__img--alt, .product-card__img--alt) {
+    opacity: 1;
+  }
+
+  /* With a second photo, the first fades out under it. */
+  .hs-card.hs-card
+    .hs-card__media:hover:has(:is(.hs-card__img--alt, .product-card__img--alt))
+    :is(.hs-card__img, .product-card__img--main) {
+    opacity: 0;
+  }
+}
+
+/* Phones: the product photo fills more of its square (the shop's photos
+   carry a wide white margin), like the "you might also like" row, and the
+   bar is slimmer so it hides less of it. */
+@media (max-width: 47.99em) {
+  .hs-card.hs-card .hs-card__media :is(.hs-card__img, .product-card__img--main),
+  .hs-card.hs-card .hs-card__media:hover :is(.hs-card__img, .product-card__img--main) {
+    padding: 0;
+    object-fit: cover;
+    transform: scale(1.12);
+  }
+
+  .hs-card .hs-quick {
+    right: 6px;
+    bottom: 6px;
+    left: 6px;
+  }
+
+  .hs-card .hs-quick .hs-quick__btn {
+    min-height: 34px;
+    font-size: 0.62rem;
+    letter-spacing: 0.05em;
+  }
+}
+
+/* Touch screens: no second photo. */
+@media (hover: none) {
+  .hs-card.hs-card
+    .hs-card__media
+    :is(.hs-card__img--alt, .product-card__img--alt) {
+    display: none;
+  }
+}
+
+/* ── Quick add bar ────────────────────────────────────────────────────── */
+.hs-quick {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  left: 10px;
+  z-index: 3;
+  transform: translateY(calc(100% + 16px));
+  transition: transform 0.5s var(--hs-ease-inout);
+}
+
+.hs-card .hs-card__media:focus-within .hs-quick {
+  transform: none;
+}
+
+@media (hover: hover) {
+  .hs-card .hs-card__media:hover .hs-quick {
+    transform: none;
+  }
+}
+
+@media (hover: none) {
+  .hs-quick {
+    transform: none;
+  }
+}
+
+.hs-quick__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 2px;
+  background: var(--hs-ink);
+  color: var(--hs-cream);
+  font: 600 0.74rem/1 var(--font-sans, Arial, sans-serif);
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.15s var(--hs-ease-out);
+}
+
+.hs-quick__btn:disabled {
+  cursor: default;
+}
+
+.hs-quick__btn--success {
+  background: var(--hs-accent);
+  color: var(--hs-ink);
+}
+
+.hs-quick__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hs-spinner {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: hs-spin 0.7s linear infinite;
+}
+
+@keyframes hs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hs-check {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hs-check path {
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+  animation: hs-draw 0.45s var(--hs-ease-out) forwards;
+}
+
+@keyframes hs-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.hs-quick__error {
+  margin: 0 0 6px;
+  padding: 0.45rem 0.6rem;
+  border-radius: 2px;
+  background: var(--hs-cream);
+  color: #a11d1d;
+  font: 500 0.72rem/1.3 var(--font-sans, Arial, sans-serif);
+  text-align: center;
+  animation: hs-fade-in 0.3s var(--hs-ease-out);
+}
+
+@keyframes hs-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ── Every new button: press and focus ────────────────────────────────── */
+.hs-quick__btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.hs-quick__btn:focus-visible {
+  outline: 2px solid var(--hs-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--hs-cream);
+}
+
+/* ── Header cart count: bump after each add ──────────────────────────── */
+.site-header__cart-count.hs-bump {
+  animation: hs-bump 0.5s var(--hs-ease-out);
+}
+
+@keyframes hs-bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.55);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ── Toasts ───────────────────────────────────────────────────────────── */
+.hs-toasts {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.hs-toast {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  max-width: min(360px, calc(100vw - 32px));
+  margin: 0;
+  padding: 0.85rem 1.1rem;
+  border-radius: 2px;
+  background: var(--hs-ink);
+  color: var(--hs-cream);
+  font: 500 0.85rem/1.35 var(--font-sans, Arial, sans-serif);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
+  animation: hs-toast-in 0.55s var(--hs-ease-out) both;
+}
+
+.hs-toast--leaving {
+  animation: hs-toast-out 0.4s var(--hs-ease-inout) forwards;
+}
+
+.hs-toast__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hs-accent);
+}
+
+@keyframes hs-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(100% + 16px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hs-toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* ── Reduced motion: everything settles at once ──────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .hs-card,
+  .hs-card *,
+  .hs-toast,
+  .site-header__cart-count.hs-bump {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Quick add: the sizes ─────────────────────────────────────────────── */
+.hs-card .hs-quick.hs-quick--open {
+  transform: none;
+}
+
+.hs-quick__sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+  padding: 6px;
+  border-radius: 2px;
+  background: rgb(242 240 235 / 0.96);
+  animation: hs-sizes-in 0.35s var(--hs-ease-out);
+}
+
+.hs-quick__size {
+  flex: 1 0 calc(25% - 4px);
+  min-width: 40px;
+  min-height: 38px;
+  padding: 0 0.4rem;
+  border: 1px solid var(--hs-ink);
+  border-radius: 2px;
+  background: #fff;
+  color: var(--hs-ink);
+  font: 600 0.72rem/1 var(--font-sans, Arial, sans-serif);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.15s var(--hs-ease-out);
+}
+
+.hs-quick__size:hover:not(:disabled) {
+  background: var(--hs-ink);
+  color: var(--hs-cream);
+}
+
+.hs-quick__size:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.hs-quick__size:disabled {
+  border-color: rgb(13 13 13 / 0.25);
+  color: rgb(13 13 13 / 0.35);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.hs-quick__size:focus-visible {
+  outline: 2px solid var(--hs-ink);
+  outline-offset: 2px;
+}
+
+@keyframes hs-sizes-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (max-width: 47.99em) {
+  .hs-card .hs-quick .hs-quick__size {
+    min-height: 32px;
+    min-width: 34px;
+    font-size: 0.64rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-quick__sizes {
+    animation: none;
+  }
+}
+
+/* The sizes never spill out of the photo: they scroll inside it. */
+.hs-quick__sizes {
+  max-height: calc(var(--hs-sizes-max, 9rem));
+  overflow-y: auto;
+}

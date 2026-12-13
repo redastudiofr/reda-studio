@@ -1,56 +1,80 @@
-import {Link, useLoaderData} from 'react-router';
+import {Link, redirect, useLoaderData} from 'react-router';
 import type {Route} from './+types/policies.$handle';
-import {type Shop} from '@shopify/hydrogen/storefront-api-types';
+import {useT} from '~/lib/i18n';
+import {seoMeta, originFromMatches} from '~/lib/seo';
 
-type SelectedPolicies = keyof Pick<
-  Shop,
-  'privacyPolicy' | 'shippingPolicy' | 'termsOfService' | 'refundPolicy'
->;
+/**
+ * Legal pages, written in Shopify Admin → Settings → Policies. Nothing legal
+ * is hardcoded in the storefront: edit the text in Shopify and it shows here.
+ *
+ * URL handle → Shopify field:
+ */
+const POLICIES = {
+  'privacy-policy': 'privacyPolicy',
+  'refund-policy': 'refundPolicy',
+  'shipping-policy': 'shippingPolicy',
+  'terms-of-service': 'termsOfService',
+  'terms-of-sale': 'termsOfSale',
+  'legal-notice': 'legalNotice',
+  'subscription-policy': 'subscriptionPolicy',
+} as const;
 
-export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `reda studio | ${data?.policy.title ?? ''}`}];
+type PolicyHandle = keyof typeof POLICIES;
+
+/**
+ * The storefront's own legal pages (/legal/*), used while a policy is not
+ * published in Shopify — Shopify's theme, checkout and e-mails link to
+ * /policies/<handle>, and those links must not end on a 404.
+ */
+const LEGAL_PAGES: Partial<Record<PolicyHandle, string>> = {
+  'privacy-policy': 'privacy',
+  'refund-policy': 'returns',
+  'shipping-policy': 'shipping',
+  'terms-of-service': 'terms',
+  'terms-of-sale': 'terms',
+  'legal-notice': 'legal-notice',
 };
 
-export async function loader({params, context}: Route.LoaderArgs) {
-  if (!params.handle) {
-    throw new Response('No handle was passed in', {status: 404});
-  }
-
-  const policyName = params.handle.replace(
-    /-([a-z])/g,
-    (_: unknown, m1: string) => m1.toUpperCase(),
-  ) as SelectedPolicies;
-
-  const data = await context.storefront.query(POLICY_CONTENT_QUERY, {
-    variables: {
-      privacyPolicy: false,
-      shippingPolicy: false,
-      termsOfService: false,
-      refundPolicy: false,
-      [policyName]: true,
-      language: context.storefront.i18n?.language,
-    },
+export const meta: Route.MetaFunction = ({data, matches}) =>
+  seoMeta({
+    title: data?.policy.title,
+    path: data ? `/policies/${data.handle}` : undefined,
+    origin: originFromMatches(matches),
   });
 
-  const policy = data.shop?.[policyName];
-
-  if (!policy) {
-    throw new Response('Could not find the policy', {status: 404});
+export async function loader({params, context}: Route.LoaderArgs) {
+  const handle = params.handle as PolicyHandle;
+  const field = POLICIES[handle];
+  if (!field) {
+    throw new Response('Unknown policy', {status: 404});
   }
 
-  return {policy};
+  const data = await context.storefront.query(POLICY_CONTENT_QUERY, {
+    cache: context.storefront.CacheLong(),
+  });
+  const policy = data.shop?.[field];
+
+  // Not written yet in Shopify Admin.
+  if (!policy?.body) {
+    const legal = LEGAL_PAGES[handle];
+    if (legal) throw redirect(`/legal/${legal}`);
+    throw new Response('Policy not published', {status: 404});
+  }
+
+  return {policy, handle};
 }
 
 export default function Policy() {
   const {policy} = useLoaderData<typeof loader>();
+  const t = useT();
 
   return (
-    <div className="page">
+    <div className="page policy-page">
       <Link to="/policies" className="btn--ghost">
-        ← retour
+        ← {t('policies.title')}
       </Link>
-      <h1 style={{marginTop: '1.5rem'}}>{policy.title}</h1>
-      <div dangerouslySetInnerHTML={{__html: policy.body}} />
+      <h1>{policy.title}</h1>
+      <div className="rte" dangerouslySetInnerHTML={{__html: policy.body}} />
     </div>
   );
 }
@@ -64,26 +88,36 @@ const POLICY_CONTENT_QUERY = `#graphql
     title
     url
   }
-  query Policy(
-    $country: CountryCode
-    $language: LanguageCode
-    $privacyPolicy: Boolean!
-    $refundPolicy: Boolean!
-    $shippingPolicy: Boolean!
-    $termsOfService: Boolean!
-  ) @inContext(language: $language, country: $country) {
+  fragment PolicyWithDefault on ShopPolicyWithDefault {
+    body
+    handle
+    id
+    title
+    url
+  }
+  query Policy($country: CountryCode, $language: LanguageCode)
+  @inContext(language: $language, country: $country) {
     shop {
-      privacyPolicy @include(if: $privacyPolicy) {
+      privacyPolicy {
         ...Policy
       }
-      shippingPolicy @include(if: $shippingPolicy) {
+      shippingPolicy {
         ...Policy
       }
-      termsOfService @include(if: $termsOfService) {
+      termsOfService {
         ...Policy
       }
-      refundPolicy @include(if: $refundPolicy) {
+      refundPolicy {
         ...Policy
+      }
+      termsOfSale {
+        ...Policy
+      }
+      legalNotice {
+        ...Policy
+      }
+      subscriptionPolicy {
+        ...PolicyWithDefault
       }
     }
   }

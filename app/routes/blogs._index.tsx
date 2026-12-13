@@ -4,12 +4,12 @@ import {getPaginationVariables} from '@shopify/hydrogen';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import type {BlogsQuery} from 'storefrontapi.generated';
 import {useT} from '~/lib/i18n';
+import {seoMeta, originFromMatches} from '~/lib/seo';
 
 type BlogNode = BlogsQuery['blogs']['nodes'][0];
 
-export const meta: Route.MetaFunction = () => {
-  return [{title: `Hydrogen | Blogs`}];
-};
+export const meta: Route.MetaFunction = ({matches}) =>
+  seoMeta({title: 'blog', path: '/blogs', origin: originFromMatches(matches)});
 
 export async function loader(args: Route.LoaderArgs) {
   // Start fetching non-critical data without blocking time to first byte
@@ -52,6 +52,7 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 }
 
 export default function Blogs() {
+  const t = useT();
   const {blogs} = useLoaderData<typeof loader>();
 
   return (

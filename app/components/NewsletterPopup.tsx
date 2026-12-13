@@ -3,18 +3,19 @@ import {useLocation} from 'react-router';
 import {CloseIcon} from '~/components/Icons';
 import {lockScroll, unlockScroll} from '~/lib/scrollLock';
 import {countDigits, normalizePhone} from '~/lib/phone';
-import {PROMO_SIGNUP_COOKIE} from '~/lib/newsletterPromo';
+import {
+  NEWSLETTER_PROMO_PERCENT,
+  PROMO_SIGNUP_COOKIE,
+} from '~/lib/newsletterPromo';
 import {useT} from '~/lib/i18n';
 
 /** Signed up: never shown again. The server sets the cookie; this is the second copy. */
-const SIGNUP_STORAGE_KEY = 'reda-studio-promo-signup';
+const SIGNUP_STORAGE_KEY = 'hs-promo-signup';
 /** Written by the pop-up before -15%, only once someone had actually subscribed. */
-const LEGACY_SIGNUP_STORAGE_KEY = 'reda-studio-newsletter-subscribed';
+const LEGACY_SIGNUP_STORAGE_KEY = 'hs-newsletter-subscribed';
 
-/** Closed with the X: left alone for DISMISS_DAYS, then offered again. */
-const DISMISS_COOKIE = 'reda_promo_dismissed';
-const DISMISS_STORAGE_KEY = 'reda-studio-promo-dismissed';
-const DISMISS_DAYS = 7;
+/** Closed with the X: left alone for the rest of the visit (this tab session), offered again on the next one. */
+const DISMISS_SESSION_KEY = 'hs-promo-dismissed-session';
 
 const DAY_SECONDS = 60 * 60 * 24;
 const SIGNUP_MAX_AGE_SECONDS = DAY_SECONDS * 365;
@@ -31,7 +32,9 @@ const OPEN_DELAY_MS = 1200;
  */
 function hasCookie(name: string): boolean {
   try {
-    return document.cookie.split(';').some((entry) => entry.trim().startsWith(`${name}=`));
+    return document.cookie
+      .split(';')
+      .some((entry) => entry.trim().startsWith(`${name}=`));
   } catch {
     return false;
   }
@@ -62,7 +65,7 @@ function writeStorage(key: string, value: string) {
   }
 }
 
-function hasSignedUp(): boolean {
+export function hasSignedUp(): boolean {
   return (
     hasCookie(PROMO_SIGNUP_COOKIE) ||
     readStorage(SIGNUP_STORAGE_KEY) !== null ||
@@ -71,9 +74,11 @@ function hasSignedUp(): boolean {
 }
 
 function recentlyDismissed(): boolean {
-  if (hasCookie(DISMISS_COOKIE)) return true;
-  const dismissedAt = Number(readStorage(DISMISS_STORAGE_KEY));
-  return dismissedAt > 0 && Date.now() - dismissedAt < DISMISS_DAYS * DAY_SECONDS * 1000;
+  try {
+    return Boolean(window.sessionStorage.getItem(DISMISS_SESSION_KEY));
+  } catch {
+    return false;
+  }
 }
 
 function rememberSignup() {
@@ -82,8 +87,11 @@ function rememberSignup() {
 }
 
 function rememberDismissal() {
-  writeStorage(DISMISS_STORAGE_KEY, String(Date.now()));
-  setCookie(DISMISS_COOKIE, DISMISS_DAYS * DAY_SECONDS);
+  try {
+    window.sessionStorage.setItem(DISMISS_SESSION_KEY, '1');
+  } catch {
+    // Storage refused: it may show again on the next page.
+  }
 }
 
 /**
@@ -120,30 +128,38 @@ async function writeToClipboard(text: string): Promise<boolean> {
   }
 }
 
-type Status = 'idle' | 'loading' | 'done' | 'error' | 'invalid';
+type Status =
+  'idle' | 'loading' | 'done' | 'error' | 'invalid' | 'invalidEmail' | 'empty';
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**
  * Welcome pop-up: -15% in exchange for a phone number.
  *
  * - Shown only to a visitor who hasn't signed up. Once they have, never again.
- * - Closing it (X, the backdrop, Escape) is remembered for DISMISS_DAYS, so it
+ * - Closing it (X, the backdrop, Escape) is remembered for the visit, so it
  *   doesn't come back on every page or every visit — only after that pause.
  * - Hidden entirely while `enabled` is false, i.e. while the server has no
- *   Notion database to store numbers in: better no offer than a code handed
- *   out for a sign-up that was never saved.
+ *   way to record sign-ups (Google Sheet or e-mail): better no offer than a
+ *   code handed out for a sign-up that was never saved.
  *
  * The code shown is the one the server returns, and only after it has
  * confirmed the number is stored — see app/routes/newsletter.tsx.
  */
+/** Opens the pop-up on demand, e.g. from the set page's welcome card. */
+export const OPEN_WELCOME_EVENT = 'hs:open-welcome';
+
 export function NewsletterPopup({enabled}: {enabled: boolean}) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<Status>('idle');
   const [code, setCode] = useState('');
   const [alreadyRegistered, setAlreadyRegistered] = useState(false);
-  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>(
+    'idle',
+  );
   const [digitCount, setDigitCount] = useState(0);
-  // A short technical reference shown with a failed save (e.g. N404), so a
-  // screenshot is enough to tell what went wrong — see NotionError.
+  // A short technical reference shown with a failed save (e.g. S502), so a
+  // screenshot is enough to tell what went wrong.
   const [errorRef, setErrorRef] = useState('');
   const statusRef = useRef<Status>('idle');
   const codeRef = useRef<HTMLParagraphElement>(null);
@@ -156,6 +172,15 @@ export function NewsletterPopup({enabled}: {enabled: boolean}) {
     if (!enabled || hasSignedUp() || recentlyDismissed()) return;
     const timer = setTimeout(() => setOpen(true), OPEN_DELAY_MS);
     return () => clearTimeout(timer);
+  }, [enabled]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const openNow = () => {
+      if (!hasSignedUp()) setOpen(true);
+    };
+    window.addEventListener(OPEN_WELCOME_EVENT, openNow);
+    return () => window.removeEventListener(OPEN_WELCOME_EVENT, openNow);
   }, [enabled]);
 
   const close = useCallback(() => {
@@ -194,14 +219,27 @@ export function NewsletterPopup({enabled}: {enabled: boolean}) {
 
   async function submit(form: HTMLFormElement) {
     if (statusRef.current === 'loading') return;
-    const raw = (form.elements.namedItem('phone') as HTMLInputElement | null)?.value;
-    if (!raw) return;
+    const field = (name: string) =>
+      (
+        (form.elements.namedItem(name) as HTMLInputElement | null)?.value ?? ''
+      ).trim();
+    const rawEmail = field('email');
+    const rawPhone = field('phone');
 
-    // Checked before the request so a mistyped number never reaches the
-    // network — and again on the server, since this check can be bypassed.
-    const phone = normalizePhone(raw);
-    setDigitCount(countDigits(raw));
-    if (!phone) {
+    // E-mail and/or phone: at least one, each valid when given. Checked
+    // before the request, and again on the server (this can be bypassed).
+    if (!rawEmail && !rawPhone) {
+      setStatus('empty');
+      return;
+    }
+    const email = rawEmail.toLowerCase();
+    if (email && (email.length > 254 || !EMAIL_PATTERN.test(email))) {
+      setStatus('invalidEmail');
+      return;
+    }
+    const phone = rawPhone ? normalizePhone(rawPhone) : '';
+    setDigitCount(countDigits(rawPhone));
+    if (rawPhone && !phone) {
       setStatus('invalid');
       return;
     }
@@ -214,7 +252,11 @@ export function NewsletterPopup({enabled}: {enabled: boolean}) {
           'Content-Type': 'application/x-www-form-urlencoded',
           Accept: 'application/json',
         },
-        body: new URLSearchParams({'contact[phone]': phone, source: 'popup'}).toString(),
+        body: new URLSearchParams({
+          'contact[email]': email,
+          'contact[phone]': phone ?? '',
+          source: 'popup',
+        }).toString(),
       });
       const result = (await res.json().catch(() => null)) as {
         ok?: boolean;
@@ -231,7 +273,15 @@ export function NewsletterPopup({enabled}: {enabled: boolean}) {
         setStatus('done');
       } else {
         setErrorRef(result?.ref ?? `H${res.status}`);
-        setStatus(result?.error === 'phone' ? 'invalid' : 'error');
+        setStatus(
+          result?.error === 'phone'
+            ? 'invalid'
+            : result?.error === 'email'
+              ? 'invalidEmail'
+              : result?.error === 'empty'
+                ? 'empty'
+                : 'error',
+        );
       }
     } catch {
       setErrorRef('NET');
@@ -264,17 +314,31 @@ export function NewsletterPopup({enabled}: {enabled: boolean}) {
   if (!open) return null;
 
   return (
-    <div className="popup-overlay" role="dialog" aria-modal aria-label={t('popup.title')}>
-      <button className="popup-overlay__close-outside" onClick={close} aria-label={t('nav.close')} />
+    <div
+      className="popup-overlay"
+      role="dialog"
+      aria-modal
+      aria-label={t('popup.title', {percent: NEWSLETTER_PROMO_PERCENT})}
+    >
+      <button
+        className="popup-overlay__close-outside"
+        onClick={close}
+        aria-label={t('nav.close')}
+      />
       <div className="popup">
-        <button type="button" className="popup__close" onClick={close} aria-label={t('nav.close')}>
+        <button
+          type="button"
+          className="popup__close"
+          onClick={close}
+          aria-label={t('nav.close')}
+        >
           <CloseIcon />
         </button>
 
         <div className="popup__media">
           <img
-            src="/images/lookbook-casquette.webp"
-            alt="reda studio outfit: ecru top, washed flare jeans and blue cap"
+            src="/brand/popup-hoodie-grey.webp"
+            alt=""
             width="788"
             height="1200"
             loading="lazy"
@@ -283,18 +347,24 @@ export function NewsletterPopup({enabled}: {enabled: boolean}) {
         </div>
 
         <div className="popup__body">
-          <h2>{t('popup.title')}</h2>
+          <h2>{t('popup.title', {percent: NEWSLETTER_PROMO_PERCENT})}</h2>
 
           {status === 'done' ? (
             <div className="popup__code">
               <p className="popup__code-label">
-                {alreadyRegistered ? t('popup.alreadyRegistered') : t('popup.codeLabel')}
+                {alreadyRegistered
+                  ? t('popup.alreadyRegistered')
+                  : t('popup.codeLabel')}
               </p>
               <p className="popup__code-value" ref={codeRef}>
                 {code}
               </p>
               <div className="popup__code-actions">
-                <button type="button" className="popup__copy" onClick={() => void copyCode()}>
+                <button
+                  type="button"
+                  className="popup__copy"
+                  onClick={() => void copyCode()}
+                >
                   {copyState === 'copied' ? t('popup.copied') : t('popup.copy')}
                 </button>
                 <a
@@ -305,13 +375,30 @@ export function NewsletterPopup({enabled}: {enabled: boolean}) {
                 </a>
               </div>
               <p className="popup__code-hint" role="status" aria-live="polite">
-                {copyState === 'failed' ? t('popup.copyFailed') : t('popup.codeHint')}
+                {copyState === 'failed'
+                  ? t('popup.copyFailed')
+                  : t('popup.codeHint')}
               </p>
             </div>
           ) : (
             <>
-              <p className="popup__text">{t('popup.text')}</p>
+              <p className="popup__text">
+                {t('popup.text', {percent: NEWSLETTER_PROMO_PERCENT})}
+              </p>
               <form className="popup__form" onSubmit={onSubmit} noValidate>
+                <input
+                  type="email"
+                  name="email"
+                  placeholder={t('popup.emailPlaceholder')}
+                  aria-label={t('popup.emailLabel')}
+                  autoComplete="email"
+                  inputMode="email"
+                  onChange={() =>
+                    status !== 'loading' &&
+                    status !== 'idle' &&
+                    setStatus('idle')
+                  }
+                />
                 <input
                   type="tel"
                   name="phone"
@@ -319,18 +406,38 @@ export function NewsletterPopup({enabled}: {enabled: boolean}) {
                   aria-label={t('popup.phoneLabel')}
                   autoComplete="tel"
                   inputMode="tel"
-                  required
-                  onChange={() => status !== 'loading' && status !== 'idle' && setStatus('idle')}
+                  onChange={() =>
+                    status !== 'loading' &&
+                    status !== 'idle' &&
+                    setStatus('idle')
+                  }
                 />
-                <button type="submit" className="btn btn--full" disabled={status === 'loading'}>
-                  {status === 'loading' ? '…' : t('popup.cta')}
+                <button
+                  type="submit"
+                  className="btn btn--full"
+                  disabled={status === 'loading'}
+                >
+                  {status === 'loading'
+                    ? '…'
+                    : t('popup.cta', {percent: NEWSLETTER_PROMO_PERCENT})}
                 </button>
                 {status === 'invalid' && (
                   <p className="form-error" role="alert">
                     {t('popup.invalidPhone')}
                     {/* Said back so a slip — two extra digits, a missing one —
                         is obvious instead of leaving the visitor guessing. */}
-                    {digitCount > 0 && ` (${t('popup.digitsTyped', {count: digitCount})})`}
+                    {digitCount > 0 &&
+                      ` (${t('popup.digitsTyped', {count: digitCount})})`}
+                  </p>
+                )}
+                {status === 'invalidEmail' && (
+                  <p className="form-error" role="alert">
+                    {t('popup.invalidEmail')}
+                  </p>
+                )}
+                {status === 'empty' && (
+                  <p className="form-error" role="alert">
+                    {t('popup.empty')}
                   </p>
                 )}
                 {status === 'error' && (

@@ -1,14 +1,21 @@
 import {Form, useActionData, useNavigation} from 'react-router';
 import {useT} from '~/lib/i18n';
 import type {Route} from './+types/contact';
+import {seoMeta, originFromMatches} from '~/lib/seo';
 
-export const meta: Route.MetaFunction = () => {
-  return [{title: 'reda studio | contact'}];
-};
+export const meta: Route.MetaFunction = ({matches}) =>
+  seoMeta({
+    title: 'contact',
+    path: '/contact',
+    origin: originFromMatches(matches),
+  });
 
 type ActionData = {ok: boolean; error?: string};
 
-export async function action({request, context}: Route.ActionArgs): Promise<ActionData> {
+export async function action({
+  request,
+  context,
+}: Route.ActionArgs): Promise<ActionData> {
   const formData = await request.formData();
   const name = String(formData.get('name') || '').trim();
   const email = String(formData.get('email') || '').trim();
@@ -58,17 +65,31 @@ export default function Contact() {
       ) : (
         <Form method="post" className="contact-form" replace>
           <label htmlFor="name">{t('contact.name')}</label>
-          <input id="name" name="name" type="text" required autoComplete="name" />
+          <input
+            id="name"
+            name="name"
+            type="text"
+            required
+            autoComplete="name"
+          />
 
           <label htmlFor="email">{t('contact.email')}</label>
-          <input id="email" name="email" type="email" required autoComplete="email" />
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+          />
 
           <label htmlFor="message">{t('contact.message')}</label>
           <textarea id="message" name="message" rows={5} required />
 
           {actionData?.error && (
             <p className="form-error" role="alert">
-              {actionData.error === 'fields' ? t('contact.errorFields') : t('contact.errorSend')}
+              {actionData.error === 'fields'
+                ? t('contact.errorFields')
+                : t('contact.errorSend')}
             </p>
           )}
 

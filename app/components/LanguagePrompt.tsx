@@ -3,9 +3,10 @@ import {Link, useLocation} from 'react-router';
 import {LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE} from '~/lib/i18n/locale';
 import {rememberConsent, type ConsentChoice} from '~/lib/cookieConsent';
 import {useT} from '~/lib/i18n';
+import {BRAND} from '~/config/brand';
 
 /** Mirrors the cookie: a choice survives a cookie the browser drops on its own. */
-const CHOICE_STORAGE_KEY = 'reda-studio-locale-choice';
+const CHOICE_STORAGE_KEY = 'hs-locale-choice';
 
 /**
  * The one dialog a visitor ever sees on arrival: the language, and the cookies.
@@ -43,7 +44,8 @@ export function LanguagePrompt({
     // reverse case: a cookie the browser dropped although the visitor did
     // answer — no reason to ask them twice.
     try {
-      if (askLanguage && window.localStorage.getItem(CHOICE_STORAGE_KEY)) return;
+      if (askLanguage && window.localStorage.getItem(CHOICE_STORAGE_KEY))
+        return;
     } catch {
       // Storage blocked (private browsing): fall through and ask.
     }
@@ -96,17 +98,17 @@ export function LanguagePrompt({
       <div className="lang-prompt__panel">
         <div className="lang-prompt__media">
           <img
-            src="/images/lookbook-casquette.webp"
-            alt="reda studio outfit: ecru top, embroidered washed flare jeans and a blue cap"
-            width="788"
-            height="1200"
+            src={BRAND.logo.icon}
+            alt=""
+            width="512"
+            height="512"
             loading="eager"
             decoding="async"
           />
         </div>
 
         <div className="lang-prompt__body">
-          <p className="lang-prompt__eyebrow">reda studio</p>
+          <p className="lang-prompt__eyebrow">{BRAND.name}</p>
 
           {askLanguage && (
             <>
@@ -115,7 +117,11 @@ export function LanguagePrompt({
                 <span lang="fr">Choisissez votre langue</span>
               </h2>
 
-              <form method="post" action="/locale" className="lang-prompt__actions">
+              <form
+                method="post"
+                action="/locale"
+                className="lang-prompt__actions"
+              >
                 <input
                   type="hidden"
                   name="redirectTo"
@@ -181,7 +187,9 @@ export function LanguagePrompt({
                   data-chosen={consent === 'all' ? 'true' : undefined}
                   onClick={() => chooseConsent('all')}
                 >
-                  {consent === 'all' ? t('cookies.accepted') : t('cookies.accept')}
+                  {consent === 'all'
+                    ? t('cookies.accepted')
+                    : t('cookies.accept')}
                 </button>
               </div>
             </div>

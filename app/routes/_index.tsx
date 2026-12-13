@@ -1,147 +1,124 @@
-import {Await, useLoaderData, Link} from 'react-router';
-import type {Route} from './+types/_index';
+import {Await, Link, useLoaderData} from 'react-router';
 import {Suspense, useState} from 'react';
-import type {AllProductsQuery} from 'storefrontapi.generated';
-import {ProductItem} from '~/components/ProductItem';
-import {CollectionsSlider} from '~/components/CollectionsSlider';
-import {CollectionProductShowcase} from '~/components/CollectionProductShowcase';
-import {CommunitySlider} from '~/components/CommunitySlider';
-import {PackOffer} from '~/components/PackOffer';
-import {AnimatedHero} from '~/components/AnimatedHero';
-import {Reveal} from '~/components/Reveal';
-import {Newsletter} from '~/components/Newsletter';
-import {HomeReviews} from '~/components/HomeReviews';
+import type {Route} from './+types/_index';
+import type {
+  HomeProductFragment,
+  RedaHomeCollectionsQuery,
+} from 'storefrontapi.generated';
+import {AnimatedHero} from '~/components/reda/AnimatedHero';
+import {CollectionsSlider} from '~/components/reda/CollectionsSlider';
+import {ProductItem} from '~/components/reda/ProductItem';
+import {ReviewCarousel} from '~/components/reviews/ReviewCarousel';
+import {SetsGrid} from '~/components/sets/SetsGrid';
+import {MatchYourPerson} from '~/components/sets/MatchYourPerson';
+import {loadSetProducts, SET_PRODUCT_HANDLE} from '~/lib/sets';
+import type {Review} from '~/data/reviews';
 import {HelpFaq} from '~/components/HelpFaq';
-import {withoutHomeHiddenCollections} from '~/lib/collections';
-import {loadPack} from '~/lib/packProducts';
+import {CommunitySections} from '~/components/CommunitySections';
+import {Newsletter} from '~/components/Newsletter';
+import {Reveal} from '~/components/Reveal';
+import {BRAND} from '~/config/brand';
+import {withoutAutoCollections} from '~/lib/collections';
+import {
+  HOME_COLLECTION_FRAGMENT,
+  HOME_PRODUCT_FRAGMENT,
+} from '~/lib/homeSections';
+import {loadReviews} from '~/lib/reviews';
+import {seoMeta, originFromMatches} from '~/lib/seo';
 import {useT} from '~/lib/i18n';
 
 /**
- * Products beyond this many are hidden on mobile behind "view more" — eight
- * rows of the 2-up mobile grid.
- *
- * This number decides only whether the button is worth showing; what's
- * actually hidden is `.product-grid`'s `nth-child(n + 17)` rule in app.css
- * (mobile-only there too, so desktop always shows the full grid). nth-child
- * can't read a custom property, so the two have to be changed together —
- * the CSS rule carries the same warning.
+ * Homepage — the Reda Studio homepage (redastudiofr/reda-studio,
+ * app/routes/_index.tsx), with Hustle Studio's photos and Shopify data:
+ * hero, collections slider, every product, real reviews, help, newsletter.
+ * The collection banners (photo + product slider) are left out on purpose.
+ * Left out: Reda's Trustpilot badge, pack offer and community photos.
+ * Styles: reda-home.css, scoped under `.rhome`.
  */
-const MOBILE_INITIAL_PRODUCT_COUNT = 16;
-
-export const meta: Route.MetaFunction = () => {
-  return [
-    {title: 'reda studio'},
-    {name: 'description', content: 'reda studio — minimalist essentials.'},
-  ];
-};
 
 /**
- * Preload the hero image (LCP element on the homepage).
- *
- * One entry per breakpoint, each behind the same media query the <picture>
- * uses, so a phone only ever fetches the mobile photo and a desktop only the
- * desktop one. The mobile line became possible once that photo stopped
- * alternating per page load: `links` is static and could not have known
- * which of two shots the request would render.
+ * The grid shows the best sellers first (Shopify's BEST_SELLING order), four
+ * rows on a computer, five on a phone; the rest wait behind "view all
+ * products" (the rows are capped in on.css, per breakpoint). Ten is the
+ * smallest cap: fewer products than that need no button.
  */
+const SMALLEST_CAP = 10;
+
+const HERO_IMAGE_MOBILE = {
+  src: '/brand/hero-mobile-hoodie-black.jpg',
+  alt: 'Black hoodie and joggers worn with a crossbody bag and a silver suitcase, in a concrete hall',
+};
+
+// Served exactly as supplied (no re-encoding, no resizing) and shown whole.
+const HERO_IMAGE_DESKTOP = {
+  src: '/brand/hero-desktop-hoodie-black.webp',
+  alt: 'Black hoodie and joggers worn with a crossbody bag and a silver suitcase, by concrete steps',
+};
+
+/** The footer leaves out its community block: this page shows it itself. */
+export const handle = {communityInPage: true};
+
+export const meta: Route.MetaFunction = ({matches}) =>
+  seoMeta({path: '/', origin: originFromMatches(matches)});
+
 export function links() {
   return [
     {
       rel: 'preload',
       as: 'image',
-      href: '/images/hero3-mobile.webp',
+      href: HERO_IMAGE_MOBILE.src,
       media: '(max-width: 47.99em)',
     },
     {
       rel: 'preload',
       as: 'image',
-      href: '/images/home-hero-desktop-milan.webp',
+      href: HERO_IMAGE_DESKTOP.src,
       media: '(min-width: 48em)',
     },
   ];
 }
 
-/**
- * The mobile hero. One photo, always the same: the shop asked for the
- * rooftop shot only, so the two-photo rotation that used to alternate them
- * per page load (and the cookie behind it) is gone with it.
- */
-const HERO_IMAGE_MOBILE = {
-  src: '/images/hero3-mobile.webp',
-  alt: 'A man from behind in a reda studio t-shirt and jeans, looking out over a rooftop pool and the city skyline',
-};
+export async function loader({context}: Route.LoaderArgs) {
+  const {storefront} = context;
+  const {collections} = await storefront.query(REDA_HOME_COLLECTIONS_QUERY);
+  const visible = withoutAutoCollections(collections.nodes);
 
-const HERO_IMAGE_DESKTOP = {
-  src: '/images/home-hero-desktop-milan.webp',
-  alt: 'A man in a black leopard-print zip hoodie, white tee and black baggy jeans, sitting on a block in front of a tower covered in greenery',
-};
+  // Products of these Shopify collections (the watches) stay on their
+  // collection page and out of this grid.
+  const hiddenIds = Promise.all(
+    HOME_HIDDEN_COLLECTIONS.map((handle) =>
+      storefront
+        .query(HIDDEN_COLLECTION_PRODUCTS_QUERY, {variables: {handle}})
+        .then((response) =>
+          (response.collection?.products.nodes ?? []).map(
+            (node: {id: string}) => node.id,
+          ),
+        )
+        .catch(() => [] as string[]),
+    ),
+  ).then((lists) => new Set(lists.flat()));
 
-export async function loader(args: Route.LoaderArgs) {
-  const deferredData = loadDeferredData(args);
-  const criticalData = await loadCriticalData(args);
-
-  return {...deferredData, ...criticalData};
-}
-
-async function loadCriticalData({context}: Route.LoaderArgs) {
-  const [{collections}] = await Promise.all([
-    context.storefront.query(HOME_COLLECTIONS_QUERY),
-  ]);
-  // « summer drop » et « all in drop » restent visibles dans le header, sur
-  // /collections et dans la vitrine des pages produit, mais pas sur l'accueil.
-  const visible = withoutHomeHiddenCollections(collections.nodes);
-  return {collections: visible};
-}
-
-function loadDeferredData({context}: Route.LoaderArgs) {
-  // "first: 100" shows the full catalog on the homepage — the point isn't a
-  // paginated slice, it's every product, dynamically from Shopify.
-  const allProducts = context.storefront
-    .query(ALL_PRODUCTS_QUERY, {variables: {first: 100}})
+  const allProducts = Promise.all([
+    storefront.query(REDA_ALL_PRODUCTS_QUERY, {variables: {first: 100}}),
+    hiddenIds,
+  ])
+    // The Shopify "set 07" products are sold through the sets slider
+    // below, not in this grid.
+    .then(([response, hidden]) =>
+      response.products.nodes.filter(
+        (product: HomeProductFragment) =>
+          !SET_PRODUCT_HANDLE.test(product.handle) && !hidden.has(product.id),
+      ),
+    )
     .catch((error: Error) => {
       console.error(error);
-      return null;
+      return [] as HomeProductFragment[];
     });
 
-  /*
-   * One homepage showcase — the collection's photo, its name and a slider of
-   * its real products (see CollectionProductShowcase). Adding another is one
-   * more call here plus one more <CollectionProductShowcase> below.
-   *
-   * A handle that no longer exists in Shopify is logged. That silence is what
-   * made the Best Seller section disappear without a trace when the store
-   * renamed "brest-seller" (a typo) to "best-seller": the query answered
-   * politely with no collection, the section rendered nothing, and nothing
-   * anywhere said why.
-   */
-  const showcase = (handle: string) =>
-    context.storefront
-      .query(COLLECTION_PRODUCTS_QUERY, {variables: {handle, first: 20}})
-      .then((response) => {
-        if (!response?.collection) {
-          console.warn(
-            `Homepage showcase: no collection "${handle}" in Shopify — that section will not render. Check the handle in Shopify Admin → Collections.`,
-          );
-        }
-        return response;
-      })
-      .catch((error: Error) => {
-        console.error(error);
-        return null;
-      });
+  const reviews = loadReviews(storefront).catch(() => []);
+  const sets = loadSetProducts(storefront);
 
-  // Deferred like the rest: the pack section streams in after the catalogue
-  // and never holds up the top of the page.
-  const pack = loadPack(context.storefront).catch((error: Error) => {
-    console.error(error);
-    return null;
-  });
-
-  const automneDrop = showcase('automne-drop');
-  const summer = showcase('summer');
-  const bestSeller = showcase('best-seller');
-
-  return {allProducts, pack, automneDrop, summer, bestSeller};
+  return {collections: visible, allProducts, reviews, sets};
 }
 
 export default function Homepage() {
@@ -149,21 +126,16 @@ export default function Homepage() {
   const t = useT();
 
   return (
-    <div className="home">
+    <div className="home rhome">
       <AnimatedHero
+        layout="top"
         imageMobile={HERO_IMAGE_MOBILE}
         imageDesktop={HERO_IMAGE_DESKTOP}
-        badge={{
-          mobile: '/images/trustpilot-mobile.webp',
-          desktop: '/images/trustpilot-desktop.webp',
-          alt: t('home.trustAlt'),
-        }}
         eyebrow={t('home.eyebrow')}
-        title="reda studio"
-        description={t('home.tagline')}
-        // "shop now" opens the collections index rather than dropping the
-        // visitor into whichever collection happens to be newest — from the
-        // hero, the useful next step is seeing what there is to choose from.
+        title={BRAND.name}
+        // The brand name stays the page's heading for search engines and
+        // screen readers, but is not shown on the banner.
+        hideTitle
         ctaButton={{text: t('home.shopNow'), href: '/collections'}}
         secondaryCta={{text: t('home.ourStory'), href: '/about'}}
       />
@@ -172,80 +144,34 @@ export default function Homepage() {
 
       <AllProducts products={data.allProducts} />
 
-      {/* Après le catalogue, pas avant : on propose un ensemble à quelqu'un
-          qui a déjà vu les pièces. */}
-      <PackOffer pack={data.pack} />
+      {/* The 07 sets, as a slider, under every product. */}
+      <Suspense fallback={null}>
+        <Await resolve={data.sets}>
+          {(sets) => <SetsGrid products={sets} viewAll rail />}
+        </Await>
+      </Suspense>
 
-      <CommunitySlider />
+      <MatchYourPerson />
 
       <Suspense fallback={null}>
-        <Await resolve={data.automneDrop}>
-          {(response) =>
-            response?.collection ? (
-              <CollectionProductShowcase
-                title={response.collection.title}
-                description={response.collection.description}
-                imageSrcMobile="/images/collection-automne-drop-v2-mobile.jpg"
-                imageSrcDesktop="/images/collection-automne-drop-v2-desktop.jpg"
-                imageAlt="A man in a reda studio black tee and grey sweatpants on a wet autumn street"
-                mobileRatio="3 / 4"
-                desktopRatio="21 / 9"
-                collectionHandle={response.collection.handle}
-                products={response.collection.products.nodes}
-              />
+        <Await resolve={data.reviews}>
+          {(reviews) =>
+            reviews.length ? (
+              <div id="reviews">
+                <ReviewCarousel
+                  heading={t('reviews.carouselTitle')}
+                  subheading={t('reviews.carouselSubtitle')}
+                  reviews={reviews}
+                />
+              </div>
             ) : null
           }
         </Await>
       </Suspense>
 
-      <Suspense fallback={null}>
-        <Await resolve={data.summer}>
-          {(response) =>
-            response?.collection ? (
-              <CollectionProductShowcase
-                title={response.collection.title}
-                description={response.collection.description}
-                // Renamed rather than overwritten: the previous file at
-                // collection-summer-mobile.jpg was a taller crop, and
-                // browsers that already had it cached kept serving that one
-                // — a new URL is the only reliable way to replace an image.
-                imageSrcMobile="/images/collection-summer-mobile-3x4.jpg"
-                imageSrcDesktop="/images/collection-summer-desktop.jpg"
-                imageAlt="Two men in reda studio white tees and shorts on a sunlit Barcelona street corner"
-                // Same 3:4 mobile frame as Automne Drop — the mobile file is
-                // cropped to exactly that ratio, so the two sections are the
-                // same size on a phone with nothing trimmed at render.
-                mobileRatio="3 / 4"
-                desktopRatio="16 / 9"
-                collectionHandle={response.collection.handle}
-                products={response.collection.products.nodes}
-              />
-            ) : null
-          }
-        </Await>
-      </Suspense>
-
-      <Suspense fallback={null}>
-        <Await resolve={data.bestSeller}>
-          {(response) =>
-            response?.collection ? (
-              <CollectionProductShowcase
-                title={response.collection.title}
-                description={response.collection.description}
-                imageSrcMobile="/images/collection-best-seller-mobile.jpg"
-                imageSrcDesktop="/images/collection-best-seller-desktop.jpg"
-                imageAlt="A man in a reda studio white longsleeve and raw denim jeans on a Paris street"
-                mobileRatio="3 / 4"
-                desktopRatio="4 / 3"
-                collectionHandle={response.collection.handle}
-                products={response.collection.products.nodes}
-              />
-            ) : null
-          }
-        </Await>
-      </Suspense>
-
-      <HomeReviews />
+      {/* "become part of the community" and "follow us", here rather than in
+          the footer (see `handle`). */}
+      <CommunitySections />
 
       <HelpFaq />
 
@@ -256,15 +182,10 @@ export default function Homepage() {
   );
 }
 
-function AllProducts({
-  products,
-}: {
-  products: Promise<AllProductsQuery | null>;
-}) {
+function AllProducts({products}: {products: Promise<HomeProductFragment[]>}) {
   const t = useT();
-  // Mobile-only — see .product-grid's nth-child rule in app.css, which is
-  // itself scoped to the same breakpoint. Desktop ignores this entirely and
-  // always renders every product, exactly as before.
+  // The rest of the grid waits behind "view all products" (rows capped per
+  // breakpoint in on.css, .product-grid--capped).
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -276,34 +197,33 @@ function AllProducts({
       </Reveal>
       <Suspense fallback={<div className="product-grid" aria-hidden="true" />}>
         <Await resolve={products}>
-          {(response) =>
-            response ? (
-              <>
-                <div
-                  className={`product-grid product-grid--capped ${
-                    expanded ? 'product-grid--expanded' : ''
-                  }`}
+          {(nodes) => (
+            <>
+              <div
+                className={`product-grid product-grid--capped ${
+                  expanded ? 'product-grid--expanded' : ''
+                }`}
+              >
+                {nodes.map((product, index) => (
+                  <ProductItem
+                    key={product.id}
+                    product={product}
+                    loading={index < 4 ? 'eager' : undefined}
+                  />
+                ))}
+              </div>
+              {!expanded && nodes.length > SMALLEST_CAP && (
+                <button
+                  type="button"
+                  className="view-more-mobile home-show-all"
+                  data-count={nodes.length}
+                  onClick={() => setExpanded(true)}
                 >
-                  {response.products.nodes.map((product, index) => (
-                    <ProductItem
-                      key={product.id}
-                      product={product}
-                      loading={index < 4 ? 'eager' : undefined}
-                    />
-                  ))}
-                </div>
-                {!expanded && response.products.nodes.length > MOBILE_INITIAL_PRODUCT_COUNT && (
-                  <button
-                    type="button"
-                    className="view-more-mobile"
-                    onClick={() => setExpanded(true)}
-                  >
-                    {t('home.viewMore')}
-                  </button>
-                )}
-              </>
-            ) : null
-          }
+                  {t('home.showAll')}
+                </button>
+              )}
+            </>
+          )}
         </Await>
       </Suspense>
       <div className="view-all">
@@ -313,205 +233,51 @@ function AllProducts({
   );
 }
 
-const HOME_COLLECTIONS_QUERY = `#graphql
-  fragment HomeCollection on Collection {
-    id
-    title
-    handle
-    image {
-      id
-      url
-      altText
-      width
-      height
-    }
-  }
-  query HomeCollections($country: CountryCode, $language: LanguageCode)
+export type RedaHomeCollection =
+  RedaHomeCollectionsQuery['collections']['nodes'][number];
+
+const REDA_HOME_COLLECTIONS_QUERY = `#graphql
+  query RedaHomeCollections($country: CountryCode, $language: LanguageCode)
     @inContext(country: $country, language: $language) {
-    # Fetched well above what the carousel shows, because
-    # withoutHomeHiddenCollections then removes several (the drops, and every
-    # collection that has its own showcase further down the page). At
-    # first: 10 those exclusions were eating into the ten most recently
-    # updated, so real categories — knit, short — silently never reached the
-    # carousel at all.
-    collections(first: 25, sortKey: UPDATED_AT, reverse: true) {
+    collections(first: 50, sortKey: UPDATED_AT, reverse: true) {
       nodes {
         ...HomeCollection
       }
     }
   }
+  ${HOME_COLLECTION_FRAGMENT}
 ` as const;
 
-const ALL_PRODUCTS_QUERY = `#graphql
-  fragment HomeMoney on MoneyV2 {
-    amount
-    currencyCode
-  }
-  fragment HomeProduct on Product {
-    id
-    title
-    handle
-    availableForSale
-    priceRange {
-      minVariantPrice {
-        ...HomeMoney
-      }
-    }
-    compareAtPriceRange {
-      minVariantPrice {
-        ...HomeMoney
-      }
-    }
-    featuredImage {
-      id
-      url
-      altText
-      width
-      height
-    }
-    images(first: 2) {
-      nodes {
-        id
-        url
-        altText
-        width
-        height
-      }
-    }
-    media(first: 3) {
-      nodes {
-        mediaContentType
-        ... on Video {
+/** Shopify collections whose products are not shown in the homepage grid. */
+const HOME_HIDDEN_COLLECTIONS = ['whatch'];
+
+const HIDDEN_COLLECTION_PRODUCTS_QUERY = `#graphql
+  query HomeHiddenCollectionProducts(
+    $handle: String!
+    $country: CountryCode
+    $language: LanguageCode
+  ) @inContext(country: $country, language: $language) {
+    collection(handle: $handle) {
+      products(first: 250) {
+        nodes {
           id
-          previewImage {
-            id
-            url
-            altText
-            width
-            height
-          }
-          sources {
-            url
-            mimeType
-            format
-          }
-        }
-      }
-    }
-    options {
-      name
-      optionValues {
-        name
-      }
-    }
-    variants(first: 20) {
-      nodes {
-        id
-        availableForSale
-        selectedOptions {
-          name
-          value
-        }
-        price {
-          ...HomeMoney
-        }
-        compareAtPrice {
-          ...HomeMoney
         }
       }
     }
   }
-  query AllProducts ($country: CountryCode, $language: LanguageCode, $first: Int)
-    @inContext(country: $country, language: $language) {
-    products(first: $first, sortKey: UPDATED_AT, reverse: true) {
+` as const;
+
+const REDA_ALL_PRODUCTS_QUERY = `#graphql
+  query RedaAllProducts(
+    $country: CountryCode
+    $language: LanguageCode
+    $first: Int
+  ) @inContext(country: $country, language: $language) {
+    products(first: $first, sortKey: BEST_SELLING) {
       nodes {
         ...HomeProduct
       }
     }
   }
-` as const;
-
-/**
- * Real products for one collection's homepage showcase — see
- * CollectionProductShowcase. Same shape as HomeProduct above so ProductItem
- * renders identically in both places; kept as its own query (rather than
- * reusing ALL_PRODUCTS_QUERY) because it's scoped to one collection handle.
- */
-const COLLECTION_PRODUCTS_QUERY = `#graphql
-  fragment ShowcaseMoney on MoneyV2 {
-    amount
-    currencyCode
-  }
-  fragment ShowcaseProduct on Product {
-    id
-    title
-    handle
-    availableForSale
-    priceRange {
-      minVariantPrice {
-        ...ShowcaseMoney
-      }
-    }
-    compareAtPriceRange {
-      minVariantPrice {
-        ...ShowcaseMoney
-      }
-    }
-    featuredImage {
-      id
-      url
-      altText
-      width
-      height
-    }
-    images(first: 2) {
-      nodes {
-        id
-        url
-        altText
-        width
-        height
-      }
-    }
-    options {
-      name
-      optionValues {
-        name
-      }
-    }
-    variants(first: 20) {
-      nodes {
-        id
-        availableForSale
-        selectedOptions {
-          name
-          value
-        }
-        price {
-          ...ShowcaseMoney
-        }
-        compareAtPrice {
-          ...ShowcaseMoney
-        }
-      }
-    }
-  }
-  query CollectionProducts(
-    $handle: String!
-    $first: Int
-    $country: CountryCode
-    $language: LanguageCode
-  ) @inContext(country: $country, language: $language) {
-    collection(handle: $handle) {
-      id
-      handle
-      title
-      description
-      products(first: $first) {
-        nodes {
-          ...ShowcaseProduct
-        }
-      }
-    }
-  }
+  ${HOME_PRODUCT_FRAGMENT}
 ` as const;

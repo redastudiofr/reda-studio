@@ -1,16 +1,13 @@
 import {Await, Link, useLocation} from 'react-router';
 import {Suspense, useId} from 'react';
-import type {
-  CartApiQueryFragment,
-  FooterQuery,
-  HeaderQuery,
-} from 'storefrontapi.generated';
+import type {CartApiQueryFragment, HeaderQuery} from 'storefrontapi.generated';
 import {Aside} from '~/components/Aside';
 import {Footer} from '~/components/Footer';
+import {NewsletterPopup} from '~/components/NewsletterPopup';
 import {Header, HeaderMenu, type NavCollection} from '~/components/Header';
 import {CartMain} from '~/components/CartMain';
-import {NewsletterPopup} from '~/components/NewsletterPopup';
-import {LanguagePrompt} from '~/components/LanguagePrompt';
+import {CookieBar} from '~/components/CookieBar';
+import {SiteBanner} from '~/components/SiteBanner';
 import {useT} from '~/lib/i18n';
 import {SearchIcon} from '~/components/Icons';
 import {HeaderToneProvider} from '~/lib/header-tone';
@@ -22,11 +19,11 @@ import {SearchResultsPredictive} from '~/components/SearchResultsPredictive';
 
 interface PageLayoutProps {
   cart: Promise<CartApiQueryFragment | null>;
-  footer: Promise<FooterQuery | null>;
   header: HeaderQuery;
   navCollections: NavCollection[];
   isLoggedIn: Promise<boolean>;
   publicStoreDomain: string;
+  accountEnabled?: boolean;
   promoSignupEnabled?: boolean;
   /** False only for a visitor who has never answered the language question. */
   localeChosen?: boolean;
@@ -42,6 +39,7 @@ export function PageLayout({
   navCollections,
   isLoggedIn,
   publicStoreDomain,
+  accountEnabled = false,
   promoSignupEnabled = false,
   localeChosen = true,
   consentChosen = true,
@@ -55,6 +53,7 @@ export function PageLayout({
 
   return (
     <Aside.Provider>
+      <SiteBanner />
       <HeaderToneProvider>
         <CartAside cart={cart} />
         <SearchAside />
@@ -66,17 +65,17 @@ export function PageLayout({
             isLoggedIn={isLoggedIn}
             publicStoreDomain={publicStoreDomain}
             navCollections={navCollections}
+            accountEnabled={accountEnabled}
           />
         )}
-        <main className={isHome ? undefined : 'main--with-header-space'}>{children}</main>
-        <Footer header={header} />
+        <main className={isHome ? undefined : 'main--with-header-space'}>
+          {children}
+        </main>
+        <Footer />
         <NewsletterPopup enabled={promoSignupEnabled} />
-        {(!localeChosen || !consentChosen) && (
-          <LanguagePrompt
-            askLanguage={!localeChosen}
-            askCookies={!consentChosen}
-          />
-        )}
+        {/* English only: no language to ask; the cookie question is a
+            small bar that leaves the page usable. */}
+        {!consentChosen && <CookieBar />}
       </HeaderToneProvider>
     </Aside.Provider>
   );

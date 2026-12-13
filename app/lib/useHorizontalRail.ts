@@ -19,7 +19,12 @@ export function useHorizontalRail<T extends HTMLElement>({
   const ref = useRef<T | null>(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
-  const dragState = useRef({startX: 0, startScroll: 0, active: false, moved: false});
+  const dragState = useRef({
+    startX: 0,
+    startScroll: 0,
+    active: false,
+    moved: false,
+  });
 
   // Seamless infinite wrap: start centred in the middle copy, then correct
   // back into it whenever a scroll carries the viewport into a flanking one.
@@ -168,5 +173,10 @@ export function useHorizontalRail<T extends HTMLElement>({
     node.scrollBy({left: direction * step, behavior: 'smooth'});
   }, []);
 
-  return {ref, scrollByCard, atStart: loop ? false : atStart, atEnd: loop ? false : atEnd};
+  return {
+    ref,
+    scrollByCard,
+    atStart: loop ? false : atStart,
+    atEnd: loop ? false : atEnd,
+  };
 }

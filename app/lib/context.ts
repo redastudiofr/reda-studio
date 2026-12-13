@@ -1,4 +1,6 @@
-import {createHydrogenContext} from '@shopify/hydrogen';
+import {createHydrogenContext, InMemoryCache} from '@shopify/hydrogen';
+import {englishCopy} from '~/lib/englishCopy';
+import {BRAND} from '~/config/brand';
 import {localeFromRequest, shopifyLanguage} from '~/lib/i18n/locale';
 import {AppSession} from '~/lib/session';
 import {CART_QUERY_FRAGMENT} from '~/lib/fragments';
@@ -25,13 +27,29 @@ declare global {
 }
 
 /**
- * Creates Hydrogen context for React Router 7.9.x
- * Returns HydrogenRouterContextProvider with hybrid access patterns
- * */
+ * Cache for Shopify responses (storefront.CacheShort / CacheLong).
+ *
+ * On a Worker runtime (local dev with `npm run dev`) the Cache API exists.
+ * On Vercel's Node runtime it does not, so responses are kept in memory for
+ * the life of the function instance instead — shared across the requests it
+ * serves, dropped when it scales down.
+ */
+let memoryCache: InMemoryCache | undefined;
+async function openCache(): Promise<Cache> {
+  if (typeof caches !== 'undefined') return caches.open('hydrogen');
+  memoryCache ??= new InMemoryCache();
+  return memoryCache as unknown as Cache;
+}
+
+/**
+ * Creates the Hydrogen context (Storefront API client, cart, customer
+ * account, session) for one request. Shared by both server entries:
+ * server.ts (local dev on Mini Oxygen) and server/vercel.ts (production).
+ */
 export async function createHydrogenRouterContext(
   request: Request,
   env: Env,
-  executionContext: ExecutionContext,
+  executionContext: Pick<ExecutionContext, 'waitUntil'>,
 ) {
   /**
    * Open a cache instance in the worker and a custom session instance.
@@ -39,10 +57,17 @@ export async function createHydrogenRouterContext(
   if (!env?.SESSION_SECRET) {
     throw new Error('SESSION_SECRET environment variable is not set');
   }
+  if (!env.PUBLIC_STORE_DOMAIN || !env.PUBLIC_STOREFRONT_API_TOKEN) {
+    // Without these Hydrogen silently falls back to Shopify's demo store
+    // (mock.shop) — fake products on a real site. Refuse instead.
+    throw new Error(
+      'PUBLIC_STORE_DOMAIN and PUBLIC_STOREFRONT_API_TOKEN must be set — see .env.example',
+    );
+  }
 
   const waitUntil = executionContext.waitUntil.bind(executionContext);
   const [cache, session] = await Promise.all([
-    caches.open('hydrogen'),
+    openCache(),
     AppSession.init(request, [env.SESSION_SECRET]),
   ]);
 
@@ -60,16 +85,30 @@ export async function createHydrogenRouterContext(
        * Admin. It was hardcoded to FR while the whole site was in English,
        * which meant asking Shopify for one language and rendering another.
        *
-       * The country stays FR: it drives prices and shipping, not wording, and
-       * the shop sells from France.
+       * The country (app/config/brand.ts) drives prices and shipping, not
+       * wording.
        */
-      i18n: {language: shopifyLanguage(localeFromRequest(request)), country: 'FR'},
+      i18n: {
+        language: shopifyLanguage(localeFromRequest(request)),
+        country: BRAND.country,
+      },
       cart: {
         queryFragment: CART_QUERY_FRAGMENT,
       },
     },
     additionalContext,
   );
+
+  // Hustle's English rewrite of product texts (app/lib/englishCopy.ts) only
+  // applies when the site runs in English; in French, Shopify's own texts show.
+  if (!BRAND.languages.includes('en')) return hydrogenContext;
+  const {storefront} = hydrogenContext;
+  const query = storefront.query.bind(storefront);
+  const mutate = storefront.mutate.bind(storefront);
+  storefront.query = (async (...args: Parameters<typeof query>) =>
+    englishCopy(await query(...args))) as typeof storefront.query;
+  storefront.mutate = (async (...args: Parameters<typeof mutate>) =>
+    englishCopy(await mutate(...args))) as typeof storefront.mutate;
 
   return hydrogenContext;
 }

@@ -1,4 +1,4 @@
-import {isPreorderHandle} from './preorder';
+import {PROMOTIONS, isLive} from '~/config/promotions';
 
 /**
  * The essential pack: three pieces chosen by the customer — a pair of jeans,
@@ -15,27 +15,25 @@ import {isPreorderHandle} from './preorder';
  * is promised a free tee that never materialises at checkout. Hence two
  * sources, in this order:
  *
- *  1. The `pack-essentiel` collection in Shopify Admin, if it exists. Point
- *     the discount rule at that same collection and the two can never drift:
- *     adding a product to the collection adds it to the page, with no deploy.
- *  2. Otherwise the explicit handles below, which must be kept in step with
- *     the rule by hand.
+ *  The pack collection in Shopify Admin (app/config/promotions.ts). Point the
+ *  discount rule at that same collection and the two can never drift: adding
+ *  a product to the collection adds it to the page, with no deploy.
  *
- * See docs/pack-essentiel.md.
+ * See docs/PROMOTIONS.md.
  */
 
-/** Set to false to take the pack off the storefront entirely. */
-export const PACK_ENABLED = true;
+/** On only when switched on AND a code and a free product are set. */
+export const PACK_ENABLED =
+  isLive(PROMOTIONS.pack) && PROMOTIONS.pack.freeProductHandle.trim() !== '';
 
 /** Where the pack page lives. */
 export const PACK_PATH = '/pack';
 
 /**
  * The collection that defines what belongs to the pack — create it in Shopify
- * Admin and point the Buy X get Y rule at it. Until it exists, the page falls
- * back to the handles below.
+ * Admin and point the Buy X get Y rule at it.
  */
-export const PACK_COLLECTION_HANDLE = 'pack-essentiel';
+export const PACK_COLLECTION_HANDLE = PROMOTIONS.pack.collection;
 
 /**
  * The three kinds of piece the pack is built from. Broad on purpose: a
@@ -56,7 +54,7 @@ export const PACK_SLOTS: PackSlot[] = ['top', 'bottom', 'longsleeve'];
  * that exists, it does not create one. If this handle ever stops matching the
  * product the discount is written for, the customer is charged for it.
  */
-export const PACK_FREE_HANDLE = 'tshirt-business-after-hour-white';
+export const PACK_FREE_HANDLE = PROMOTIONS.pack.freeProductHandle.trim();
 
 /**
  * The code that makes that tee free, exactly as spelled in Shopify — no
@@ -68,7 +66,7 @@ export const PACK_FREE_HANDLE = 'tshirt-business-after-hour-white';
  * attaches it when the pack is added — but it stays visible on the basket so
  * they can check it.
  */
-export const PACK_DISCOUNT_CODE = 'FREEBSN';
+export const PACK_DISCOUNT_CODE = PROMOTIONS.pack.code.trim();
 
 /**
  * Custom cart action: adds the pack's lines and attaches the pack's code in
@@ -80,41 +78,12 @@ export const PACK_DISCOUNT_CODE = 'FREEBSN';
  */
 export const PACK_ADD_ACTION = 'CustomPackAdd' as const;
 
-
-/**
- * Fallback selection, used while `pack-essentiel` does not exist in Shopify.
- *
- * Every one of these is a real handle, in stock at the time of writing, and
- * none is the pre-ordered piece (the cart refuses those lines outright, so a
- * pack containing one could never be added).
- */
-export const PACK_FALLBACK_HANDLES: Record<PackSlot, string[]> = {
-  top: ['tshirt-business-after-hour-white', 'im-scared-of-girls-tshirt-white'],
-  bottom: [
-    'reda-jeans-raw-denim-blue-1',
-    'kaizen-jeans-raw-denim-blue',
-    'sherif-jeans-washed-blue-blue',
-    'money-jeans-flared-grey',
-  ],
-  longsleeve: [
-    'reda-longsleeve-black',
-    'reda-longsleeve-white',
-    'focused-on-million-longsleeve-blanc',
-    'i-only-want-baddies-longsleeve-white',
-  ],
-};
-
-/** Every fallback handle, in slot order, with the pre-ordered piece removed. */
-export const PACK_FALLBACK_LIST: string[] = PACK_SLOTS.flatMap((slot) =>
-  PACK_FALLBACK_HANDLES[slot].filter((handle) => !isPreorderHandle(handle)),
-);
-
 /**
  * Whether the free tee is added to the basket alongside the three chosen
  * pieces.
  *
  * On, because a discount takes money off a line that exists — it does not
- * create one. The tee has to be in the basket for FREEBSN to bring it to
+ * create one. The tee has to be in the basket for the pack's code to bring it to
  * zero, which is also why the page shows it as the fourth piece rather than
  * as a promise about checkout.
  *

@@ -1,6 +1,6 @@
 import {Suspense} from 'react';
 import {Await, Link, useRouteLoaderData} from 'react-router';
-import {Image, Money, type OptimisticCart} from '@shopify/hydrogen';
+import {Image, type OptimisticCart} from '@shopify/hydrogen';
 import type {
   CartApiQueryFragment,
   CartSuggestionsQuery,
@@ -9,8 +9,8 @@ import type {
 import type {loader as rootLoader} from '~/root';
 import {AddToCartButton} from '~/components/AddToCartButton';
 import type {CartLayout} from '~/components/CartMain';
-import {isPreorderHandle} from '~/lib/preorder';
 import {useT} from '~/lib/i18n';
+import {Price} from '~/components/Price';
 
 /** How many suggestions the drawer offers before it starts nagging. */
 const MAX_SUGGESTIONS = 3;
@@ -51,9 +51,8 @@ export function CartSuggestions({
               (product) =>
                 product.availableForSale &&
                 !inCart.has(product.id) &&
-                // Never suggest a pre-order-only product straight into the
-                // cart from here — see app/lib/preorder.ts.
-                !isPreorderHandle(product.handle),
+                // Shopify "set 07" products: sold through the sets slider.
+                !product.handle.startsWith('set-'),
             )
             .slice(0, MAX_SUGGESTIONS);
 
@@ -119,7 +118,7 @@ function SuggestionRow({product}: {product: SuggestedProductFragment}) {
           {product.title.toLowerCase()}
         </Link>
         <p className="cart-suggest__price">
-          <Money data={product.priceRange.minVariantPrice} />
+          <Price data={product.priceRange.minVariantPrice} />
         </p>
 
         {/*
@@ -133,8 +132,19 @@ function SuggestionRow({product}: {product: SuggestedProductFragment}) {
             <AddToCartButton
               key={variant.id}
               className="cart-suggest__add"
-              lines={[{merchandiseId: variant.id, quantity: 1}]}
-              shiny={false}
+              lines={[
+                {
+                  merchandiseId: variant.id,
+                  quantity: 1,
+                  // Enough for the drawer to draw the line before Shopify answers.
+                  selectedVariant: {
+                    ...variant,
+                    image: product.featuredImage,
+                    product: {title: product.title, handle: product.handle},
+                    selectedOptions: [],
+                  },
+                },
+              ]}
             >
               {single ? t('cart.add') : variant.title.toLowerCase()}
             </AddToCartButton>

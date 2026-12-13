@@ -38,10 +38,14 @@ export function ProductSizeGuide({sizes}: {sizes: SizeEntry[]}) {
           <ul className="size-guide__list">
             {sizes.map((size) => (
               <li key={size.name} className="size-guide__row">
-                <span className="size-guide__size">{size.name.toLowerCase()}</span>
+                <span className="size-guide__size">
+                  {size.name.toLowerCase()}
+                </span>
                 <span
                   className={`size-guide__stock ${
-                    size.available ? 'size-guide__stock--in' : 'size-guide__stock--out'
+                    size.available
+                      ? 'size-guide__stock--in'
+                      : 'size-guide__stock--out'
                   }`}
                 >
                   {size.available ? t('size.available') : t('size.soldOut')}
