@@ -9,6 +9,11 @@ import {useT} from '~/lib/i18n';
  */
 const LOOKS: {src: string; alt: string; product?: string; href: string}[] = [
   {
+    src: '/brand/community-reda-9-560.webp',
+    alt: 'Henley blanc brodé et jean brut, avec une valise',
+    href: '/collections/all',
+  },
+  {
     src: '/brand/community-reda-1-560.webp',
     alt: 'Henley blanc brodé, porté à la fenêtre d’un balcon',
     href: '/collections/all',
@@ -46,11 +51,6 @@ const LOOKS: {src: string; alt: string; product?: string; href: string}[] = [
   {
     src: '/brand/community-reda-8-560.webp',
     alt: 'Henley blanc brodé, devant un mur en béton',
-    href: '/collections/all',
-  },
-  {
-    src: '/brand/community-reda-9-560.webp',
-    alt: 'Henley blanc brodé et jean brut, avec une valise',
     href: '/collections/all',
   },
 ];

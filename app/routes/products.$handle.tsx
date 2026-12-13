@@ -22,6 +22,7 @@ import {CollectionShowcase} from '~/components/reda/CollectionShowcase';
 import {BundleOffer} from '~/components/reda/BundleOffer';
 import type {SizeEntry} from '~/components/reda/ProductSizeGuide';
 import {Accordion} from '~/components/reda/Accordion';
+import {HelpFaq} from '~/components/HelpFaq';
 import {ReviewCarousel} from '~/components/reviews/ReviewCarousel';
 import {Breadcrumbs} from '~/components/Breadcrumbs';
 import {SETS} from '~/config/sets';
@@ -450,6 +451,9 @@ export default function Product() {
           </Await>
         </Suspense>
       </div>
+
+      {/* "Need help?": the same questions and answers as on the homepage. */}
+      <HelpFaq />
 
       {/* Closing the page: full-bleed collection tiles. */}
       <Suspense fallback={null}>
