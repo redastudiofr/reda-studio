@@ -8,6 +8,8 @@
  * Products, prices, collections, stock, legal policies and menus are NOT here:
  * they come from Shopify and are edited in Shopify Admin.
  */
+import wordmarkUrl from '~/assets/logo-reda-wordmark.png';
+
 export const BRAND = {
   /** Shown in page titles, alt texts, the footer and structured data. */
   name: 'Reda Studio',
@@ -25,7 +27,12 @@ export const BRAND = {
 
   logo: {
     /** Wordmark, black on transparent. Painted with currentColor via a CSS mask. */
-    wordmark: '/brand/logo-reda-wordmark.png',
+    /**
+     * Imported (not a /public path) so it gets a full CDN URL: the logo is
+     * used in CSS (a mask), and on Oxygen the stylesheets live on
+     * cdn.shopify.com, where a /brand/… path would not exist.
+     */
+    wordmark: wordmarkUrl,
     /** width / height of the wordmark file, so the header reserves the right space. */
     wordmarkRatio: 1323 / 194,
     /** Square brand mark (the flower), used for structured data. */
