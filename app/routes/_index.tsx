@@ -6,11 +6,9 @@ import type {
   RedaHomeCollectionsQuery,
 } from 'storefrontapi.generated';
 import {AnimatedHero} from '~/components/reda/AnimatedHero';
-import {CollectionsSlider} from '~/components/reda/CollectionsSlider';
 import {ProductItem} from '~/components/reda/ProductItem';
 import {ReviewCarousel} from '~/components/reviews/ReviewCarousel';
 import {SetsGrid} from '~/components/sets/SetsGrid';
-import {MatchYourPerson} from '~/components/sets/MatchYourPerson';
 import {loadSetProducts, SET_PRODUCT_HANDLE} from '~/lib/sets';
 import type {Review} from '~/data/reviews';
 import {HelpFaq} from '~/components/HelpFaq';
@@ -45,14 +43,14 @@ import {useT} from '~/lib/i18n';
 const SMALLEST_CAP = 10;
 
 const HERO_IMAGE_MOBILE = {
-  src: '/brand/hero-mobile-hoodie-black.jpg',
-  alt: 'Black hoodie and joggers worn with a crossbody bag and a silver suitcase, in a concrete hall',
+  src: '/brand/hero-mobile-reda.webp',
+  alt: 'Henley blanc brodé rouge Reda Studio, porté au volant d’une voiture',
 };
 
 // Served exactly as supplied (no re-encoding, no resizing) and shown whole.
 const HERO_IMAGE_DESKTOP = {
-  src: '/brand/hero-desktop-hoodie-black.webp',
-  alt: 'Black hoodie and joggers worn with a crossbody bag and a silver suitcase, by concrete steps',
+  src: '/brand/hero-desktop-reda.webp',
+  alt: 'Henley blanc brodé rouge Reda Studio et jean brut, avec une valise, près de marches en béton',
 };
 
 /** The footer leaves out its community block: this page shows it itself. */
@@ -140,8 +138,6 @@ export default function Homepage() {
         secondaryCta={{text: t('home.ourStory'), href: '/about'}}
       />
 
-      <CollectionsSlider collections={data.collections} />
-
       <AllProducts products={data.allProducts} />
 
       {/* The 07 sets, as a slider, under every product. */}
@@ -150,8 +146,6 @@ export default function Homepage() {
           {(sets) => <SetsGrid products={sets} viewAll rail />}
         </Await>
       </Suspense>
-
-      <MatchYourPerson />
 
       <Suspense fallback={null}>
         <Await resolve={data.reviews}>

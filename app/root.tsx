@@ -90,7 +90,7 @@ export function links() {
     // and apple-touch-icon covers iOS home-screen / bookmarks.
     {rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-reda-32.png'},
     {rel: 'icon', sizes: '48x48', href: '/favicon-reda.ico'},
-    {rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon-v4.png'},
+    {rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon-reda.png'},
   ];
 }
 

@@ -9,24 +9,48 @@ import {useT} from '~/lib/i18n';
  */
 const LOOKS: {src: string; alt: string; product?: string; href: string}[] = [
   {
-    src: '/brand/community-look-v2-1-560.webp',
-    alt: 'Basic hoodie — Grey',
-    product: 'Basic hoodie — Grey',
-    href: '/products/basic-hoodie-grey',
-  },
-  {
-    src: '/brand/community-look-v2-2-560.webp',
-    alt: 'Grey knit cardigan and black jeans',
+    src: '/brand/community-reda-1-560.webp',
+    alt: 'Henley blanc brodé, porté à la fenêtre d’un balcon',
     href: '/collections/all',
   },
   {
-    src: '/brand/community-look-v2-3-560.webp',
-    alt: 'Black and white track jacket with black trousers',
+    src: '/brand/community-reda-2-560.webp',
+    alt: 'Henley blanc brodé, allongé avec un magazine',
     href: '/collections/all',
   },
   {
-    src: '/brand/community-look-v2-4-560.webp',
-    alt: 'Pieces of the collection laid out on the floor',
+    src: '/brand/community-reda-3-560.webp',
+    alt: 'Deux henleys blancs brodés, devant une voiture blanche',
+    href: '/collections/all',
+  },
+  {
+    src: '/brand/community-reda-4-560.webp',
+    alt: 'Deux henleys blancs brodés, devant un mur bordeaux',
+    href: '/collections/all',
+  },
+  {
+    src: '/brand/community-reda-5-560.webp',
+    alt: 'Deux henleys blancs brodés, dans la rue',
+    href: '/collections/all',
+  },
+  {
+    src: '/brand/community-reda-6-560.webp',
+    alt: 'Manches brodées rouges, de dos, la nuit en ville',
+    href: '/collections/all',
+  },
+  {
+    src: '/brand/community-reda-7-560.webp',
+    alt: 'Deux henleys blancs brodés, dans une gare',
+    href: '/collections/all',
+  },
+  {
+    src: '/brand/community-reda-8-560.webp',
+    alt: 'Henley blanc brodé, devant un mur en béton',
+    href: '/collections/all',
+  },
+  {
+    src: '/brand/community-reda-9-560.webp',
+    alt: 'Henley blanc brodé et jean brut, avec une valise',
     href: '/collections/all',
   },
 ];
@@ -45,7 +69,7 @@ export function CommunitySections() {
     >
       <img
         className="st-community__flower"
-        src="/brand/community-flower.webp"
+        src="/brand/community-flower-reda.webp"
         alt=""
         width={240}
         height={240}

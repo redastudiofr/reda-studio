@@ -814,16 +814,16 @@ html .reviews .review-card {
   justify-content: flex-start;
 }
 
-/* The wordmark: "Hustle Studio®", wide and short (about 9 : 1). */
+/* The logo: Reda Studio's flower, square. */
 .site-header .site-header__wordmark {
-  width: 190px;
-  height: 25px;
+  width: 40px;
+  height: 40px;
 }
 
 @media (min-width: 64em) {
   .site-header .site-header__wordmark {
-    width: 240px;
-    height: 31px;
+    width: 46px;
+    height: 46px;
   }
 }
 

@@ -25,11 +25,11 @@ export const BRAND = {
 
   logo: {
     /** Wordmark, black on transparent. Painted with currentColor via a CSS mask. */
-    wordmark: '/brand/logo-reda.png',
+    wordmark: '/brand/logo-reda-fleur.png',
     /** width / height of the wordmark file, so the header reserves the right space. */
-    wordmarkRatio: 537 / 72,
+    wordmarkRatio: 494 / 504,
     /** Square brand mark (the flower), used for structured data. */
-    icon: '/brand/icon-512.png',
+    icon: '/brand/icon-reda-512.png',
   },
 
   /** Default share image (1200×630) for pages that have no image of their own. */
