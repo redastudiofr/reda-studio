@@ -69,7 +69,8 @@ export const LEGAL = {
    * Days a customer has to return an order. The law requires at least 14
    * (EU right of withdrawal); anything above is a commercial commitment.
    */
-  returnDays: 30,
+  /** Legal withdrawal period (14 days, EU law); exchanges are possible too. */
+  returnDays: 14,
 };
 
 export const LEGAL_PLACEHOLDER = TODO;

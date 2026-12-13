@@ -611,9 +611,9 @@ export const en = {
   'trustBanner.count': 'from {count} reviews',
   'trustBanner.starsLabelOwn': 'Rated {rating} out of 5 by our customers',
   'trustBanner.deliveryTitle': 'Fast delivery',
-  'trustBanner.deliveryDetail': '(2–5 days)',
-  'trustBanner.returnsTitle': 'Returns',
-  'trustBanner.returnsDetail': 'within {days} days',
+  'trustBanner.deliveryDetail': '(48h in France)',
+  'trustBanner.returnsTitle': 'Exchanges',
+  'trustBanner.returnsDetail': 'possible',
   'trustBanner.paymentTitle': 'Secure',
   'trustBanner.paymentDetail': 'payment',
   'reviews.carouselSubtitle': 'their words, as they wrote them.',
@@ -940,7 +940,7 @@ export const fr: Record<TranslationKey, string> = {
   'faq.trackingPage': 'page de suivi de commande',
   'faq.returns': 'retours & échanges',
   'faq.returnsBody1':
-    'les retours et échanges sont acceptés sous 30 jours après réception, sur des pièces non portées dans leur emballage d’origine.',
+    'échange possible, et retour sous 14 jours après réception (droit de rétractation), sur des pièces non portées dans leur emballage d’origine.',
   'faq.returnsBody2':
     'le remboursement intervient dès que l’article nous parvient et a été vérifié. la procédure complète est sur notre',
   'faq.returnsPage': 'page retours',
@@ -1013,7 +1013,7 @@ export const fr: Record<TranslationKey, string> = {
   'faqData.shippingLink': 'page livraison',
   'faqData.returnsQ': 'retours',
   'faqData.returnsA':
-    'retours et échanges acceptés sous 30 jours. tous les détails sur notre',
+    'échange possible, et retour sous 14 jours (droit de rétractation). tous les détails sur notre',
   'faqData.returnsLink': 'page retours',
   'faqData.careQ': 'entretien',
   'faqData.careA':
@@ -1430,9 +1430,9 @@ export const fr: Record<TranslationKey, string> = {
   'trustBanner.count': 'sur {count} avis',
   'trustBanner.starsLabelOwn': 'Noté {rating} sur 5 par nos clients',
   'trustBanner.deliveryTitle': 'Livraison rapide',
-  'trustBanner.deliveryDetail': '(2–5 jours)',
-  'trustBanner.returnsTitle': 'Retours',
-  'trustBanner.returnsDetail': 'sous {days} jours',
+  'trustBanner.deliveryDetail': '(48h en France)',
+  'trustBanner.returnsTitle': 'Échange',
+  'trustBanner.returnsDetail': 'possible',
   'trustBanner.paymentTitle': 'Paiement',
   'trustBanner.paymentDetail': 'sécurisé',
   'reviews.carouselSubtitle': 'leurs mots, tels qu’ils les ont écrits.',

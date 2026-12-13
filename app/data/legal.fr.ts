@@ -69,7 +69,7 @@ export const LEGAL_DOCUMENTS_FR: LegalDocument[] = [
       {
         heading: '7. droit de rétractation et retours',
         body: [
-          `Si vous êtes consommateur dans l’Union européenne, vous disposez d’un droit légal de rétractation de quatorze jours à compter de la réception, sans avoir à motiver votre décision. Nous le portons commercialement à trente jours.`,
+          `Si vous êtes consommateur dans l’Union européenne, vous disposez d’un droit légal de rétractation de quatorze jours à compter de la réception, sans avoir à motiver votre décision. Nous acceptons également les échanges.`,
           `Les modalités d’exercice et le déroulement du remboursement figurent dans notre politique de retours et remboursements, qui fait partie intégrante des présentes conditions. Rien dans cette politique ne réduit vos droits légaux.`,
         ],
       },
@@ -176,13 +176,13 @@ export const LEGAL_DOCUMENTS_FR: LegalDocument[] = [
     handle: 'returns',
     title: 'retours et remboursements',
     navLabel: 'retours et remboursements',
-    intro: 'Trente jours pour changer d’avis, et ce qui se passe ensuite.',
+    intro: 'Échange possible, quatorze jours pour changer d’avis, et ce qui se passe ensuite.',
     updated: 'août 2026',
     sections: [
       {
         heading: 'le délai',
         body: [
-          `Vous disposez de trente jours à compter de la réception de votre commande pour la retourner. C’est plus que les quatorze jours prévus par le droit européen, et cela ne remplace pas vos droits légaux : cela s’y ajoute.`,
+          `Vous disposez de quatorze jours à compter de la réception de votre commande pour la retourner, sans avoir à vous justifier : c’est votre droit légal de rétractation. Vous pouvez aussi demander un échange de taille ou de couleur.`,
         ],
       },
       {
