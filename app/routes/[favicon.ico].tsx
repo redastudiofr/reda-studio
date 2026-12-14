@@ -7,7 +7,7 @@ export function loader() {
   return new Response(null, {
     status: 301,
     headers: {
-      Location: '/favicon-reda.ico?v=2',
+      Location: '/favicon-reda.ico?v=3',
       'Cache-Control': 'public, max-age=86400',
     },
   });
