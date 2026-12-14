@@ -4242,3 +4242,52 @@ body:has(.hero--ink) .site-header.site-header--transparent .site-header__lang {
     font-size: 0.66rem;
   }
 }
+
+/* Phones: the language choice lives in the menu's settings, not the bar. */
+@media (max-width: 47.99em) {
+  .site-header .site-header__lang {
+    display: none;
+  }
+}
+
+/* "You might also like": smaller cards, and the whole product in view
+   (contained, never cropped). */
+.pdp__related .related-rail__item {
+  flex-basis: 46%;
+}
+
+@media (min-width: 48em) {
+  .pdp__related .related-rail__item {
+    flex-basis: 24%;
+  }
+}
+
+@media (min-width: 64em) {
+  .pdp__related .related-rail__item {
+    flex-basis: calc((100% - 4 * 0.75rem) / 5);
+  }
+}
+
+.pdp__related .hs-card.hs-card .hs-card__media :is(.hs-card__img, .product-card__img--main),
+.pdp__related .product-card__img {
+  object-fit: contain;
+  padding: 6%;
+}
+
+/* Product page on phones: slightly smaller type. */
+@media (max-width: 47.99em) {
+  html .rpdp .accordion__trigger {
+    padding: 1.05rem 0;
+    font-size: 0.92rem;
+  }
+
+  html .rpdp .pdp__section-title {
+    font-size: 1.45rem;
+  }
+
+  html .rpdp .accordion__panel,
+  html .rpdp .pdp__details p,
+  html .rpdp .pdp__details li {
+    font-size: 0.8rem;
+  }
+}

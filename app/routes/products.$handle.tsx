@@ -31,7 +31,6 @@ import {RelatedProductsRail} from '~/components/reda/RelatedProductsRail';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {getProductFaq} from '~/data/faq';
 import {buildProductDetails} from '~/lib/productDetails';
-import {ProductDetailsList} from '~/components/reda/ProductDetailsList';
 import {parseRating} from '~/lib/reda/rating';
 import {withoutAutoCollections} from '~/lib/collections';
 import {loadReviews, reviewsForProduct} from '~/lib/reviews';
@@ -410,8 +409,6 @@ export default function Product() {
                 />
               </section>
             )}
-
-            <ProductDetailsList details={details} />
 
             <section className="pdp__section">
               <h2 className="pdp__section-title">{t('product.faqTitle')}</h2>

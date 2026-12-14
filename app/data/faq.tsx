@@ -129,9 +129,5 @@ export function getProductFaq(
         </>
       ),
     },
-    {
-      question: t('faqData.careQ'),
-      answer: details?.care ?? t('faqData.careA'),
-    },
   ];
 }

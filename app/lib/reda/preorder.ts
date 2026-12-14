@@ -1,10 +1,10 @@
 /**
- * "Royal Longsleeve — White" pre-order / waitlist — see
+ * "I’m Scared Of Girls Tshirt — White" pre-order / waitlist — see
  * docs/preorder-royal-longsleeve.md for the full picture. Everything that
  * scopes the feature to this one product lives here, so turning it on for a
  * different product (or off entirely) is a one-line change in one file.
  */
-export const PREORDER_PRODUCT_HANDLE: string = '';
+export const PREORDER_PRODUCT_HANDLE: string = 'im-scared-of-girls-tshirt-white';
 
 export function isPreorderHandle(handle: string): boolean {
   return PREORDER_PRODUCT_HANDLE !== '' && handle === PREORDER_PRODUCT_HANDLE;
