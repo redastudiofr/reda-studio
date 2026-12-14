@@ -444,17 +444,7 @@ export default function Product() {
                 heading={t('reviews.carouselTitle')}
                 subheading={t('reviews.carouselSubtitle')}
                 reviews={items}
-                summarySlot={
-                  items.length ? (
-                    <TrustBanner
-                      rating={
-                        items.reduce((sum, review) => sum + review.rating, 0) /
-                        items.length
-                      }
-                      reviewCount={items.length}
-                    />
-                  ) : undefined
-                }
+                summarySlot={<TrustBanner />}
               />
             )}
           </Await>
