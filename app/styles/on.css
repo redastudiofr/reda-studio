@@ -4291,3 +4291,23 @@ body:has(.hero--ink) .site-header.site-header--transparent .site-header__lang {
     font-size: 0.8rem;
   }
 }
+
+/* Product page FAQ: smaller type — a modest section title and questions in
+   small capitals-sized text, answers to match (same as Hustle Studio). */
+html .rpdp .pdp__details .pdp__section-title {
+  font-size: 1.15rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+html .rpdp .pdp__accordions .accordion__trigger {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+html .rpdp .pdp__accordions .accordion__panel-inner,
+html .rpdp .pdp__accordions .accordion__panel-inner p {
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
