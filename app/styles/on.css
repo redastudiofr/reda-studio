@@ -4191,3 +4191,54 @@ html .pdp.rpdp:has(> .showcase:last-of-type) {
 html body:has(.rpdp .showcase) .sx-footer {
   margin-top: 0;
 }
+
+/* EN | FR in the header bar, next to the menu button, at every width.
+   Takes the header's colour (white over the banner, black otherwise). */
+.site-header .site-header__lang {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.5rem;
+  color: inherit;
+}
+
+.site-header .site-header__lang .lang-switch {
+  gap: 0;
+}
+
+.site-header .site-header__lang .lang-switch__option + .lang-switch__option::before {
+  content: '|';
+  display: inline-block;
+  margin-right: 0.4rem;
+  opacity: 0.5;
+}
+
+.site-header .site-header__lang .lang-switch__option {
+  padding: 0.2rem 0.2rem;
+  font-size: 0.72rem;
+  color: inherit;
+}
+
+.site-header .site-header__lang .lang-switch__option[data-active='true'] {
+  box-shadow: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+body:has(.rhome) .site-header.site-header--transparent .site-header__lang,
+.site-header.site-header--transparent .site-header__lang {
+  color: #fff;
+}
+
+body:has(.hero--ink) .site-header.site-header--transparent .site-header__lang {
+  color: var(--on-ink);
+}
+
+@media (max-width: 47.99em) {
+  .site-header .site-header__lang {
+    margin-left: 0.15rem;
+  }
+
+  .site-header .site-header__lang .lang-switch__option {
+    font-size: 0.66rem;
+  }
+}

@@ -67,6 +67,12 @@ export function Header({
         >
           <BurgerIcon />
         </button>
+        {/* EN | FR, always visible in the bar (owner's request). */}
+        {HAS_LANGUAGE_CHOICE && (
+          <div className="site-header__lang">
+            <LanguageSwitcher />
+          </div>
+        )}
       </div>
 
       <NavLink
