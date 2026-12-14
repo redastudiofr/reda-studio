@@ -121,10 +121,11 @@ export const PROMOTIONS = {
    * same; the pop-up shows once one of those two stores is configured.
    */
   welcomePopup: {
-    // Empty until a discount code exists in the Reda Studio Shopify admin.
+    // Reda Studio's welcome offer: REDA15 must be an active discount in
+    // Shopify Admin → Discounts.
     enabled: true,
-    code: '',
-    percent: 10,
+    code: 'REDA15',
+    percent: 15,
   },
 };
 

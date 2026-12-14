@@ -4,8 +4,9 @@ Since 2026-12-13 this repo (redastudiofr/reda-studio) holds the Hustle Studio
 code, rebranded for Reda Studio and deployed on **Shopify Oxygen** (new store,
 storefront 1000188268, `.github/workflows/oxygen-deployment-1000188268.yml`):
 every push to main deploys. Build with `npm run build`; the Vercel notes below
-are inherited from Hustle and don't apply here. The site runs in French only
-(`BRAND.languages = ['fr']`); englishCopy is off in French. The Hustle
+are inherited from Hustle and don't apply here. The site is in English by default
+with French available (`BRAND.languages = ['en', 'fr']`); englishCopy only
+applies to English visitors. Welcome pop-up: REDA15, -15 %, Resend. The Hustle
 Trustpilot banner and Hustle's reviews were removed: never show another
 brand's reviews or figures. The old Reda site is on branch `reda-studio-v2`.
 

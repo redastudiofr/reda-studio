@@ -93,7 +93,7 @@ export const BRAND = {
    * Language a first-time visitor gets ('en' or 'fr'). They can switch at any
    * time; the choice is remembered in a cookie.
    */
-  defaultLocale: 'fr' as 'en' | 'fr',
+  defaultLocale: 'en' as 'en' | 'fr',
 
   /**
    * Languages offered to visitors. With one language, the site never asks
@@ -101,7 +101,7 @@ export const BRAND = {
    * (/legal/…?lang=fr): consumer terms must exist in French for customers in
    * France. Remove 'fr' here to run the site in English only.
    */
-  languages: ['fr'] as ReadonlyArray<'en' | 'fr'>,
+  languages: ['en', 'fr'] as ReadonlyArray<'en' | 'fr'>,
 
   /** Colour of the browser UI on mobile (address bar). */
   themeColor: '#111111',

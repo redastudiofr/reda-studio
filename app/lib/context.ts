@@ -99,9 +99,9 @@ export async function createHydrogenRouterContext(
     additionalContext,
   );
 
-  // Hustle's English rewrite of product texts (app/lib/englishCopy.ts) only
-  // applies when the site runs in English; in French, Shopify's own texts show.
-  if (!BRAND.languages.includes('en')) return hydrogenContext;
+  // English rewrite of product texts (app/lib/englishCopy.ts) only for a
+  // visitor reading in English; in French, Shopify's own texts show.
+  if (localeFromRequest(request) !== 'en') return hydrogenContext;
   const {storefront} = hydrogenContext;
   const query = storefront.query.bind(storefront);
   const mutate = storefront.mutate.bind(storefront);

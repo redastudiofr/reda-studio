@@ -15,7 +15,7 @@ export const NEWSLETTER_PROMO_PERCENT = PROMOTIONS.welcomePopup.percent;
  * Set by the server once a phone number is stored, read by the pop-up to
  * never ask that visitor again. Holds nothing but "1".
  */
-export const PROMO_SIGNUP_COOKIE = 'hs_promo_signup';
+export const PROMO_SIGNUP_COOKIE = 'reda_promo_signup';
 
 /** On only when switched on AND a code is set (Notion is checked in root.tsx). */
 export const PROMO_POPUP_ACTIVE = isLive(PROMOTIONS.welcomePopup);
